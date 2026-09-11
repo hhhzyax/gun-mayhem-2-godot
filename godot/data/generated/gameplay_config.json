@@ -1,0 +1,2358 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "playerScript": "DefineSprite_823_player/frame_1/DoAction.as",
+    "rootGameScript": "frame_10/DoAction.as",
+    "extraction": "FFDec AS1/2 automatic deobfuscation"
+  },
+  "timing": {
+    "framesPerSecond": 35
+  },
+  "physics": {
+    "gravity": 0.88,
+    "groundFriction": 0.93,
+    "airFriction": 0.88,
+    "acceleration": 0.7,
+    "jumpPower": 13.5
+  },
+  "assets": {
+    "player": "res://assets/generated/gameplay/player.png",
+    "bullets": {
+      "normal": "res://assets/generated/gameplay/bullet.png",
+      "pellet": "res://assets/generated/gameplay/bullet_pellet.png",
+      "instagib": "res://assets/generated/gameplay/bullet_instagib.png",
+      "minigun": "res://assets/generated/gameplay/bullet_minigun.png"
+    }
+  },
+  "weapons": [
+    {
+      "id": 1,
+      "symbol": "gun_m1911",
+      "spriteCharacterId": 373,
+      "assetPath": "res://assets/generated/weapons/01_gun_m1911.png",
+      "category": "pistol",
+      "displayName": "COOL PISTOL",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 10,
+      "firepower": 20,
+      "recoil": 1,
+      "blowback": 30,
+      "magazineSize": 9,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 2,
+      "symbol": "gun_deagle",
+      "spriteCharacterId": 379,
+      "assetPath": "res://assets/generated/weapons/02_gun_deagle.png",
+      "category": "pistol",
+      "displayName": "SAND HAWK",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 20,
+        "flashX": 47
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 13,
+      "firepower": 24,
+      "recoil": 2,
+      "blowback": 30,
+      "magazineSize": 7,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 3,
+      "symbol": "gun_glock",
+      "spriteCharacterId": 391,
+      "assetPath": "res://assets/generated/weapons/03_gun_glock.png",
+      "category": "pistol",
+      "displayName": "GLICK",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 13,
+      "recoil": 0.7,
+      "blowback": 20,
+      "magazineSize": 21,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 4,
+      "symbol": "gun_bull",
+      "spriteCharacterId": 399,
+      "assetPath": "res://assets/generated/weapons/04_gun_bull.png",
+      "category": "pistol",
+      "displayName": "ANGRY COW",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 28,
+        "y": -5
+      },
+      "rateOfFireFrames": 16,
+      "firepower": 30,
+      "recoil": 3,
+      "blowback": 30,
+      "magazineSize": 6,
+      "idleRotation": 40,
+      "pushback": 10,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 5,
+      "symbol": "gun_49",
+      "spriteCharacterId": 408,
+      "assetPath": "res://assets/generated/weapons/05_gun_49.png",
+      "category": "pistol",
+      "displayName": "FIFTY EIGHT",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 8,
+      "firepower": 18,
+      "recoil": 0.7,
+      "blowback": 20,
+      "magazineSize": 16,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 6,
+      "symbol": "gun_python",
+      "spriteCharacterId": 414,
+      "assetPath": "res://assets/generated/weapons/06_gun_python.png",
+      "category": "pistol",
+      "displayName": "SNAKE",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 28,
+        "y": -5
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 34,
+      "recoil": 5,
+      "blowback": 40,
+      "magazineSize": 5,
+      "idleRotation": -60,
+      "pushback": 20,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 7,
+      "symbol": "gun_m1911gold2",
+      "spriteCharacterId": 421,
+      "assetPath": "res://assets/generated/weapons/07_gun_m1911gold2.png",
+      "category": "pistol",
+      "displayName": "COOL PISTOL",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 10,
+      "firepower": 30,
+      "recoil": 1,
+      "blowback": 30,
+      "magazineSize": 9999,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 8,
+      "symbol": "gun_m1911weak",
+      "spriteCharacterId": 428,
+      "assetPath": "res://assets/generated/weapons/08_gun_m1911weak.png",
+      "category": "pistol",
+      "displayName": "HANDS EMPTY",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 30,
+        "y": -5
+      },
+      "rateOfFireFrames": 10,
+      "firepower": 20,
+      "recoil": 1,
+      "blowback": 30,
+      "magazineSize": 9999,
+      "idleRotation": 40,
+      "pushback": 0,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 9,
+      "symbol": "gun_instagib",
+      "spriteCharacterId": 432,
+      "assetPath": "res://assets/generated/weapons/09_gun_instagib.png",
+      "category": "pistol",
+      "displayName": "DE- MATERIALIZER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 0,
+        "shellX": 20,
+        "flashX": 65
+      },
+      "hand": {
+        "x": 42,
+        "y": -14
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 25,
+      "recoil": 7,
+      "blowback": 20,
+      "magazineSize": 5,
+      "idleRotation": -80,
+      "pushback": 40,
+      "weight": 1,
+      "pelletCount": 1
+    },
+    {
+      "id": 10,
+      "symbol": "gun_ak47",
+      "spriteCharacterId": 434,
+      "assetPath": "res://assets/generated/weapons/10_gun_ak47.png",
+      "category": "rifle",
+      "displayName": "CLASSIC ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -14
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 22,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 11,
+      "symbol": "gun_hk",
+      "spriteCharacterId": 436,
+      "assetPath": "res://assets/generated/weapons/11_gun_hk.png",
+      "category": "rifle",
+      "displayName": "COOL SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 1,
+        "shellX": 20,
+        "flashX": 70
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 60,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -60,
+      "pushback": 30,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 12,
+      "symbol": "gun_mp5k",
+      "spriteCharacterId": 438,
+      "assetPath": "res://assets/generated/weapons/12_gun_mp5k.png",
+      "category": "rifle",
+      "displayName": "SHORT SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 17,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 13,
+      "symbol": "gun_ithaca",
+      "spriteCharacterId": 442,
+      "assetPath": "res://assets/generated/weapons/13_gun_ithaca.png",
+      "category": "rifle",
+      "displayName": "SAWED OFF SHOTGUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": -3,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 48,
+        "y": -12
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 8,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 7,
+      "idleRotation": -80,
+      "pushback": 30,
+      "weight": null,
+      "pelletCount": 7
+    },
+    {
+      "id": 14,
+      "symbol": "gun_scar",
+      "spriteCharacterId": 444,
+      "assetPath": "res://assets/generated/weapons/14_gun_scar.png",
+      "category": "rifle",
+      "displayName": "MILITARY SNIPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 72
+      },
+      "hand": {
+        "x": 48,
+        "y": -14
+      },
+      "rateOfFireFrames": 13,
+      "firepower": 58,
+      "recoil": 1.5,
+      "blowback": 8,
+      "magazineSize": 8,
+      "idleRotation": -70,
+      "pushback": 15,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 15,
+      "symbol": "gun_usas",
+      "spriteCharacterId": 446,
+      "assetPath": "res://assets/generated/weapons/15_gun_usas.png",
+      "category": "rifle",
+      "displayName": "FAT SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 49,
+        "y": -11
+      },
+      "rateOfFireFrames": 6,
+      "firepower": 5,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 12,
+      "idleRotation": -60,
+      "pushback": 20,
+      "weight": 0.85,
+      "pelletCount": 7
+    },
+    {
+      "id": 16,
+      "symbol": "gun_501",
+      "spriteCharacterId": 448,
+      "assetPath": "res://assets/generated/weapons/16_gun_501.png",
+      "category": "rifle",
+      "displayName": "CLASSIC SNIPER",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": 1,
+        "shellX": 20,
+        "flashX": 85
+      },
+      "hand": {
+        "x": 47,
+        "y": -11
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 56,
+      "recoil": 8,
+      "blowback": 10,
+      "magazineSize": 6,
+      "idleRotation": -70,
+      "pushback": 30,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 17,
+      "symbol": "gun_mini14",
+      "spriteCharacterId": 450,
+      "assetPath": "res://assets/generated/weapons/17_gun_mini14.png",
+      "category": "rifle",
+      "displayName": "COMPACT RIFLE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 1,
+        "shellX": 20,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 48,
+        "y": -14
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 30,
+      "recoil": 0.8,
+      "blowback": 8,
+      "magazineSize": 15,
+      "idleRotation": -60,
+      "pushback": 12,
+      "weight": 0.85,
+      "pelletCount": 1
+    },
+    {
+      "id": 18,
+      "symbol": "gun_lever",
+      "spriteCharacterId": 454,
+      "assetPath": "res://assets/generated/weapons/18_gun_lever.png",
+      "category": "rifle",
+      "displayName": "LEVER SHOTGUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": 0,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 40,
+        "y": -12
+      },
+      "rateOfFireFrames": 18,
+      "firepower": 8,
+      "recoil": 5,
+      "blowback": 10,
+      "magazineSize": 7,
+      "idleRotation": -80,
+      "pushback": 20,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 19,
+      "symbol": "gun_p90",
+      "spriteCharacterId": 456,
+      "assetPath": "res://assets/generated/weapons/19_gun_p90.png",
+      "category": "smg",
+      "displayName": "TACTICAL SMG",
+      "muzzle": {
+        "shootX": 30,
+        "shootY": -5,
+        "shellX": 5,
+        "flashX": 65
+      },
+      "hand": {
+        "x": 45,
+        "y": -11
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 14,
+      "recoil": 0.3,
+      "blowback": 5,
+      "magazineSize": 50,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 20,
+      "symbol": "gun_m17",
+      "spriteCharacterId": 458,
+      "assetPath": "res://assets/generated/weapons/20_gun_m17.png",
+      "category": "smg",
+      "displayName": "BULLPUP ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": -1,
+        "shellX": -3,
+        "flashX": 58
+      },
+      "hand": {
+        "x": 51,
+        "y": -11
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 22,
+      "recoil": 0.5,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 21,
+      "symbol": "gun_bizon",
+      "spriteCharacterId": 460,
+      "assetPath": "res://assets/generated/weapons/21_gun_bizon.png",
+      "category": "smg",
+      "displayName": "COMPACT SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 14,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 48,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 22,
+      "symbol": "gun_tommy",
+      "spriteCharacterId": 462,
+      "assetPath": "res://assets/generated/weapons/22_gun_tommy.png",
+      "category": "smg",
+      "displayName": "MAFIA SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 1,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 25,
+      "idleRotation": -70,
+      "pushback": 8,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 23,
+      "symbol": "gun_ump",
+      "spriteCharacterId": 464,
+      "assetPath": "res://assets/generated/weapons/23_gun_ump.png",
+      "category": "smg",
+      "displayName": "SLICK SMG",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": 3,
+        "shellX": 25,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 47,
+        "y": -12
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 21,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 25,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 24,
+      "symbol": "gun_augsmg",
+      "spriteCharacterId": 466,
+      "assetPath": "res://assets/generated/weapons/24_gun_augsmg.png",
+      "category": "smg",
+      "displayName": "BULLPUP SMG",
+      "muzzle": {
+        "shootX": 25,
+        "shootY": 2,
+        "shellX": 0,
+        "flashX": 53
+      },
+      "hand": {
+        "x": 47,
+        "y": -10
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 25,
+      "symbol": "gun_mp5a3",
+      "spriteCharacterId": 468,
+      "assetPath": "res://assets/generated/weapons/25_gun_mp5a3.png",
+      "category": "smg",
+      "displayName": "POLICE SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 42,
+        "y": -13
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 18,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 26,
+      "symbol": "gun_lusa",
+      "spriteCharacterId": 470,
+      "assetPath": "res://assets/generated/weapons/26_gun_lusa.png",
+      "category": "smg",
+      "displayName": "LOSER SMG",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": 3,
+        "shellX": 25,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 42,
+        "y": -12
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 4,
+      "recoil": 0.2,
+      "blowback": 10,
+      "magazineSize": 100,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.6,
+      "pelletCount": 1
+    },
+    {
+      "id": 27,
+      "symbol": "gun_m12",
+      "spriteCharacterId": 472,
+      "assetPath": "res://assets/generated/weapons/27_gun_m12.png",
+      "category": "smg",
+      "displayName": "LIGHT SMG",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": 3,
+        "shellX": 25,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 47,
+        "y": -12
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 15,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 32,
+      "idleRotation": -60,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 28,
+      "symbol": "gun_mas38",
+      "spriteCharacterId": 474,
+      "assetPath": "res://assets/generated/weapons/28_gun_mas38.png",
+      "category": "smg",
+      "displayName": "ANTIQUE SMG",
+      "muzzle": {
+        "shootX": 18,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 40,
+        "y": -12
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 15,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 32,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 29,
+      "symbol": "gun_aksu",
+      "spriteCharacterId": 476,
+      "assetPath": "res://assets/generated/weapons/29_gun_aksu.png",
+      "category": "smg",
+      "displayName": "COMPACT ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 18,
+        "shootY": -2,
+        "shellX": 25,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 52,
+        "y": -14
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 22,
+      "recoil": 1,
+      "blowback": 10,
+      "magazineSize": 25,
+      "idleRotation": 30,
+      "pushback": 5,
+      "weight": 0.85,
+      "pelletCount": 1
+    },
+    {
+      "id": 30,
+      "symbol": "gun_kriss",
+      "spriteCharacterId": 478,
+      "assetPath": "res://assets/generated/weapons/30_gun_kriss.png",
+      "category": "smg",
+      "displayName": "ADVANCED SMG",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": -6,
+        "shellX": 25,
+        "flashX": 53
+      },
+      "hand": {
+        "x": 51,
+        "y": -12
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 16,
+      "recoil": 0.2,
+      "blowback": 5,
+      "magazineSize": 28,
+      "idleRotation": 20,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 31,
+      "symbol": "gun_mp9",
+      "spriteCharacterId": 480,
+      "assetPath": "res://assets/generated/weapons/31_gun_mp9.png",
+      "category": "smg",
+      "displayName": "MICRO SMG",
+      "muzzle": {
+        "shootX": 20,
+        "shootY": 3,
+        "shellX": 17,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 43,
+        "y": -10
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 15,
+      "recoil": 0.5,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 32,
+      "symbol": "gun_mas",
+      "spriteCharacterId": 482,
+      "assetPath": "res://assets/generated/weapons/32_gun_mas.png",
+      "category": "smg",
+      "displayName": "OLD SMG",
+      "muzzle": {
+        "shootX": 18,
+        "shootY": 2,
+        "shellX": 25,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 40,
+        "y": -12
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 15,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 32,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 33,
+      "symbol": "gun_awm",
+      "spriteCharacterId": 484,
+      "assetPath": "res://assets/generated/weapons/33_gun_awm.png",
+      "category": "sniper",
+      "displayName": "MODERN SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 1,
+        "shellX": 25,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 63,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -70,
+      "pushback": 30,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 34,
+      "symbol": "gun_hecate",
+      "spriteCharacterId": 486,
+      "assetPath": "res://assets/generated/weapons/34_gun_hecate.png",
+      "category": "sniper",
+      "displayName": "HI-POWER SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 85
+      },
+      "hand": {
+        "x": 47,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 70,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -60,
+      "pushback": 30,
+      "weight": 0.65,
+      "pelletCount": 1
+    },
+    {
+      "id": 35,
+      "symbol": "gun_m95",
+      "spriteCharacterId": 488,
+      "assetPath": "res://assets/generated/weapons/35_gun_m95.png",
+      "category": "sniper",
+      "displayName": "BULLPUP SNIPER",
+      "muzzle": {
+        "shootX": 20,
+        "shootY": 1,
+        "shellX": -5,
+        "flashX": 85
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 63,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": 25,
+      "pushback": 30,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 36,
+      "symbol": "gun_dsr",
+      "spriteCharacterId": 490,
+      "assetPath": "res://assets/generated/weapons/36_gun_dsr.png",
+      "category": "sniper",
+      "displayName": "TACTICAL SNIPER",
+      "muzzle": {
+        "shootX": 20,
+        "shootY": 1,
+        "shellX": -5,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 60,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": 30,
+      "pushback": 30,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 37,
+      "symbol": "gun_ssg69",
+      "spriteCharacterId": 492,
+      "assetPath": "res://assets/generated/weapons/37_gun_ssg69.png",
+      "category": "sniper",
+      "displayName": "RELIABLE SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": -3,
+        "shellX": 25,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 60,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -70,
+      "pushback": 30,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 38,
+      "symbol": "gun_lrs2",
+      "spriteCharacterId": 494,
+      "assetPath": "res://assets/generated/weapons/38_gun_lrs2.png",
+      "category": "sniper",
+      "displayName": "ASSASSIN SNIPER",
+      "muzzle": {
+        "shootX": 13,
+        "shootY": 1,
+        "shellX": 25,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 60,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -70,
+      "pushback": 30,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 39,
+      "symbol": "gun_galatz",
+      "spriteCharacterId": 496,
+      "assetPath": "res://assets/generated/weapons/39_gun_galatz.png",
+      "category": "sniper",
+      "displayName": "RAPID SNIPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 77
+      },
+      "hand": {
+        "x": 40,
+        "y": -16
+      },
+      "rateOfFireFrames": 15,
+      "firepower": 51,
+      "recoil": 1.2,
+      "blowback": 8,
+      "magazineSize": 7,
+      "idleRotation": -70,
+      "pushback": 15,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 40,
+      "symbol": "gun_vss",
+      "spriteCharacterId": 498,
+      "assetPath": "res://assets/generated/weapons/40_gun_vss.png",
+      "category": "sniper",
+      "displayName": "STEALTH SNIPER",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": -3,
+        "shellX": 20,
+        "flashX": 77
+      },
+      "hand": {
+        "x": 45,
+        "y": -16
+      },
+      "rateOfFireFrames": 15,
+      "firepower": 56,
+      "recoil": 1.2,
+      "blowback": 8,
+      "magazineSize": 10,
+      "idleRotation": 30,
+      "pushback": 15,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 41,
+      "symbol": "gun_m76",
+      "spriteCharacterId": 500,
+      "assetPath": "res://assets/generated/weapons/41_gun_m76.png",
+      "category": "sniper",
+      "displayName": "RUGGED SNIPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -2,
+        "shellX": 20,
+        "flashX": 79
+      },
+      "hand": {
+        "x": 50,
+        "y": -16
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 55,
+      "recoil": 1.2,
+      "blowback": 8,
+      "magazineSize": 10,
+      "idleRotation": -70,
+      "pushback": 15,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 42,
+      "symbol": "gun_sr25",
+      "spriteCharacterId": 502,
+      "assetPath": "res://assets/generated/weapons/42_gun_sr25.png",
+      "category": "sniper",
+      "displayName": "AMERICAN SNIPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 79
+      },
+      "hand": {
+        "x": 50,
+        "y": -12
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 55,
+      "recoil": 1.5,
+      "blowback": 8,
+      "magazineSize": 8,
+      "idleRotation": -60,
+      "pushback": 15,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 43,
+      "symbol": "gun_leversniper",
+      "spriteCharacterId": 504,
+      "assetPath": "res://assets/generated/weapons/43_gun_leversniper.png",
+      "category": "sniper",
+      "displayName": "LEVER SNIPER",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 0,
+        "shellX": 25,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 45,
+        "y": -12
+      },
+      "rateOfFireFrames": 18,
+      "firepower": 60,
+      "recoil": 5,
+      "blowback": 10,
+      "magazineSize": 7,
+      "idleRotation": -80,
+      "pushback": 20,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 44,
+      "symbol": "gun_sawnoff",
+      "spriteCharacterId": 511,
+      "assetPath": "res://assets/generated/weapons/44_gun_sawnoff.png",
+      "category": "shotgun",
+      "displayName": "GANGSTER SHOTGUN",
+      "muzzle": {
+        "shootX": 6,
+        "shootY": -3,
+        "shellX": 20,
+        "flashX": 40
+      },
+      "hand": {
+        "x": 48,
+        "y": -12
+      },
+      "rateOfFireFrames": 37,
+      "firepower": 10,
+      "recoil": 8,
+      "blowback": 4,
+      "magazineSize": 4,
+      "idleRotation": -80,
+      "pushback": 30,
+      "weight": 0.75,
+      "pelletCount": 7
+    },
+    {
+      "id": 45,
+      "symbol": "gun_ksg",
+      "spriteCharacterId": 515,
+      "assetPath": "res://assets/generated/weapons/45_gun_ksg.png",
+      "category": "shotgun",
+      "displayName": "TACTICAL SHOTGUN",
+      "muzzle": {
+        "shootX": 16,
+        "shootY": 2,
+        "shellX": 0,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 58,
+        "y": -7
+      },
+      "rateOfFireFrames": 26,
+      "firepower": 8,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 7,
+      "idleRotation": 30,
+      "pushback": 30,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 46,
+      "symbol": "gun_aa12",
+      "spriteCharacterId": 517,
+      "assetPath": "res://assets/generated/weapons/46_gun_aa12.png",
+      "category": "shotgun",
+      "displayName": "FULL AUTO SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 49,
+        "y": -15
+      },
+      "rateOfFireFrames": 6,
+      "firepower": 6,
+      "recoil": 0.2,
+      "blowback": 8,
+      "magazineSize": 12,
+      "idleRotation": -60,
+      "pushback": 15,
+      "weight": 0.75,
+      "pelletCount": 7
+    },
+    {
+      "id": 47,
+      "symbol": "gun_jackhammer",
+      "spriteCharacterId": 519,
+      "assetPath": "res://assets/generated/weapons/47_gun_jackhammer.png",
+      "category": "shotgun",
+      "displayName": "PROTOTYPE SHOTGUN",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": 3,
+        "shellX": -1,
+        "flashX": 62
+      },
+      "hand": {
+        "x": 52,
+        "y": -12
+      },
+      "rateOfFireFrames": 6,
+      "firepower": 8,
+      "recoil": 0.8,
+      "blowback": 8,
+      "magazineSize": 10,
+      "idleRotation": 30,
+      "pushback": 15,
+      "weight": 0.7,
+      "pelletCount": 7
+    },
+    {
+      "id": 48,
+      "symbol": "gun_pm12",
+      "spriteCharacterId": 523,
+      "assetPath": "res://assets/generated/weapons/48_gun_pm12.png",
+      "category": "shotgun",
+      "displayName": "AVERAGE SHOTGUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 58,
+        "y": -11
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 7,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 10,
+      "idleRotation": -80,
+      "pushback": 30,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 49,
+      "symbol": "gun_870",
+      "spriteCharacterId": 527,
+      "assetPath": "res://assets/generated/weapons/49_gun_870.png",
+      "category": "shotgun",
+      "displayName": "CHROME SHOTGUN",
+      "muzzle": {
+        "shootX": 11,
+        "shootY": -7,
+        "shellX": 20,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 53,
+        "y": -13
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 8,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 7,
+      "idleRotation": -80,
+      "pushback": 30,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 50,
+      "symbol": "gun_spas12",
+      "spriteCharacterId": 531,
+      "assetPath": "res://assets/generated/weapons/50_gun_spas12.png",
+      "category": "shotgun",
+      "displayName": "ANTI AIRCRAFT GUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": 2,
+        "shellX": 20,
+        "flashX": 58
+      },
+      "hand": {
+        "x": 50,
+        "y": -10
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 9,
+      "recoil": 10,
+      "blowback": 20,
+      "magazineSize": 5,
+      "idleRotation": -80,
+      "pushback": 40,
+      "weight": 0.7,
+      "pelletCount": 7
+    },
+    {
+      "id": 51,
+      "symbol": "gun_saiga12",
+      "spriteCharacterId": 533,
+      "assetPath": "res://assets/generated/weapons/51_gun_saiga12.png",
+      "category": "shotgun",
+      "displayName": "ASSAULT SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 63
+      },
+      "hand": {
+        "x": 52,
+        "y": -14
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 7,
+      "recoil": 3,
+      "blowback": 10,
+      "magazineSize": 8,
+      "idleRotation": -70,
+      "pushback": 20,
+      "weight": 0.75,
+      "pelletCount": 7
+    },
+    {
+      "id": 52,
+      "symbol": "gun_saiga20",
+      "spriteCharacterId": 535,
+      "assetPath": "res://assets/generated/weapons/52_gun_saiga20.png",
+      "category": "shotgun",
+      "displayName": "HUNTING SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -4,
+        "shellX": 20,
+        "flashX": 63
+      },
+      "hand": {
+        "x": 52,
+        "y": -14
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 6,
+      "recoil": 2,
+      "blowback": 10,
+      "magazineSize": 7,
+      "idleRotation": -70,
+      "pushback": 20,
+      "weight": 0.75,
+      "pelletCount": 7
+    },
+    {
+      "id": 53,
+      "symbol": "gun_spas97",
+      "spriteCharacterId": 540,
+      "assetPath": "res://assets/generated/weapons/53_gun_spas97.png",
+      "category": "shotgun",
+      "displayName": "FUTURISTIC SHOTGUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": 2,
+        "shellX": 20,
+        "flashX": 53
+      },
+      "hand": {
+        "x": 55,
+        "y": -10
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 9,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 6,
+      "idleRotation": -80,
+      "pushback": 40,
+      "weight": 0.7,
+      "pelletCount": 7
+    },
+    {
+      "id": 54,
+      "symbol": "gun_moss500",
+      "spriteCharacterId": 544,
+      "assetPath": "res://assets/generated/weapons/54_gun_moss500.png",
+      "category": "shotgun",
+      "displayName": "STUBBY SHOTGUN",
+      "muzzle": {
+        "shootX": 0,
+        "shootY": 2,
+        "shellX": 20,
+        "flashX": 38
+      },
+      "hand": {
+        "x": 51,
+        "y": -4
+      },
+      "rateOfFireFrames": 18,
+      "firepower": 6,
+      "recoil": 3,
+      "blowback": 20,
+      "magazineSize": 5,
+      "idleRotation": -70,
+      "pushback": 20,
+      "weight": 0.9,
+      "pelletCount": 7
+    },
+    {
+      "id": 55,
+      "symbol": "gun_mini",
+      "spriteCharacterId": 974,
+      "assetPath": "res://assets/generated/weapons/55_gun_mini.png",
+      "category": "automatic",
+      "displayName": "MINIGUN",
+      "muzzle": {
+        "shootX": -10,
+        "shootY": -3,
+        "shellX": 20,
+        "flashX": 71
+      },
+      "hand": {
+        "x": 40,
+        "y": -22
+      },
+      "rateOfFireFrames": 2,
+      "firepower": 20,
+      "recoil": 0.5,
+      "blowback": 0,
+      "magazineSize": 150,
+      "idleRotation": 30,
+      "pushback": 10,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 56,
+      "symbol": "gun_g36c",
+      "spriteCharacterId": 550,
+      "assetPath": "res://assets/generated/weapons/56_gun_g36c.png",
+      "category": "automatic",
+      "displayName": "SHORT ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 16,
+        "shootY": -1,
+        "shellX": 25,
+        "flashX": 57
+      },
+      "hand": {
+        "x": 60,
+        "y": -12
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 57,
+      "symbol": "gun_rpk",
+      "spriteCharacterId": 552,
+      "assetPath": "res://assets/generated/weapons/57_gun_rpk.png",
+      "category": "automatic",
+      "displayName": "CLASSIC MACHINE GUN",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 1,
+        "shellX": 15,
+        "flashX": 70
+      },
+      "hand": {
+        "x": 50,
+        "y": -13
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 40,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 58,
+      "symbol": "gun_sig552",
+      "spriteCharacterId": 554,
+      "assetPath": "res://assets/generated/weapons/58_gun_sig552.png",
+      "category": "automatic",
+      "displayName": "COVERT ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 0,
+        "shellX": 21,
+        "flashX": 64
+      },
+      "hand": {
+        "x": 42,
+        "y": -14
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 22,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 59,
+      "symbol": "gun_galil",
+      "spriteCharacterId": 556,
+      "assetPath": "res://assets/generated/weapons/59_gun_galil.png",
+      "category": "automatic",
+      "displayName": "GUERILLA ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 72
+      },
+      "hand": {
+        "x": 48,
+        "y": -14
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 25,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 35,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 60,
+      "symbol": "gun_m4",
+      "spriteCharacterId": 559,
+      "assetPath": "res://assets/generated/weapons/60_gun_m4.png",
+      "category": "automatic",
+      "displayName": "ASSAULT CARBINE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 2,
+        "shellX": 21,
+        "flashX": 62
+      },
+      "hand": {
+        "x": 51,
+        "y": -16
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.85,
+      "pelletCount": 1
+    },
+    {
+      "id": 61,
+      "symbol": "gun_hk33",
+      "spriteCharacterId": 561,
+      "assetPath": "res://assets/generated/weapons/61_gun_hk33.png",
+      "category": "automatic",
+      "displayName": "LONG RANGE RIFLE",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 1,
+        "shellX": 15,
+        "flashX": 66
+      },
+      "hand": {
+        "x": 50,
+        "y": -17
+      },
+      "rateOfFireFrames": 7,
+      "firepower": 32,
+      "recoil": 2,
+      "blowback": 7,
+      "magazineSize": 20,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 62,
+      "symbol": "gun_f2000",
+      "spriteCharacterId": 563,
+      "assetPath": "res://assets/generated/weapons/62_gun_f2000.png",
+      "category": "automatic",
+      "displayName": "FUTURISTIC ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": -1,
+        "shellX": 40,
+        "flashX": 56
+      },
+      "hand": {
+        "x": 47,
+        "y": -9
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 25,
+      "recoil": 0.2,
+      "blowback": 3,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 63,
+      "symbol": "gun_scarh",
+      "spriteCharacterId": 565,
+      "assetPath": "res://assets/generated/weapons/63_gun_scarh.png",
+      "category": "automatic",
+      "displayName": "HI-POWER RIFLE",
+      "muzzle": {
+        "shootX": 9,
+        "shootY": 1,
+        "shellX": 17,
+        "flashX": 65
+      },
+      "hand": {
+        "x": 48,
+        "y": -15
+      },
+      "rateOfFireFrames": 7,
+      "firepower": 34,
+      "recoil": 2,
+      "blowback": 7,
+      "magazineSize": 20,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 64,
+      "symbol": "gun_stoner",
+      "spriteCharacterId": 567,
+      "assetPath": "res://assets/generated/weapons/64_gun_stoner.png",
+      "category": "automatic",
+      "displayName": "TOP-LOAD MACHINE GUN",
+      "muzzle": {
+        "shootX": 14,
+        "shootY": 1,
+        "shellX": 19,
+        "flashX": 70
+      },
+      "hand": {
+        "x": 50,
+        "y": -11
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 50,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 65,
+      "symbol": "gun_m249",
+      "spriteCharacterId": 569,
+      "assetPath": "res://assets/generated/weapons/65_gun_m249.png",
+      "category": "automatic",
+      "displayName": "MILITARY MACHINE GUN",
+      "muzzle": {
+        "shootX": 14,
+        "shootY": 1,
+        "shellX": 19,
+        "flashX": 68
+      },
+      "hand": {
+        "x": 50,
+        "y": -8
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 20,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 60,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 66,
+      "symbol": "gun_hbar",
+      "spriteCharacterId": 571,
+      "assetPath": "res://assets/generated/weapons/66_gun_hbar.png",
+      "category": "automatic",
+      "displayName": "BULLPUP MACHINE GUN",
+      "muzzle": {
+        "shootX": 14,
+        "shootY": 1,
+        "shellX": 0,
+        "flashX": 70
+      },
+      "hand": {
+        "x": 45,
+        "y": -11
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 18,
+      "recoil": 0.8,
+      "blowback": 7,
+      "magazineSize": 42,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 67,
+      "symbol": "gun_A1",
+      "spriteCharacterId": 573,
+      "assetPath": "res://assets/generated/weapons/67_gun_A1.png",
+      "category": "challenge",
+      "displayName": "GREY SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 42,
+        "y": -13
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 15,
+      "recoil": 0.4,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 68,
+      "symbol": "gun_A2",
+      "spriteCharacterId": 575,
+      "assetPath": "res://assets/generated/weapons/68_gun_A2.png",
+      "category": "challenge",
+      "displayName": "CHEAP SMG",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 55
+      },
+      "hand": {
+        "x": 42,
+        "y": -13
+      },
+      "rateOfFireFrames": 2,
+      "firepower": 12,
+      "recoil": 0.3,
+      "blowback": 10,
+      "magazineSize": 32,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 69,
+      "symbol": "gun_A3",
+      "spriteCharacterId": 577,
+      "assetPath": "res://assets/generated/weapons/69_gun_A3.png",
+      "category": "challenge",
+      "displayName": "MINI SMG",
+      "muzzle": {
+        "shootX": 20,
+        "shootY": 3,
+        "shellX": 17,
+        "flashX": 45
+      },
+      "hand": {
+        "x": 43,
+        "y": -10
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 16,
+      "recoil": 0.5,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 40,
+      "pushback": 3,
+      "weight": 0.95,
+      "pelletCount": 1
+    },
+    {
+      "id": 70,
+      "symbol": "gun_A4",
+      "spriteCharacterId": 579,
+      "assetPath": "res://assets/generated/weapons/70_gun_A4.png",
+      "category": "challenge",
+      "displayName": "CHROME SMG",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 0,
+        "shellX": 21,
+        "flashX": 64
+      },
+      "hand": {
+        "x": 42,
+        "y": -14
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 20,
+      "recoil": 0.6,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 71,
+      "symbol": "gun_A5",
+      "spriteCharacterId": 581,
+      "assetPath": "res://assets/generated/weapons/71_gun_A5.png",
+      "category": "challenge",
+      "displayName": "FANCY SMG",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": 3,
+        "shellX": 25,
+        "flashX": 50
+      },
+      "hand": {
+        "x": 47,
+        "y": -12
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 21,
+      "recoil": 0.6,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 3,
+      "weight": 0.9,
+      "pelletCount": 1
+    },
+    {
+      "id": 72,
+      "symbol": "gun_B1",
+      "spriteCharacterId": 583,
+      "assetPath": "res://assets/generated/weapons/72_gun_B1.png",
+      "category": "challenge",
+      "displayName": "RELIABLE RIFLE",
+      "muzzle": {
+        "shootX": 9,
+        "shootY": 1,
+        "shellX": 17,
+        "flashX": 65
+      },
+      "hand": {
+        "x": 48,
+        "y": -15
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 28,
+      "recoil": 1,
+      "blowback": 7,
+      "magazineSize": 20,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 73,
+      "symbol": "gun_B2",
+      "spriteCharacterId": 585,
+      "assetPath": "res://assets/generated/weapons/73_gun_B2.png",
+      "category": "challenge",
+      "displayName": "ANTIQUE RIFLE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -1,
+        "shellX": 20,
+        "flashX": 72
+      },
+      "hand": {
+        "x": 48,
+        "y": -14
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 28,
+      "recoil": 1,
+      "blowback": 7,
+      "magazineSize": 30,
+      "idleRotation": -60,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 74,
+      "symbol": "gun_B3",
+      "spriteCharacterId": 587,
+      "assetPath": "res://assets/generated/weapons/74_gun_B3.png",
+      "category": "challenge",
+      "displayName": "BULLPUP STEALTH RIFLE",
+      "muzzle": {
+        "shootX": 23,
+        "shootY": -1,
+        "shellX": -3,
+        "flashX": 58
+      },
+      "hand": {
+        "x": 51,
+        "y": -15
+      },
+      "rateOfFireFrames": 4,
+      "firepower": 24,
+      "recoil": 0.4,
+      "blowback": 10,
+      "magazineSize": 30,
+      "idleRotation": 30,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 75,
+      "symbol": "gun_B4",
+      "spriteCharacterId": 589,
+      "assetPath": "res://assets/generated/weapons/75_gun_B4.png",
+      "category": "challenge",
+      "displayName": "PRECISION CARBINE",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 2,
+        "shellX": 21,
+        "flashX": 62
+      },
+      "hand": {
+        "x": 51,
+        "y": -16
+      },
+      "rateOfFireFrames": 5,
+      "firepower": 26,
+      "recoil": 0.4,
+      "blowback": 7,
+      "magazineSize": 20,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.85,
+      "pelletCount": 1
+    },
+    {
+      "id": 76,
+      "symbol": "gun_B5",
+      "spriteCharacterId": 591,
+      "assetPath": "res://assets/generated/weapons/76_gun_B5.png",
+      "category": "challenge",
+      "displayName": "OLD ASSAULT RIFLE",
+      "muzzle": {
+        "shootX": 7,
+        "shootY": 0,
+        "shellX": 21,
+        "flashX": 64
+      },
+      "hand": {
+        "x": 42,
+        "y": -14
+      },
+      "rateOfFireFrames": 3,
+      "firepower": 19,
+      "recoil": 0.6,
+      "blowback": 7,
+      "magazineSize": 40,
+      "idleRotation": -70,
+      "pushback": 10,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 77,
+      "symbol": "gun_C1",
+      "spriteCharacterId": 593,
+      "assetPath": "res://assets/generated/weapons/77_gun_C1.png",
+      "category": "challenge",
+      "displayName": ".50 SNIPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 79
+      },
+      "hand": {
+        "x": 50,
+        "y": -16
+      },
+      "rateOfFireFrames": 18,
+      "firepower": 62,
+      "recoil": 1.5,
+      "blowback": 8,
+      "magazineSize": 5,
+      "idleRotation": -60,
+      "pushback": 15,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 78,
+      "symbol": "gun_C2",
+      "spriteCharacterId": 595,
+      "assetPath": "res://assets/generated/weapons/78_gun_C2.png",
+      "category": "challenge",
+      "displayName": "STEADY SNIPER",
+      "muzzle": {
+        "shootX": 15,
+        "shootY": -3,
+        "shellX": -10,
+        "flashX": 77
+      },
+      "hand": {
+        "x": 53,
+        "y": -8
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 48,
+      "recoil": 1.2,
+      "blowback": 8,
+      "magazineSize": 10,
+      "idleRotation": 30,
+      "pushback": 15,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 79,
+      "symbol": "gun_C3",
+      "spriteCharacterId": 597,
+      "assetPath": "res://assets/generated/weapons/79_gun_C3.png",
+      "category": "challenge",
+      "displayName": "SINGLE SHOT SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 1,
+        "shellX": 25,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 70,
+      "recoil": 10,
+      "blowback": 10,
+      "magazineSize": 1,
+      "idleRotation": -70,
+      "pushback": 30,
+      "weight": 0.7,
+      "pelletCount": 1
+    },
+    {
+      "id": 80,
+      "symbol": "gun_C4",
+      "spriteCharacterId": 599,
+      "assetPath": "res://assets/generated/weapons/80_gun_C4.png",
+      "category": "challenge",
+      "displayName": "TACTICAL STEALTH SNIPER",
+      "muzzle": {
+        "shootX": 20,
+        "shootY": 1,
+        "shellX": -5,
+        "flashX": 75
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 55,
+      "recoil": 5,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": 30,
+      "pushback": 30,
+      "weight": 0.75,
+      "pelletCount": 1
+    },
+    {
+      "id": 81,
+      "symbol": "gun_C5",
+      "spriteCharacterId": 601,
+      "assetPath": "res://assets/generated/weapons/81_gun_C5.png",
+      "category": "challenge",
+      "displayName": "LIGHT SNIPER",
+      "muzzle": {
+        "shootX": 10,
+        "shootY": 1,
+        "shellX": 20,
+        "flashX": 70
+      },
+      "hand": {
+        "x": 42,
+        "y": -11
+      },
+      "rateOfFireFrames": 31,
+      "firepower": 50,
+      "recoil": 7,
+      "blowback": 10,
+      "magazineSize": 5,
+      "idleRotation": -60,
+      "pushback": 30,
+      "weight": 0.8,
+      "pelletCount": 1
+    },
+    {
+      "id": 82,
+      "symbol": "gun_D1",
+      "spriteCharacterId": 603,
+      "assetPath": "res://assets/generated/weapons/82_gun_D1.png",
+      "category": "challenge",
+      "displayName": "AUTOMATIC SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 49,
+        "y": -11
+      },
+      "rateOfFireFrames": 6,
+      "firepower": 7,
+      "recoil": 0.8,
+      "blowback": 10,
+      "magazineSize": 10,
+      "idleRotation": -60,
+      "pushback": 20,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 83,
+      "symbol": "gun_D2",
+      "spriteCharacterId": 605,
+      "assetPath": "res://assets/generated/weapons/83_gun_D2.png",
+      "category": "challenge",
+      "displayName": "HI-CAP SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 49,
+        "y": -8
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 7,
+      "recoil": 0.6,
+      "blowback": 8,
+      "magazineSize": 12,
+      "idleRotation": 30,
+      "pushback": 15,
+      "weight": 0.75,
+      "pelletCount": 7
+    },
+    {
+      "id": 84,
+      "symbol": "gun_D3",
+      "spriteCharacterId": 609,
+      "assetPath": "res://assets/generated/weapons/84_gun_D3.png",
+      "category": "challenge",
+      "displayName": "STANDARD SHOTGUN",
+      "muzzle": {
+        "shootX": 2,
+        "shootY": 2,
+        "shellX": 20,
+        "flashX": 58
+      },
+      "hand": {
+        "x": 54,
+        "y": -10
+      },
+      "rateOfFireFrames": 25,
+      "firepower": 8,
+      "recoil": 5,
+      "blowback": 20,
+      "magazineSize": 5,
+      "idleRotation": -80,
+      "pushback": 40,
+      "weight": 0.8,
+      "pelletCount": 7
+    },
+    {
+      "id": 85,
+      "symbol": "gun_D4",
+      "spriteCharacterId": 611,
+      "assetPath": "res://assets/generated/weapons/85_gun_D4.png",
+      "category": "challenge",
+      "displayName": "STREET SWEEPER",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": 3,
+        "shellX": 20,
+        "flashX": 60
+      },
+      "hand": {
+        "x": 59,
+        "y": -10
+      },
+      "rateOfFireFrames": 10,
+      "firepower": 7,
+      "recoil": 0.5,
+      "blowback": 8,
+      "magazineSize": 12,
+      "idleRotation": 30,
+      "pushback": 15,
+      "weight": 0.85,
+      "pelletCount": 7
+    },
+    {
+      "id": 86,
+      "symbol": "gun_D5",
+      "spriteCharacterId": 613,
+      "assetPath": "res://assets/generated/weapons/86_gun_D5.png",
+      "category": "challenge",
+      "displayName": "4 ROUND SHOTGUN",
+      "muzzle": {
+        "shootX": 12,
+        "shootY": -4,
+        "shellX": 20,
+        "flashX": 63
+      },
+      "hand": {
+        "x": 52,
+        "y": -14
+      },
+      "rateOfFireFrames": 12,
+      "firepower": 8,
+      "recoil": 2,
+      "blowback": 10,
+      "magazineSize": 4,
+      "idleRotation": 25,
+      "pushback": 20,
+      "weight": 0.85,
+      "pelletCount": 7
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "weaponCount": 86,
+    "expectedWeaponCount": 86,
+    "idsAreContiguous": true,
+    "incompleteWeaponIds": []
+  }
+}

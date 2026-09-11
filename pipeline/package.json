@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "inventory": "npm run build --silent && node dist/inventory.js",
-    "test": "npm run build --silent && node --test dist/inventory.test.js"
+    "extract:gameplay": "npm run build --silent && node dist/gameplay-config.js",
+    "test": "npm run build --silent && node --test dist/inventory.test.js dist/gameplay-config.test.js"
   },
   "devDependencies": {
     "@types/node": "^24.3.1",

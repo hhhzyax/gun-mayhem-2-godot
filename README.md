@@ -17,8 +17,10 @@
     npm --prefix .\pipeline install
     npm --prefix .\pipeline test
     npm --prefix .\pipeline run inventory
+    npm --prefix .\pipeline run extract:gameplay
 
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
+去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
 
 ## 无界面验证 Godot
 
@@ -26,6 +28,9 @@
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --quit-after 2
 
 自动调试默认使用 --headless，不会弹出游戏或编辑器窗口。
+
+当前可在数字键 9 进入可玩竞技场。P1 使用方向键和 Z，P2 使用 WASD 和 F。
+竞技场按原作 35 FPS 物理节拍运行，武器数值来自去混淆后的 ActionScript。
 
 ## 已确认的原作结构
 

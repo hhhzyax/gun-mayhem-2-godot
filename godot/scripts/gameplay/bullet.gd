@@ -1,0 +1,46 @@
+class_name ReconstructedBullet
+extends Area2D
+
+var travel_velocity := Vector2.ZERO
+var power := 1.0
+var shooter: Node
+var team := 0
+var lifetime := 2.0
+
+
+func _ready() -> void:
+	collision_layer = 4
+	collision_mask = 3
+	body_entered.connect(_on_body_entered)
+
+
+func launch(
+	origin: Vector2,
+	direction: Vector2,
+	next_power: float,
+	next_shooter: Node,
+	texture_path: String
+) -> void:
+	global_position = origin
+	power = next_power
+	shooter = next_shooter
+	travel_velocity = direction.normalized() * 980.0
+	rotation = direction.angle()
+	var texture := load(texture_path) as Texture2D
+	if texture != null:
+		$Sprite2D.texture = texture
+
+
+func _physics_process(delta: float) -> void:
+	global_position += travel_velocity * delta
+	lifetime -= delta
+	if lifetime <= 0.0 or not Rect2(-100, -100, 1100, 800).has_point(global_position):
+		queue_free()
+
+
+func _on_body_entered(body: Node) -> void:
+	if body == shooter:
+		return
+	if body.has_method("apply_hit"):
+		body.apply_hit(travel_velocity.normalized(), power, shooter)
+	queue_free()

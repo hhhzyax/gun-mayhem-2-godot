@@ -1,0 +1,153 @@
+class_name ReconstructedFighter
+extends CharacterBody2D
+
+signal fired(
+	shooter: ReconstructedFighter,
+	origin: Vector2,
+	direction: Vector2,
+	weapon: Dictionary
+)
+signal life_changed(fighter: ReconstructedFighter)
+
+@export var player_number := 1
+@export var weapon_id := 1
+@export var lives := 5
+@export var tint := Color.WHITE
+
+var spawn_point := Vector2.ZERO
+var facing := 1.0
+var ammo := 0
+var fire_cooldown := 0.0
+var invulnerability := 0.0
+var weapon: Dictionary = {}
+var physics_config: Dictionary = {}
+
+@onready var body_sprite: Sprite2D = $BodySprite
+@onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
+@onready var name_label: Label = $NameLabel
+
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 1
+	spawn_point = global_position
+	physics_config = AssetRegistry.physics_config()
+	equip_weapon(weapon_id)
+	body_sprite.modulate = tint
+	name_label.text = "P%d" % player_number
+
+
+func configure(
+	next_player_number: int,
+	next_spawn: Vector2,
+	next_tint: Color,
+	next_weapon_id: int
+) -> void:
+	player_number = next_player_number
+	spawn_point = next_spawn
+	tint = next_tint
+	weapon_id = next_weapon_id
+	global_position = next_spawn
+	if is_node_ready():
+		body_sprite.modulate = tint
+		name_label.text = "P%d" % player_number
+		equip_weapon(weapon_id)
+
+
+func equip_weapon(next_weapon_id: int) -> void:
+	weapon_id = next_weapon_id
+	weapon = AssetRegistry.weapon(weapon_id)
+	if weapon.is_empty():
+		push_error("Unknown weapon id: %d" % weapon_id)
+		return
+	ammo = int(weapon.get("magazineSize", 0))
+	var asset_path := String(weapon.get("assetPath", ""))
+	var texture := load(asset_path) as Texture2D
+	if texture != null:
+		gun_sprite.texture = texture
+	gun_sprite.scale = Vector2(0.38, 0.38)
+	life_changed.emit(self)
+
+
+func _physics_process(delta: float) -> void:
+	if lives <= 0:
+		return
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	invulnerability = maxf(0.0, invulnerability - delta)
+	var left := "p%d_left" % player_number
+	var right := "p%d_right" % player_number
+	var up := "p%d_up" % player_number
+	var fire := "p%d_fire" % player_number
+	var input_axis := Input.get_axis(left, right)
+	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
+	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
+	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
+	var friction := float(
+		physics_config.get(
+			"groundFriction" if is_on_floor() else "airFriction",
+			0.9
+		)
+	)
+	velocity.y += gravity * delta
+	if not is_zero_approx(input_axis):
+		facing = signf(input_axis)
+		velocity.x = move_toward(velocity.x, facing * 315.0, acceleration * delta)
+	else:
+		velocity.x *= pow(friction, delta * 35.0)
+	if Input.is_action_just_pressed(up) and is_on_floor():
+		velocity.y = -jump_speed
+	if Input.is_action_pressed(fire):
+		try_fire()
+	body_sprite.flip_h = facing < 0.0
+	$GunPivot.scale.x = facing
+	move_and_slide()
+
+
+func try_fire() -> bool:
+	if fire_cooldown > 0.0 or weapon.is_empty():
+		return false
+	if ammo <= 0:
+		ammo = int(weapon.get("magazineSize", 0))
+		fire_cooldown = 0.45
+		life_changed.emit(self)
+		return false
+	ammo -= 1
+	fire_cooldown = float(weapon.get("rateOfFireFrames", 10)) / 35.0
+	var recoil := float(weapon.get("recoil", 0.0))
+	velocity.x -= facing * recoil * 35.0
+	var muzzle := global_position + Vector2(34.0 * facing, -24.0)
+	fired.emit(self, muzzle, Vector2(facing, 0.0), weapon)
+	life_changed.emit(self)
+	return true
+
+
+func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
+	if invulnerability > 0.0 or shooter == self:
+		return
+	velocity += direction.normalized() * power * 14.0
+	velocity.y -= power * 2.5
+
+
+func ring_out() -> void:
+	if invulnerability > 0.0 or lives <= 0:
+		return
+	lives -= 1
+	life_changed.emit(self)
+	if lives <= 0:
+		hide()
+		set_physics_process(false)
+		return
+	global_position = spawn_point
+	velocity = Vector2.ZERO
+	invulnerability = 1.25
+
+
+func status_text() -> String:
+	var weapon_name := String(weapon.get("displayName", "?"))
+	return "P%d 生命:%d  %s  %d/%d" % [
+		player_number,
+		lives,
+		weapon_name,
+		ammo,
+		int(weapon.get("magazineSize", 0))
+	]

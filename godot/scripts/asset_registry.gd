@@ -1,14 +1,17 @@
 extends Node
 
 const MANIFEST_PATH := "res://data/generated/reconstruction_manifest.json"
+const GAMEPLAY_CONFIG_PATH := "res://data/generated/gameplay_config.json"
 
 var manifest: Dictionary = {}
+var gameplay_config: Dictionary = {}
 var is_valid := false
 var error_message := ""
 
 
 func _ready() -> void:
 	reload_manifest()
+	reload_gameplay_config()
 
 
 func reload_manifest() -> bool:
@@ -46,3 +49,35 @@ func reload_manifest() -> bool:
 func export_summary(export_root: String) -> Dictionary:
 	var exports: Dictionary = manifest.get("exports", {})
 	return exports.get(export_root, {})
+
+
+func reload_gameplay_config() -> bool:
+	gameplay_config = {}
+	if not FileAccess.file_exists(GAMEPLAY_CONFIG_PATH):
+		push_error("Missing gameplay config: %s" % GAMEPLAY_CONFIG_PATH)
+		return false
+	var file := FileAccess.open(GAMEPLAY_CONFIG_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Unable to open gameplay config")
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		push_error("Gameplay config is not a JSON object")
+		return false
+	var validation: Dictionary = parsed.get("validation", {})
+	if validation.get("passed") != true:
+		push_error("Gameplay config failed extraction validation")
+		return false
+	gameplay_config = parsed
+	return true
+
+
+func weapon(weapon_id: int) -> Dictionary:
+	var weapons: Array = gameplay_config.get("weapons", [])
+	if weapon_id < 1 or weapon_id > weapons.size():
+		return {}
+	return weapons[weapon_id - 1]
+
+
+func physics_config() -> Dictionary:
+	return gameplay_config.get("physics", {})

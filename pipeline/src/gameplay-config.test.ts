@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  parsePhysics,
+  parseWeaponMap,
+  parseWeaponScript,
+  weaponCategory
+} from "./gameplay-config.js";
+
+test("parseWeaponMap keeps the original numeric order", () => {
+  const source = [
+    "case 1:",
+    '  hand1.attachMovie("gun_m1911","gun",1);',
+    "  break;",
+    "case 2:",
+    '  hand1.attachMovie("gun_deagle","gun",1);'
+  ].join("\n");
+  assert.deepEqual(parseWeaponMap(source), [
+    { id: 1, symbol: "gun_m1911" },
+    { id: 2, symbol: "gun_deagle" }
+  ]);
+});
+
+test("parseWeaponScript uses the first base magazine assignment", () => {
+  const source = [
+    "shootx = 25;",
+    "shooty = 2;",
+    "handx = 30;",
+    "handy = -5;",
+    "shellX = 25;",
+    "flashX = 45;",
+    'Name = "COOL PISTOL";',
+    "_parent._parent.rof = 10;",
+    "_parent._parent.firepower = 20;",
+    "_parent._parent.recoil = 1;",
+    "_parent._parent.blowback = 30;",
+    "_parent._parent.bullets = 9;",
+    "_parent._parent.bullets = 9999;",
+    "_parent._parent.idlerotate = 40;",
+    "_parent._parent.pushback = 0;",
+    "_parent._parent.weight = 1;"
+  ].join("\n");
+  const parsed = parseWeaponScript(
+    { id: 1, symbol: "gun_m1911" },
+    373,
+    source
+  );
+  assert.equal(parsed.magazineSize, 9);
+  assert.equal(parsed.firepower, 20);
+  assert.equal(parsed.displayName, "COOL PISTOL");
+  assert.equal(parsed.pelletCount, 1);
+  assert.equal(
+    parsed.assetPath,
+    "res://assets/generated/weapons/01_gun_m1911.png"
+  );
+});
+
+test("parsePhysics maps original Flash names to runtime names", () => {
+  const parsed = parsePhysics(
+    "gravity = 0.88;\nfriction = 0.93;\nairfriction = 0.88;\n" +
+      "speed = 0.7;\npower = 13.5;\n"
+  );
+  assert.deepEqual(parsed, {
+    gravity: 0.88,
+    groundFriction: 0.93,
+    airFriction: 0.88,
+    acceleration: 0.7,
+    jumpPower: 13.5
+  });
+});
+
+test("weapon categories cover all original id bands", () => {
+  assert.equal(weaponCategory(1), "pistol");
+  assert.equal(weaponCategory(10), "rifle");
+  assert.equal(weaponCategory(19), "smg");
+  assert.equal(weaponCategory(33), "sniper");
+  assert.equal(weaponCategory(44), "shotgun");
+  assert.equal(weaponCategory(55), "automatic");
+  assert.equal(weaponCategory(67), "challenge");
+});

@@ -1,5 +1,6 @@
 extends Node2D
 
+const BATTLE_SCENE := preload("res://scenes/gameplay/battle.tscn")
 const SCREEN_TEXTURES: Dictionary = {
 	GameState.Screen.MAIN_MENU: preload("res://assets/generated/main_menu.png"),
 	GameState.Screen.CHALLENGES: preload("res://assets/generated/screens/challenges.png"),
@@ -15,6 +16,7 @@ const SCREEN_TEXTURES: Dictionary = {
 @onready var background: Sprite2D = $MainMenuBackground
 @onready var status_label: Label = $Interface/Status
 @onready var screen_label: Label = $Interface/ScreenName
+var battle: ReconstructedBattle
 
 
 func _ready() -> void:
@@ -37,6 +39,9 @@ func _ready() -> void:
 
 
 func _on_screen_changed(screen: int) -> void:
+	if battle != null:
+		battle.queue_free()
+		battle = null
 	background.texture = SCREEN_TEXTURES.get(screen)
 	background.position = Vector2(450.0, 300.0)
 	background.scale = (
@@ -45,6 +50,16 @@ func _on_screen_changed(screen: int) -> void:
 		else Vector2.ONE
 	)
 	screen_label.text = "当前迁移场景：%s" % GameState.screen_name(screen)
+	if screen == GameState.Screen.GAME:
+		background.modulate = Color(0.45, 0.45, 0.45, 1.0)
+		battle = BATTLE_SCENE.instantiate() as ReconstructedBattle
+		add_child(battle)
+		status_label.text = (
+			"P1：方向键移动 / Z射击　"
+			+ "P2：WASD移动 / F射击　Esc返回"
+		)
+	else:
+		background.modulate = Color.WHITE
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
