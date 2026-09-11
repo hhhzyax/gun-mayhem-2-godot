@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "game": "Gun Mayhem 2: More Mayhem",
+  "source": {
+    "path": "2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3.swf",
+    "sha256": "2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3",
+    "signature": "FWS",
+    "version": 9,
+    "diskBytes": 10511116,
+    "declaredUncompressedBytes": 10511116,
+    "stageWidth": 900,
+    "stageHeight": 600,
+    "frameRate": 35,
+    "rootFrameCount": 10,
+    "recursiveTagCount": 18681,
+    "actionBlockCount": 786,
+    "tagCounts": {
+      "End": 564,
+      "ShowFrame": 5341,
+      "DefineShape": 224,
+      "DefineBits": 21,
+      "Tag8": 1,
+      "Tag9": 1,
+      "DefineText": 240,
+      "DoAction": 786,
+      "DefineSound": 62,
+      "Tag15": 63,
+      "DefineBitsLossless": 1,
+      "DefineBitsJPEG2": 1,
+      "DefineShape2": 136,
+      "Tag26": 7055,
+      "Tag28": 813,
+      "DefineShape3": 33,
+      "DefineText2": 100,
+      "DefineButton2": 8,
+      "DefineBitsJPEG3": 12,
+      "DefineBitsLossless2": 7,
+      "DefineEditText": 50,
+      "DefineSprite": 563,
+      "Tag45": 564,
+      "DefineFont2": 101,
+      "Tag56": 225,
+      "FileAttributes": 1,
+      "Tag70": 678,
+      "Tag73": 81,
+      "CSMTextSettings": 288,
+      "DefineFont3": 69,
+      "DefineShape4": 511,
+      "DefineFontName": 81
+    }
+  },
+  "exports": {
+    "reverse/raw/scripts-as": {
+      "fileCount": 786,
+      "totalBytes": 4166347,
+      "extensions": {
+        ".as": 786
+      }
+    },
+    "reverse/raw/scripts-pcode": {
+      "fileCount": 786,
+      "totalBytes": 645115142,
+      "extensions": {
+        ".pcode": 786
+      }
+    },
+    "reverse/raw/assets": {
+      "fileCount": 1590,
+      "totalBytes": 63430685,
+      "extensions": {
+        ".svg": 912,
+        ".ttf": 170,
+        ".jpg": 34,
+        ".png": 20,
+        ".wav": 1,
+        ".mp3": 62,
+        ".csv": 1,
+        ".txt": 390
+      }
+    },
+    "reverse/raw/frames": {
+      "fileCount": 10,
+      "totalBytes": 1349334,
+      "extensions": {
+        ".png": 10
+      }
+    },
+    "reverse/raw/sprites": {
+      "fileCount": 5331,
+      "totalBytes": 83546963,
+      "extensions": {
+        ".png": 5331
+      }
+    },
+    "reverse/raw/xfl": {
+      "fileCount": 1109,
+      "totalBytes": 152819216,
+      "extensions": {
+        ".xfl": 1,
+        ".dat": 104,
+        ".xml": 900,
+        ".jpg": 22,
+        ".png": 20,
+        ".wav": 62
+      }
+    }
+  },
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "stage width",
+        "passed": true,
+        "expected": 900,
+        "actual": 900
+      },
+      {
+        "name": "stage height",
+        "passed": true,
+        "expected": 600,
+        "actual": 600
+      },
+      {
+        "name": "frame rate",
+        "passed": true,
+        "expected": 35,
+        "actual": 35
+      },
+      {
+        "name": "root frames exported",
+        "passed": true,
+        "expected": 10,
+        "actual": 10
+      },
+      {
+        "name": "AS scripts exported",
+        "passed": true,
+        "expected": 786,
+        "actual": 786
+      },
+      {
+        "name": "P-code scripts exported",
+        "passed": true,
+        "expected": 786,
+        "actual": 786
+      },
+      {
+        "name": "XFL marker exported",
+        "passed": true,
+        "expected": 1,
+        "actual": 1
+      }
+    ]
+  }
+}

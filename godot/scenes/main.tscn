@@ -1,0 +1,38 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/generated/main_menu.png" id="2_menu"]
+
+[node name="Main" type="Node2D" unique_id=511226083]
+script = ExtResource("1_main")
+
+[node name="MainMenuBackground" type="Sprite2D" parent="." unique_id=1900606422]
+position = Vector2(450, 300)
+scale = Vector2(0.6795, 0.6795)
+texture = ExtResource("2_menu")
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=20969295]
+
+[node name="ScreenName" type="Label" parent="Interface" unique_id=106294058]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 18
+text = "当前迁移场景：main_menu"
+
+[node name="Status" type="Label" parent="Interface" unique_id=236863970]
+offset_left = 16.0
+offset_top = 560.0
+offset_right = 600.0
+offset_bottom = 592.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 16
+text = "正在读取反编译清单…"

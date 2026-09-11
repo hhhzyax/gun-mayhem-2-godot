@@ -1,0 +1,76 @@
+extends Node2D
+
+const SCREEN_TEXTURES: Dictionary = {
+	GameState.Screen.MAIN_MENU: preload("res://assets/generated/main_menu.png"),
+	GameState.Screen.CHALLENGES: preload("res://assets/generated/screens/challenges.png"),
+	GameState.Screen.CAMPAIGN: preload("res://assets/generated/screens/campaign.png"),
+	GameState.Screen.OPTIONS: preload("res://assets/generated/screens/options.png"),
+	GameState.Screen.CUSTOM_GAME: preload("res://assets/generated/screens/custom_game.png"),
+	GameState.Screen.CREDITS: preload("res://assets/generated/screens/credits.png"),
+	GameState.Screen.ARMORY: preload("res://assets/generated/screens/armory.png"),
+	GameState.Screen.PLAYER_SETUP: preload("res://assets/generated/screens/player_setup.png"),
+	GameState.Screen.GAME: preload("res://assets/generated/screens/game.png")
+}
+
+@onready var background: Sprite2D = $MainMenuBackground
+@onready var status_label: Label = $Interface/Status
+@onready var screen_label: Label = $Interface/ScreenName
+
+
+func _ready() -> void:
+	GameState.screen_changed.connect(_on_screen_changed)
+	_on_screen_changed(GameState.current_screen)
+	if AssetRegistry.is_valid:
+		var scripts: Dictionary = AssetRegistry.export_summary(
+			"reverse/raw/scripts-as"
+		)
+		var sprites: Dictionary = AssetRegistry.export_summary(
+			"reverse/raw/sprites"
+		)
+		status_label.text = "反编译已校验：%d 个脚本 / %d 张动画帧" % [
+			scripts.get("fileCount", 0),
+			sprites.get("fileCount", 0)
+		]
+		status_label.text += "　数字键 1–9 切换场景，Esc 返回菜单"
+	else:
+		status_label.text = AssetRegistry.error_message
+
+
+func _on_screen_changed(screen: int) -> void:
+	background.texture = SCREEN_TEXTURES.get(screen)
+	background.position = Vector2(450.0, 300.0)
+	background.scale = (
+		Vector2(0.6795, 0.6795)
+		if screen == GameState.Screen.MAIN_MENU
+		else Vector2.ONE
+	)
+	screen_label.text = "当前迁移场景：%s" % GameState.screen_name(screen)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var target := -1
+	match event.keycode:
+		KEY_1:
+			target = GameState.Screen.MAIN_MENU
+		KEY_2:
+			target = GameState.Screen.CHALLENGES
+		KEY_3:
+			target = GameState.Screen.CAMPAIGN
+		KEY_4:
+			target = GameState.Screen.OPTIONS
+		KEY_5:
+			target = GameState.Screen.CUSTOM_GAME
+		KEY_6:
+			target = GameState.Screen.CREDITS
+		KEY_7:
+			target = GameState.Screen.ARMORY
+		KEY_8:
+			target = GameState.Screen.PLAYER_SETUP
+		KEY_9:
+			target = GameState.Screen.GAME
+		KEY_ESCAPE:
+			target = GameState.Screen.MAIN_MENU
+	if target >= 0:
+		GameState.set_screen(target as GameState.Screen)

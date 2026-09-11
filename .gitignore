@@ -1,0 +1,20 @@
+# User-supplied and downloaded binary inputs
+*.swf
+*.zip
+Godot_*_SHA512-SUMS.txt
+
+# Project-local tool runtimes
+/tools/ffdec/
+/tools/java/
+/tools/godot/
+
+# Reproducible reverse-engineering exports
+/reverse/raw/
+/reverse/logs/
+/.ffdec-home/
+
+# TypeScript and Godot generated state
+node_modules/
+/pipeline/dist/
+/.godot/
+/godot/.godot/

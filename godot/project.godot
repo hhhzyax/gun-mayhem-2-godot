@@ -1,0 +1,63 @@
+; Engine configuration file.
+; Generated for the Gun Mayhem 2 reconstruction.
+
+config_version=5
+
+[application]
+
+config/name="Gun Mayhem 2: More Mayhem Reconstructed"
+run/main_scene="res://scenes/main.tscn"
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+AssetRegistry="*res://scripts/asset_registry.gd"
+AudioService="*res://scripts/audio_service.gd"
+
+[display]
+
+[display/window]
+
+size/viewport_width=900
+size/viewport_height=600
+size/window_width_override=900
+size/window_height_override=600
+stretch/mode="canvas_items"
+stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[input]
+
+p1_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194320)]
+}
+p1_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194319)]
+}
+p1_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194322)]
+}
+p1_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194321)]
+}
+p1_fire={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":90)]
+}
+p1_special={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":88)]
+}
+
+[physics]
+
+common/physics_ticks_per_second=35
