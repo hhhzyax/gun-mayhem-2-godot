@@ -17,6 +17,8 @@ const SCREEN_TEXTURES: Dictionary = {
 @onready var status_label: Label = $Interface/Status
 @onready var screen_label: Label = $Interface/ScreenName
 var battle: ReconstructedBattle
+var campaign_selection := 1
+var challenge_selection := 1
 
 
 func _ready() -> void:
@@ -60,11 +62,56 @@ func _on_screen_changed(screen: int) -> void:
 		)
 	else:
 		background.modulate = Color.WHITE
+		_update_screen_help(screen)
+
+
+func _update_screen_help(screen: int) -> void:
+	if screen == GameState.Screen.CAMPAIGN:
+		var mission := AssetRegistry.campaign_mission(campaign_selection)
+		status_label.text = "战役 %d/16　←/→选择　Enter开始　%s" % [
+			campaign_selection,
+			String(mission.get("briefing", "")).replace("\n", " ")
+		]
+	elif screen == GameState.Screen.CHALLENGES:
+		var challenge := AssetRegistry.challenge(challenge_selection)
+		status_label.text = "挑战 %d/7　←/→选择　Enter开始　地图 %d　三星 %.0f 秒" % [
+			challenge_selection,
+			int(challenge.get("mapId", 1)),
+			float(challenge.get("starThresholdSeconds", [0, 0, 0])[2])
+		]
+	elif screen == GameState.Screen.MAIN_MENU:
+		status_label.text = "数字键 1–9 切换场景；3 战役；9 快速对战"
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if GameState.current_screen == GameState.Screen.CAMPAIGN:
+		if event.keycode == KEY_LEFT:
+			campaign_selection = wrapi(campaign_selection - 2, 0, 16) + 1
+			_update_screen_help(GameState.Screen.CAMPAIGN)
+			return
+		if event.keycode == KEY_RIGHT:
+			campaign_selection = wrapi(campaign_selection, 0, 16) + 1
+			_update_screen_help(GameState.Screen.CAMPAIGN)
+			return
+		if event.keycode == KEY_ENTER:
+			if GameState.start_campaign(campaign_selection):
+				GameState.set_screen(GameState.Screen.GAME)
+			return
+	if GameState.current_screen == GameState.Screen.CHALLENGES:
+		if event.keycode == KEY_LEFT:
+			challenge_selection = wrapi(challenge_selection - 2, 0, 7) + 1
+			_update_screen_help(GameState.Screen.CHALLENGES)
+			return
+		if event.keycode == KEY_RIGHT:
+			challenge_selection = wrapi(challenge_selection, 0, 7) + 1
+			_update_screen_help(GameState.Screen.CHALLENGES)
+			return
+		if event.keycode == KEY_ENTER:
+			if GameState.start_challenge(challenge_selection):
+				GameState.set_screen(GameState.Screen.GAME)
+			return
 	var target := -1
 	match event.keycode:
 		KEY_1:
@@ -84,6 +131,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_8:
 			target = GameState.Screen.PLAYER_SETUP
 		KEY_9:
+			GameState.configure_battle(1, 1, 5, 2, 1)
 			target = GameState.Screen.GAME
 		KEY_ESCAPE:
 			target = GameState.Screen.MAIN_MENU

@@ -12,6 +12,7 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 3
 	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
 
 
 func launch(
@@ -41,6 +42,16 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if body == shooter:
 		return
+	if body.has_method("can_receive_hit_from") and not body.can_receive_hit_from(shooter):
+		return
 	if body.has_method("apply_hit"):
 		body.apply_hit(travel_velocity.normalized(), power, shooter)
 	queue_free()
+
+
+func _on_area_entered(area: Area2D) -> void:
+	if area.has_method("can_receive_hit_from") and not area.can_receive_hit_from(shooter):
+		return
+	if area.has_method("apply_hit"):
+		area.apply_hit(travel_velocity.normalized(), power, shooter)
+		queue_free()

@@ -24,6 +24,8 @@
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
 战役、挑战和自定义模式索引写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和 10 个模式入口完整。
 
+当前 Godot 运行时已经支持 1–4 名战士、AI 队伍、16 关战役配置，以及从 XFL 时间轴恢复的 7 个挑战目标波次。进入战役或挑战画面后用左右方向键选择，按 Enter 开始；数字键 9 启动双人快速对战。
+
 ## 无界面验证 Godot
 
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --quit

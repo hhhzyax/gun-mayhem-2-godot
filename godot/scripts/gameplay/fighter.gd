@@ -14,6 +14,9 @@ signal life_changed(fighter: ReconstructedFighter)
 @export var lives := 5
 @export var tint := Color.WHITE
 @export var is_ai := false
+@export var display_name := ""
+@export var team_number := 0
+@export var perk_id := 0
 
 var spawn_point := Vector2.ZERO
 var facing := 1.0
@@ -27,6 +30,7 @@ var ai_move_axis := 0.0
 var ai_wants_jump := false
 var ai_wants_fire := false
 var ai_think_time := 0.0
+var ai_candidates: Array[ReconstructedFighter] = []
 
 @onready var body_sprite: Sprite2D = $BodySprite
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
@@ -40,7 +44,7 @@ func _ready() -> void:
 	physics_config = AssetRegistry.physics_config()
 	equip_weapon(weapon_id)
 	body_sprite.modulate = tint
-	name_label.text = "P%d" % player_number
+	name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
 
 
 func configure(
@@ -48,17 +52,23 @@ func configure(
 	next_spawn: Vector2,
 	next_tint: Color,
 	next_weapon_id: int,
-	next_is_ai := false
+	next_is_ai := false,
+	next_display_name := "",
+	next_team_number := 0,
+	next_perk_id := 0
 ) -> void:
 	player_number = next_player_number
 	spawn_point = next_spawn
 	tint = next_tint
 	weapon_id = next_weapon_id
 	is_ai = next_is_ai
+	display_name = next_display_name
+	team_number = next_team_number if next_team_number > 0 else next_player_number
+	perk_id = next_perk_id
 	global_position = next_spawn
 	if is_node_ready():
 		body_sprite.modulate = tint
-		name_label.text = "P%d" % player_number
+		name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
 		equip_weapon(weapon_id)
 
 
@@ -123,10 +133,19 @@ func _physics_process(delta: float) -> void:
 
 
 func set_ai_targets(candidates: Array[ReconstructedFighter]) -> void:
+	ai_candidates = candidates
+	_choose_ai_target()
+
+
+func _choose_ai_target() -> void:
 	var closest: ReconstructedFighter
 	var closest_distance := INF
-	for candidate in candidates:
-		if candidate == self or candidate.lives <= 0:
+	for candidate in ai_candidates:
+		if (
+			candidate == self
+			or candidate.lives <= 0
+			or candidate.team_number == team_number
+		):
 			continue
 		var distance := global_position.distance_squared_to(
 			candidate.global_position
@@ -145,8 +164,10 @@ func _update_ai(delta: float) -> void:
 	ai_wants_jump = false
 	ai_wants_fire = false
 	if ai_target == null or ai_target.lives <= 0:
-		ai_move_axis = 0.0
-		return
+		_choose_ai_target()
+		if ai_target == null:
+			ai_move_axis = 0.0
+			return
 	var difference := ai_target.global_position - global_position
 	facing = signf(difference.x) if absf(difference.x) > 8.0 else facing
 	ai_move_axis = facing if absf(difference.x) > 105.0 else 0.0
@@ -183,6 +204,14 @@ func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
 	velocity.y -= power * 2.5
 
 
+func can_receive_hit_from(shooter_node: Node) -> bool:
+	if shooter_node == self:
+		return false
+	if shooter_node is ReconstructedFighter:
+		return (shooter_node as ReconstructedFighter).team_number != team_number
+	return true
+
+
 func ring_out() -> void:
 	if invulnerability > 0.0 or lives <= 0:
 		return
@@ -199,8 +228,8 @@ func ring_out() -> void:
 
 func status_text() -> String:
 	var weapon_name := String(weapon.get("displayName", "?"))
-	return "P%d 生命:%d  %s  %d/%d" % [
-		player_number,
+	return "%s 生命:%d  %s  %d/%d" % [
+		display_name if not display_name.is_empty() else "P%d" % player_number,
 		lives,
 		weapon_name,
 		ammo,

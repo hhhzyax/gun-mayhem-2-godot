@@ -26,5 +26,32 @@ func _run() -> void:
 	assert(fighter.ammo == ammo_before - 1)
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
-	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 fighters=2 ai=1 projectile=spawned")
+	battle.queue_free()
+	await get_tree().process_frame
+	assert(GameState.start_campaign(16))
+	var campaign_battle := battle_scene.instantiate() as ReconstructedBattle
+	add_child(campaign_battle)
+	await get_tree().process_frame
+	assert(campaign_battle.map_number == 16)
+	assert(campaign_battle.fighters.size() == 4)
+	assert(campaign_battle.fighters.filter(
+		func(item: ReconstructedFighter) -> bool: return item.is_ai
+	).size() == 3)
+	assert(campaign_battle.fighters[1].team_number == 2)
+	campaign_battle.queue_free()
+	await get_tree().process_frame
+	assert(GameState.start_challenge(2))
+	var challenge_battle := battle_scene.instantiate() as ReconstructedBattle
+	add_child(challenge_battle)
+	await get_tree().process_frame
+	assert(challenge_battle.map_number == 1)
+	assert(challenge_battle.fighters.size() == 1)
+	assert(challenge_battle.challenge_waves.size() == 7)
+	assert(challenge_battle.challenge_targets.size() == 2)
+	for target: ReconstructedChallengeTarget in challenge_battle.challenge_targets.duplicate():
+		target.apply_hit(Vector2.RIGHT, 100.0, challenge_battle.fighters[0])
+	await get_tree().process_frame
+	assert(challenge_battle.challenge_wave_index == 1)
+	assert(challenge_battle.challenge_targets.size() == 2)
+	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 custom_fighters=2 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned")
 	get_tree().quit(0)

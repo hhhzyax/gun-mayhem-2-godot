@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   campaignMapIds,
   extractFrameText,
+  parseChallengeWaves,
   parseChallenges,
   switchCases
 } from "./content-config.js";
@@ -21,6 +22,25 @@ test("switchCases isolates nested case bodies", () => {
   const cases = switchCases(source, "value");
   assert.match(cases.get(1)!, /run/);
   assert.match(cases.get(2)!, /done/);
+});
+
+test("parseChallengeWaves groups target coordinates by timeline frame", () => {
+  const xml = [
+    "<DOMLayer><frames>",
+    '<DOMFrame index="0"><DOMSymbolInstance libraryItemName="Symbol 1869">',
+    '<matrix><Matrix tx="10.5" ty="20"/></matrix></DOMSymbolInstance></DOMFrame>',
+    '<DOMFrame index="3"><DOMSymbolInstance libraryItemName="Symbol 1869">',
+    '<matrix><Matrix tx="30" ty="40.25"/></matrix></DOMSymbolInstance></DOMFrame>',
+    "</frames></DOMLayer>",
+    "<DOMLayer><frames>",
+    '<DOMFrame index="0"><DOMSymbolInstance libraryItemName="Symbol 1869">',
+    '<matrix><Matrix tx="50" ty="60"/></matrix></DOMSymbolInstance></DOMFrame>',
+    "</frames></DOMLayer>"
+  ].join("");
+  assert.deepEqual(parseChallengeWaves(xml), [
+    [{ x: 10.5, y: 20 }, { x: 50, y: 60 }],
+    [{ x: 30, y: 40.25 }]
+  ]);
 });
 
 test("campaignMapIds preserves mission order", () => {

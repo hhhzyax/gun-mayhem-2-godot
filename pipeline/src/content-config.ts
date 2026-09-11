@@ -33,6 +33,14 @@ export interface ChallengeDefinition {
   weaponId: number;
   starThresholdSeconds: [number, number, number];
   infiniteOffhand: boolean;
+  targetMode: "shoot" | "touch";
+  targetHealth: number;
+  waves: ChallengeTargetPoint[][];
+}
+
+export interface ChallengeTargetPoint {
+  x: number;
+  y: number;
 }
 
 function balancedBody(source: string, marker: string): string {
@@ -193,7 +201,8 @@ export function parseCampaign(
 
 export function parseChallenges(
   rootSource: string,
-  challengeMenuSource: string
+  challengeMenuSource: string,
+  routineXmlByChallenge: string[] = []
 ): ChallengeDefinition[] {
   const cases = switchCases(rootSource, "challengenumber");
   const thresholds = new Map<number, number[]>();
@@ -218,9 +227,45 @@ export function parseChallenges(
       mapId: numberValue(block, "mapnumber", 1),
       weaponId: id === 1 ? numberValue(block, "p1gun", 4) : 8,
       starThresholdSeconds: [times[0]!, times[1]!, times[2]!],
-      infiniteOffhand: id === 6 || id === 7
+      infiniteOffhand: id === 6 || id === 7,
+      targetMode: id === 7 ? "touch" : "shoot",
+      targetHealth: id === 7 ? 0 : 50,
+      waves: routineXmlByChallenge[index] === undefined
+        ? []
+        : parseChallengeWaves(routineXmlByChallenge[index]!)
     };
   });
+}
+
+function xmlNumberAttribute(attributes: string, name: string): number {
+  const match = new RegExp('(?:^|\\s)' + name + '="(-?\\d+(?:\\.\\d+)?)"').exec(
+    attributes
+  );
+  return match === null ? 0 : Number(match[1]);
+}
+
+export function parseChallengeWaves(xml: string): ChallengeTargetPoint[][] {
+  const byFrame = new Map<number, ChallengeTargetPoint[]>();
+  for (const layerMatch of xml.matchAll(/<DOMLayer\b[\s\S]*?<\/DOMLayer>/g)) {
+    for (const frameMatch of layerMatch[0].matchAll(
+      /<DOMFrame\b[^>]*index="(\d+)"[^>]*>([\s\S]*?)<\/DOMFrame>/g
+    )) {
+      const frameIndex = Number(frameMatch[1]);
+      for (const targetMatch of frameMatch[2]!.matchAll(
+        /<DOMSymbolInstance\b[^>]*libraryItemName="Symbol (?:1869|1880)"[^>]*>[\s\S]*?<Matrix\b([^>]*)\/>[\s\S]*?<\/DOMSymbolInstance>/g
+      )) {
+        const points = byFrame.get(frameIndex) ?? [];
+        points.push({
+          x: xmlNumberAttribute(targetMatch[1]!, "tx"),
+          y: xmlNumberAttribute(targetMatch[1]!, "ty")
+        });
+        byFrame.set(frameIndex, points);
+      }
+    }
+  }
+  return [...byFrame.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([_frame, points]) => points);
 }
 
 async function main(): Promise<void> {
@@ -241,7 +286,8 @@ async function main(): Promise<void> {
     "2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3",
     "LIBRARY"
   );
-  const [rootSource, campaignMenu, challengeMenu, briefingXml] =
+  const routineIds = [1906, 1870, 1912, 1873, 1901, 1909, 1881];
+  const [rootSource, campaignMenu, challengeMenu, briefingXml, ...routineXml] =
     await Promise.all([
       readFile(resolve(scriptsRoot, "frame_10", "DoAction.as"), "utf8"),
       readFile(
@@ -252,14 +298,17 @@ async function main(): Promise<void> {
         resolve(scriptsRoot, "DefineSprite_1131", "frame_1", "DoAction.as"),
         "utf8"
       ),
-      readFile(resolve(xflLibrary, "Symbol 1255.xml"), "utf8")
+      readFile(resolve(xflLibrary, "Symbol 1255.xml"), "utf8"),
+      ...routineIds.map((id) =>
+        readFile(resolve(xflLibrary, "Symbol " + id + ".xml"), "utf8")
+      )
     ]);
   const missions = parseCampaign(
     rootSource,
     campaignMenu,
     extractFrameText(briefingXml, 16)
   );
-  const challenges = parseChallenges(rootSource, challengeMenu);
+  const challenges = parseChallenges(rootSource, challengeMenu, routineXml);
   const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
     id,
     sourceButton: "modebtn" + id
@@ -270,6 +319,7 @@ async function main(): Promise<void> {
       missions.every((mission, index) => mission.id === index + 1) &&
       challenges.length === 7 &&
       challenges.every((challenge, index) => challenge.id === index + 1) &&
+      challenges.every((challenge) => challenge.waves.length > 0) &&
       modes.length === 10,
     missionCount: missions.length,
     challengeCount: challenges.length,
