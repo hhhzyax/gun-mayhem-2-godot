@@ -30,6 +30,11 @@ var challenge_wave_index := -1
 var challenge_targets: Array[ReconstructedChallengeTarget] = []
 var challenge_elapsed := 0.0
 var challenge_finished := false
+var survival_players: Array[ReconstructedFighter] = []
+var survival_enemies: Array[ReconstructedFighter] = []
+var survival_wave := 0
+var survival_rest_time := 0.0
+var survival_resting := false
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var hud: Label = $Interface/Hud
@@ -61,6 +66,8 @@ func _ready() -> void:
 		fighter.set_ai_targets(fighters)
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		_initialize_challenge()
+	elif _is_survival_mode():
+		_initialize_survival()
 	_update_hud()
 
 
@@ -78,6 +85,9 @@ func _physics_process(_delta: float) -> void:
 		):
 			fighter.ring_out()
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
+		return
+	if _is_survival_mode():
+		_update_survival(_delta)
 		return
 	var surviving_teams: Array[int] = []
 	for fighter in fighters:
@@ -139,6 +149,7 @@ func _spawn_fighter(
 	)
 	fighter.fired.connect(_on_fighter_fired)
 	fighter.life_changed.connect(_on_life_changed)
+	fighter.ringed_out.connect(_on_fighter_ringed_out)
 	fighters.append(fighter)
 
 
@@ -175,6 +186,92 @@ func _on_life_changed(_fighter: ReconstructedFighter) -> void:
 	for fighter in fighters:
 		fighter.set_ai_targets(fighters)
 	_update_hud()
+
+
+func _on_fighter_ringed_out(
+	_victim: ReconstructedFighter,
+	killer: ReconstructedFighter
+) -> void:
+	if (
+		GameState.session_kind == GameState.SessionKind.CUSTOM
+		and (GameState.game_mode == 4 or GameState.game_mode == 10)
+		and killer != null
+	):
+		if killer.advance_gun_game(GameState.gun_game_sequence()):
+			round_finished = true
+			announcement.text = "%s 完成全部武器！按 Esc 返回" % killer.display_name
+
+
+func _is_survival_mode() -> bool:
+	return (
+		GameState.session_kind == GameState.SessionKind.CUSTOM
+		and (GameState.game_mode == 5 or GameState.game_mode == 12)
+	)
+
+
+func _initialize_survival() -> void:
+	survival_players.assign(fighters)
+	survival_enemies.clear()
+	survival_wave = 0
+	survival_rest_time = 8.0
+	survival_resting = true
+	announcement.text = "准备第 1 波"
+
+
+func _update_survival(delta: float) -> void:
+	if survival_players.all(
+		func(fighter: ReconstructedFighter) -> bool: return fighter.lives <= 0
+	):
+		round_finished = true
+		announcement.text = "生存结束　坚持到第 %d 波　按 Esc 返回" % survival_wave
+		return
+	var living_enemies := survival_enemies.filter(
+		func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
+	)
+	if not survival_resting and living_enemies.is_empty():
+		if survival_wave >= 70:
+			round_finished = true
+			announcement.text = "完成全部 70 波！按 Esc 返回"
+			return
+		survival_resting = true
+		survival_rest_time = 8.0
+		announcement.text = "第 %d 波完成" % survival_wave
+	if survival_resting:
+		survival_rest_time -= delta
+		if survival_rest_time <= 0.0:
+			_spawn_survival_wave()
+	_update_hud()
+
+
+func _spawn_survival_wave() -> void:
+	survival_wave += 1
+	var wave := AssetRegistry.survival_wave(survival_wave)
+	if wave.is_empty():
+		round_finished = true
+		announcement.text = "完成全部生存波次！按 Esc 返回"
+		return
+	survival_enemies.clear()
+	var enemies: Array = wave.get("enemies", [])
+	for index in enemies.size():
+		var enemy: Dictionary = enemies[index]
+		_spawn_fighter(
+			10 + index,
+			SPAWN_POINTS[(index + 2) % SPAWN_POINTS.size()],
+			Color(0.92, 0.2, 0.2),
+			int(enemy.get("weaponId", 1)),
+			true,
+			String(enemy.get("name", "Robot")),
+			2,
+			0
+		)
+		var spawned := fighters[-1]
+		spawned.lives = 1
+		spawned.damage_multiplier = float(enemy.get("damageMultiplier", 1.0))
+		survival_enemies.append(spawned)
+	for fighter in fighters:
+		fighter.set_ai_targets(fighters)
+	survival_resting = false
+	announcement.text = "第 %d 波" % survival_wave
 
 
 func _initialize_challenge() -> void:
@@ -247,6 +344,13 @@ func _update_hud() -> void:
 			challenge_waves.size(),
 			challenge_targets.size()
 		]
+	elif _is_survival_mode():
+		var survival_detail := "下一波 %.1f 秒" % maxf(0.0, survival_rest_time)
+		if not survival_resting:
+			survival_detail = "敌人 %d" % survival_enemies.filter(
+				func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
+			).size()
+		hud.text += "\n生存波次 %d/70　%s" % [survival_wave, survival_detail]
 	else:
 		hud.text += "\n地图 %d/21　Q/E切换地图　[/]切换P1武器" % map_number
 

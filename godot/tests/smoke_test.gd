@@ -53,5 +53,28 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(challenge_battle.challenge_wave_index == 1)
 	assert(challenge_battle.challenge_targets.size() == 2)
-	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 custom_fighters=2 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned")
+	challenge_battle.queue_free()
+	await get_tree().process_frame
+	GameState.configure_custom_battle(3, 4, 10)
+	var gun_game := battle_scene.instantiate() as ReconstructedBattle
+	add_child(gun_game)
+	await get_tree().process_frame
+	assert(gun_game.fighters.size() == 4)
+	assert(gun_game.fighters[0].weapon_id == 2)
+	gun_game.fighters[1].apply_hit(Vector2.RIGHT, 1.0, gun_game.fighters[0])
+	gun_game.fighters[1].ring_out()
+	assert(gun_game.fighters[0].current_level == 2)
+	assert(gun_game.fighters[0].weapon_id == 29)
+	gun_game.queue_free()
+	await get_tree().process_frame
+	GameState.configure_custom_battle(4, 5, 10)
+	var survival := battle_scene.instantiate() as ReconstructedBattle
+	add_child(survival)
+	await get_tree().process_frame
+	survival.survival_rest_time = 0.0
+	survival._update_survival(0.0)
+	assert(survival.survival_wave == 1)
+	assert(survival.survival_enemies.size() == 1)
+	assert(survival.survival_enemies[0].weapon_id == 1)
+	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned")
 	get_tree().quit(0)

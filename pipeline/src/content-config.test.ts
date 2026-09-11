@@ -5,6 +5,7 @@ import {
   extractFrameText,
   parseChallengeWaves,
   parseChallenges,
+  parseSurvivalWaves,
   switchCases
 } from "./content-config.js";
 
@@ -22,6 +23,34 @@ test("switchCases isolates nested case bodies", () => {
   const cases = switchCases(source, "value");
   assert.match(cases.get(1)!, /run/);
   assert.match(cases.get(2)!, /done/);
+});
+
+test("parseSurvivalWaves keeps enemy loadouts and multipliers", () => {
+  const source = [
+    "switch(wave)",
+    "{",
+    " case 1:",
+    "   playermulti = 0.6;",
+    '   newmc = _root.attachMovie("playerAI","zombie1",10001);',
+    "   newmc.defaultgun = 71;",
+    '   newmc.displayname = "SMG Bot";',
+    "   newmc.damagemulti = 1.4;",
+    "   break;",
+    " case 2:",
+    "   playermulti = 0.7;",
+    '   newmc = _root.attachMovie("playerAI","zombie1",10001);',
+    "   newmc.defaultgun = 84;",
+    '   newmc.displayname = "Shotgun Bot";',
+    "   newmc.damagemulti = 1.2;",
+    "}"
+  ].join("\n");
+  const waves = parseSurvivalWaves(source);
+  assert.equal(waves.length, 2);
+  assert.deepEqual(waves[0], {
+    id: 1,
+    playerMultiplier: 0.6,
+    enemies: [{ name: "SMG Bot", weaponId: 71, damageMultiplier: 1.4 }]
+  });
 });
 
 test("parseChallengeWaves groups target coordinates by timeline frame", () => {

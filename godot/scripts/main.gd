@@ -19,6 +19,20 @@ const SCREEN_TEXTURES: Dictionary = {
 var battle: ReconstructedBattle
 var campaign_selection := 1
 var challenge_selection := 1
+var custom_mode_index := 0
+var custom_map_selection := 1
+const CUSTOM_MODE_NAMES: Dictionary = {
+	1: "个人自由战",
+	2: "单挑模式",
+	3: "最后的组队战",
+	4: "枪械游戏",
+	5: "单人生存",
+	6: "实验模式",
+	10: "反向枪械游戏",
+	11: "喷气背包战",
+	12: "合作生存",
+	13: "实验模式 II"
+}
 
 
 func _ready() -> void:
@@ -79,6 +93,13 @@ func _update_screen_help(screen: int) -> void:
 			int(challenge.get("mapId", 1)),
 			float(challenge.get("starThresholdSeconds", [0, 0, 0])[2])
 		]
+	elif screen == GameState.Screen.CUSTOM_GAME:
+		var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
+		status_label.text = "自定义　%s（模式 %d）　地图 %d　←/→模式　↑/↓地图　Enter开始" % [
+			CUSTOM_MODE_NAMES.get(mode_id, "模式"),
+			mode_id,
+			custom_map_selection
+		]
 	elif screen == GameState.Screen.MAIN_MENU:
 		status_label.text = "数字键 1–9 切换场景；3 战役；9 快速对战"
 
@@ -111,6 +132,38 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ENTER:
 			if GameState.start_challenge(challenge_selection):
 				GameState.set_screen(GameState.Screen.GAME)
+			return
+	if GameState.current_screen == GameState.Screen.CUSTOM_GAME:
+		if event.keycode == KEY_LEFT:
+			custom_mode_index = wrapi(
+				custom_mode_index - 1,
+				0,
+				GameState.CUSTOM_MODE_IDS.size()
+			)
+			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+			return
+		if event.keycode == KEY_RIGHT:
+			custom_mode_index = wrapi(
+				custom_mode_index + 1,
+				0,
+				GameState.CUSTOM_MODE_IDS.size()
+			)
+			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+			return
+		if event.keycode == KEY_UP:
+			custom_map_selection = wrapi(custom_map_selection - 2, 0, 21) + 1
+			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+			return
+		if event.keycode == KEY_DOWN:
+			custom_map_selection = wrapi(custom_map_selection, 0, 21) + 1
+			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+			return
+		if event.keycode == KEY_ENTER:
+			GameState.configure_custom_battle(
+				custom_map_selection,
+				GameState.CUSTOM_MODE_IDS[custom_mode_index]
+			)
+			GameState.set_screen(GameState.Screen.GAME)
 			return
 	var target := -1
 	match event.keycode:

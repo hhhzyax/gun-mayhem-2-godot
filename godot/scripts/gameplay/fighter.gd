@@ -8,6 +8,10 @@ signal fired(
 	weapon: Dictionary
 )
 signal life_changed(fighter: ReconstructedFighter)
+signal ringed_out(
+	victim: ReconstructedFighter,
+	killer: ReconstructedFighter
+)
 
 @export var player_number := 1
 @export var weapon_id := 1
@@ -17,6 +21,7 @@ signal life_changed(fighter: ReconstructedFighter)
 @export var display_name := ""
 @export var team_number := 0
 @export var perk_id := 0
+@export var damage_multiplier := 1.0
 
 var spawn_point := Vector2.ZERO
 var facing := 1.0
@@ -31,6 +36,10 @@ var ai_wants_jump := false
 var ai_wants_fire := false
 var ai_think_time := 0.0
 var ai_candidates: Array[ReconstructedFighter] = []
+var last_hit_by: ReconstructedFighter
+var last_hit_timer := 0.0
+var current_level := 1
+var jet_fuel := 100.0
 
 @onready var body_sprite: Sprite2D = $BodySprite
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
@@ -92,22 +101,29 @@ func _physics_process(delta: float) -> void:
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	invulnerability = maxf(0.0, invulnerability - delta)
+	last_hit_timer = maxf(0.0, last_hit_timer - delta)
+	if last_hit_timer <= 0.0:
+		last_hit_by = null
 	var left := "p%d_left" % player_number
 	var right := "p%d_right" % player_number
 	var up := "p%d_up" % player_number
 	var fire := "p%d_fire" % player_number
+	var special := "p%d_special" % player_number
 	var input_axis := 0.0
 	var wants_jump := false
 	var wants_fire := false
+	var wants_special := false
 	if is_ai:
 		_update_ai(delta)
 		input_axis = ai_move_axis
 		wants_jump = ai_wants_jump
 		wants_fire = ai_wants_fire
+		wants_special = ai_wants_jump
 	else:
 		input_axis = Input.get_axis(left, right)
 		wants_jump = Input.is_action_just_pressed(up)
 		wants_fire = Input.is_action_pressed(fire)
+		wants_special = Input.is_action_pressed(special)
 	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
 	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
 	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
@@ -125,6 +141,12 @@ func _physics_process(delta: float) -> void:
 		velocity.x *= pow(friction, delta * 35.0)
 	if wants_jump and is_on_floor():
 		velocity.y = -jump_speed
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
+		if wants_special and jet_fuel > 0.0:
+			velocity.y = minf(velocity.y, -330.0)
+			jet_fuel = maxf(0.0, jet_fuel - 42.0 * delta)
+		else:
+			jet_fuel = minf(100.0, jet_fuel + 18.0 * delta)
 	if wants_fire:
 		try_fire()
 	body_sprite.flip_h = facing < 0.0
@@ -200,8 +222,11 @@ func try_fire() -> bool:
 func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
 	if invulnerability > 0.0 or shooter == self:
 		return
-	velocity += direction.normalized() * power * 14.0
-	velocity.y -= power * 2.5
+	if shooter is ReconstructedFighter:
+		last_hit_by = shooter as ReconstructedFighter
+		last_hit_timer = 6.0
+	velocity += direction.normalized() * power * 14.0 * damage_multiplier
+	velocity.y -= power * 2.5 * damage_multiplier
 
 
 func can_receive_hit_from(shooter_node: Node) -> bool:
@@ -215,7 +240,11 @@ func can_receive_hit_from(shooter_node: Node) -> bool:
 func ring_out() -> void:
 	if invulnerability > 0.0 or lives <= 0:
 		return
+	var killer := last_hit_by
+	last_hit_by = null
+	last_hit_timer = 0.0
 	lives -= 1
+	ringed_out.emit(self, killer)
 	life_changed.emit(self)
 	if lives <= 0:
 		hide()
@@ -226,12 +255,27 @@ func ring_out() -> void:
 	invulnerability = 1.25
 
 
+func advance_gun_game(sequence: Array[int]) -> bool:
+	current_level += 1
+	if current_level > sequence.size():
+		return true
+	equip_weapon(sequence[current_level - 1])
+	return false
+
+
 func status_text() -> String:
 	var weapon_name := String(weapon.get("displayName", "?"))
-	return "%s 生命:%d  %s  %d/%d" % [
+	var status := "%s 生命:%d  %s  %d/%d" % [
 		display_name if not display_name.is_empty() else "P%d" % player_number,
 		lives,
 		weapon_name,
 		ammo,
 		int(weapon.get("magazineSize", 0))
 	]
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and (
+		GameState.game_mode == 4 or GameState.game_mode == 10
+	):
+		status += "  等级:%d" % current_level
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
+		status += "  燃料:%d%%" % roundi(jet_fuel)
+	return status

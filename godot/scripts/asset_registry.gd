@@ -118,3 +118,10 @@ func challenge(challenge_id: int) -> Dictionary:
 	if challenge_id < 1 or challenge_id > challenges.size():
 		return {}
 	return challenges[challenge_id - 1]
+
+
+func survival_wave(wave_id: int) -> Dictionary:
+	var waves: Array = content_config.get("survivalWaves", [])
+	if wave_id < 1 or wave_id > waves.size():
+		return {}
+	return waves[wave_id - 1]

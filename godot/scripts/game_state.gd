@@ -32,6 +32,14 @@ const SCREEN_NAMES: Dictionary = {
 	Screen.GAME: "game"
 }
 
+const CUSTOM_MODE_IDS: Array[int] = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13]
+const GUN_GAME_SEQUENCE: Array[int] = [
+	2, 29, 19, 46, 13, 51, 50, 11, 38, 33, 58, 62, 66, 65, 44
+]
+const REVERSE_GUN_GAME_SEQUENCE: Array[int] = [
+	55, 11, 16, 41, 66, 56, 75, 50, 85, 46, 71, 68, 31, 1
+]
+
 var current_screen: Screen = Screen.MAIN_MENU
 var session_kind: SessionKind = SessionKind.CUSTOM
 var map_number := 1
@@ -72,6 +80,51 @@ func configure_battle(
 	total_lives = maxi(1, next_lives)
 	player_count = clampi(next_players, 2, 4)
 	ai_player_count = clampi(next_ai_players, 0, player_count - 1)
+
+
+func configure_custom_battle(next_map: int, next_mode: int, next_lives := 10) -> void:
+	configure_battle(next_map, next_mode, next_lives, 4, 3)
+	if next_mode == 2:
+		player_count = 2
+		ai_player_count = 1
+	elif next_mode == 5:
+		player_count = 1
+		ai_player_count = 0
+		total_lives = 5
+	elif next_mode == 12:
+		player_count = 2
+		ai_player_count = 1
+		total_lives = 5
+	for index in player_count:
+		var team := index + 1
+		if next_mode == 3:
+			team = 1 if index % 2 == 0 else 2
+		elif next_mode == 5 or next_mode == 12:
+			team = 1
+		var weapon_id := player_weapons[index]
+		if next_mode == 2:
+			weapon_id = 9
+		elif next_mode == 4:
+			weapon_id = GUN_GAME_SEQUENCE[0]
+		elif next_mode == 10:
+			weapon_id = REVERSE_GUN_GAME_SEQUENCE[0]
+		battle_roster.append({
+			"playerNumber": index + 1,
+			"name": "P%d" % (index + 1),
+			"weaponId": weapon_id,
+			"color": index,
+			"perk": 0,
+			"team": team,
+			"isAi": index > 0
+		})
+
+
+func gun_game_sequence() -> Array[int]:
+	if game_mode == 4:
+		return GUN_GAME_SEQUENCE
+	if game_mode == 10:
+		return REVERSE_GUN_GAME_SEQUENCE
+	return []
 
 
 func start_campaign(next_mission: int) -> bool:

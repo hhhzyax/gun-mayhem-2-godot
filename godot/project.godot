@@ -75,11 +75,11 @@ p2_right={
 }
 p2_fire={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":70)]
+"events": [Object(InputEventKey,"physical_keycode":84)]
 }
 p2_special={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"physical_keycode":71)]
+"events": [Object(InputEventKey,"physical_keycode":89)]
 }
 
 [physics]

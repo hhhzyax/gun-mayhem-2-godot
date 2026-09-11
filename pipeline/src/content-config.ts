@@ -43,6 +43,18 @@ export interface ChallengeTargetPoint {
   y: number;
 }
 
+export interface SurvivalEnemy {
+  name: string;
+  weaponId: number;
+  damageMultiplier: number;
+}
+
+export interface SurvivalWave {
+  id: number;
+  playerMultiplier: number;
+  enemies: SurvivalEnemy[];
+}
+
 function balancedBody(source: string, marker: string): string {
   const markerIndex = source.indexOf(marker);
   if (markerIndex < 0) throw new Error("Missing marker: " + marker);
@@ -268,6 +280,32 @@ export function parseChallengeWaves(xml: string): ChallengeTargetPoint[][] {
     .map(([_frame, points]) => points);
 }
 
+export function parseSurvivalWaves(source: string): SurvivalWave[] {
+  const cases = switchCases(source, "wave");
+  const waves: SurvivalWave[] = [];
+  for (let id = 1; cases.has(id); id += 1) {
+    const block = cases.get(id)!;
+    const enemies: SurvivalEnemy[] = [];
+    for (const enemyMatch of block.matchAll(
+      /newmc = _root\.attachMovie\("playerAI","zombie\d+",\d+\);([\s\S]*?)(?=newmc = _root\.attachMovie|break;|$)/g
+    )) {
+      const enemyBlock = enemyMatch[1]!;
+      enemies.push({
+        name: stringValue(enemyBlock, "newmc.displayname", "Robot"),
+        weaponId: numberValue(enemyBlock, "newmc.defaultgun", 1),
+        damageMultiplier: numberValue(enemyBlock, "newmc.damagemulti", 1)
+      });
+    }
+    if (enemies.length === 0) throw new Error("Missing enemies for wave " + id);
+    waves.push({
+      id,
+      playerMultiplier: numberValue(block, "playermulti", 1),
+      enemies
+    });
+  }
+  return waves;
+}
+
 async function main(): Promise<void> {
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
   const projectRoot = resolve(moduleDirectory, "..", "..");
@@ -287,7 +325,14 @@ async function main(): Promise<void> {
     "LIBRARY"
   );
   const routineIds = [1906, 1870, 1912, 1873, 1901, 1909, 1881];
-  const [rootSource, campaignMenu, challengeMenu, briefingXml, ...routineXml] =
+  const [
+    rootSource,
+    campaignMenu,
+    challengeMenu,
+    briefingXml,
+    survivalSource,
+    ...routineXml
+  ] =
     await Promise.all([
       readFile(resolve(scriptsRoot, "frame_10", "DoAction.as"), "utf8"),
       readFile(
@@ -299,6 +344,10 @@ async function main(): Promise<void> {
         "utf8"
       ),
       readFile(resolve(xflLibrary, "Symbol 1255.xml"), "utf8"),
+      readFile(
+        resolve(scriptsRoot, "DefineSprite_857_sr", "frame_1", "DoAction.as"),
+        "utf8"
+      ),
       ...routineIds.map((id) =>
         readFile(resolve(xflLibrary, "Symbol " + id + ".xml"), "utf8")
       )
@@ -309,6 +358,7 @@ async function main(): Promise<void> {
     extractFrameText(briefingXml, 16)
   );
   const challenges = parseChallenges(rootSource, challengeMenu, routineXml);
+  const survivalWaves = parseSurvivalWaves(survivalSource);
   const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
     id,
     sourceButton: "modebtn" + id
@@ -320,15 +370,19 @@ async function main(): Promise<void> {
       challenges.length === 7 &&
       challenges.every((challenge, index) => challenge.id === index + 1) &&
       challenges.every((challenge) => challenge.waves.length > 0) &&
+      survivalWaves.length === 70 &&
+      survivalWaves.every((wave) => wave.enemies.length > 0) &&
       modes.length === 10,
     missionCount: missions.length,
     challengeCount: challenges.length,
-    customModeCount: modes.length
+    customModeCount: modes.length,
+    survivalWaveCount: survivalWaves.length
   };
   const output = {
     schemaVersion: 1,
     campaign: missions,
     challenges,
+    survivalWaves,
     customModes: modes,
     validation
   };
