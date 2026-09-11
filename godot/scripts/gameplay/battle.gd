@@ -35,6 +35,7 @@ var survival_enemies: Array[ReconstructedFighter] = []
 var survival_wave := 0
 var survival_rest_time := 0.0
 var survival_resting := false
+var platform_nodes: Array[StaticBody2D] = []
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var hud: Label = $Interface/Hud
@@ -44,10 +45,6 @@ var survival_resting := false
 func _ready() -> void:
 	map_number = GameState.map_number
 	_set_map(map_number)
-	_create_platform(Vector2(450, 472), Vector2(500, 24))
-	_create_platform(Vector2(250, 365), Vector2(180, 18))
-	_create_platform(Vector2(650, 365), Vector2(180, 18))
-	_create_platform(Vector2(450, 270), Vector2(180, 18))
 	for entry: Dictionary in GameState.battle_roster_entries():
 		var player_number := int(entry.get("playerNumber", fighters.size() + 1))
 		var color_index := int(entry.get("color", player_number - 1))
@@ -112,17 +109,23 @@ func _create_platform(center: Vector2, size: Vector2) -> void:
 	shape.size = size
 	shape_node.shape = shape
 	body.add_child(shape_node)
-	var visual := Polygon2D.new()
-	var half := size * 0.5
-	visual.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y),
-		Vector2(half.x, -half.y),
-		Vector2(half.x, half.y),
-		Vector2(-half.x, half.y)
-	])
-	visual.color = Color(0.11, 0.13, 0.16, 0.92)
-	body.add_child(visual)
 	add_child(body)
+	platform_nodes.append(body)
+
+
+func _rebuild_map_platforms() -> void:
+	for body in platform_nodes:
+		body.queue_free()
+	platform_nodes.clear()
+	for rectangle_value: Variant in AssetRegistry.map_platforms(map_number):
+		var rectangle: Dictionary = rectangle_value
+		_create_platform(
+			Vector2(float(rectangle.get("x", 0.0)), float(rectangle.get("y", 0.0))),
+			Vector2(
+				float(rectangle.get("width", 1.0)),
+				float(rectangle.get("height", 1.0))
+			)
+		)
 
 
 func _spawn_fighter(
@@ -364,6 +367,7 @@ func _set_map(next_map: int) -> void:
 	)
 	if map_number <= maps.size():
 		map_visual.texture = load(String(maps[map_number - 1])) as Texture2D
+	_rebuild_map_platforms()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

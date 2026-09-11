@@ -55,6 +55,13 @@ export interface SurvivalWave {
   enemies: SurvivalEnemy[];
 }
 
+export interface MapPlatformRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 function balancedBody(source: string, marker: string): string {
   const markerIndex = source.indexOf(marker);
   if (markerIndex < 0) throw new Error("Missing marker: " + marker);
@@ -306,6 +313,36 @@ export function parseSurvivalWaves(source: string): SurvivalWave[] {
   return waves;
 }
 
+export function parseMapPlatforms(xml: string): MapPlatformRect[] {
+  const rectangles: MapPlatformRect[] = [];
+  for (const edgeMatch of xml.matchAll(/<Edge\b[^>]*edges="([^"]+)"/g)) {
+    const values = [...edgeMatch[1]!.matchAll(/-?\d+(?:\.\d+)?/g)].map(
+      (match) => Number(match[0]) / 20
+    );
+    const xs = values.filter((_value, index) => index % 2 === 0);
+    const ys = values.filter((_value, index) => index % 2 === 1);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    if (
+      !Number.isFinite(left) ||
+      !Number.isFinite(top) ||
+      right <= left ||
+      bottom <= top
+    ) {
+      throw new Error("Invalid map platform edge");
+    }
+    rectangles.push({
+      x: (left + right) / 2,
+      y: (top + bottom) / 2,
+      width: right - left,
+      height: bottom - top
+    });
+  }
+  return rectangles;
+}
+
 async function main(): Promise<void> {
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
   const projectRoot = resolve(moduleDirectory, "..", "..");
@@ -325,6 +362,10 @@ async function main(): Promise<void> {
     "LIBRARY"
   );
   const routineIds = [1906, 1870, 1912, 1873, 1901, 1909, 1881];
+  const platformIds = [
+    1838, 1872, 1875, 1877, 1879, 1900, 1903, 1908, 1911, 1914, 1916,
+    1918, 1920, 1922, 1924, 1926, 1928, 1930, 1932, 1934, 1936
+  ];
   const [
     rootSource,
     campaignMenu,
@@ -359,6 +400,16 @@ async function main(): Promise<void> {
   );
   const challenges = parseChallenges(rootSource, challengeMenu, routineXml);
   const survivalWaves = parseSurvivalWaves(survivalSource);
+  const platformXml = await Promise.all(
+    platformIds.map((id) =>
+      readFile(resolve(xflLibrary, "Symbol " + id + ".xml"), "utf8")
+    )
+  );
+  const mapPlatforms = platformXml.map((xml, index) => ({
+    mapId: index + 1,
+    sourceSymbolId: platformIds[index],
+    rectangles: parseMapPlatforms(xml)
+  }));
   const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
     id,
     sourceButton: "modebtn" + id
@@ -372,17 +423,21 @@ async function main(): Promise<void> {
       challenges.every((challenge) => challenge.waves.length > 0) &&
       survivalWaves.length === 70 &&
       survivalWaves.every((wave) => wave.enemies.length > 0) &&
+      mapPlatforms.length === 21 &&
+      mapPlatforms.every((map) => map.rectangles.length > 0) &&
       modes.length === 10,
     missionCount: missions.length,
     challengeCount: challenges.length,
     customModeCount: modes.length,
-    survivalWaveCount: survivalWaves.length
+    survivalWaveCount: survivalWaves.length,
+    mapPlatformCount: mapPlatforms.length
   };
   const output = {
     schemaVersion: 1,
     campaign: missions,
     challenges,
     survivalWaves,
+    mapPlatforms,
     customModes: modes,
     validation
   };

@@ -125,3 +125,10 @@ func survival_wave(wave_id: int) -> Dictionary:
 	if wave_id < 1 or wave_id > waves.size():
 		return {}
 	return waves[wave_id - 1]
+
+
+func map_platforms(map_id: int) -> Array:
+	var maps: Array = content_config.get("mapPlatforms", [])
+	if map_id < 1 or map_id > maps.size():
+		return []
+	return maps[map_id - 1].get("rectangles", [])

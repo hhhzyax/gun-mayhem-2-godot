@@ -28,6 +28,8 @@
 
 已接入的自定义规则包括自由战、单挑、组队战、枪械游戏、反向枪械游戏、喷气背包战、单人生存和合作生存。P2 射击/特殊键已按原版修正为 T/Y。
 
+21 张地图不再共用临时平台：构建管线会把原 XFL 中每张地图的 5–14 个矩形平台从 twip 坐标无损转换为 Godot 碰撞体，并在切换地图时同步重建。
+
 ## 无界面验证 Godot
 
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --quit

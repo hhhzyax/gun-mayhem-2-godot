@@ -5,6 +5,7 @@ import {
   extractFrameText,
   parseChallengeWaves,
   parseChallenges,
+  parseMapPlatforms,
   parseSurvivalWaves,
   switchCases
 } from "./content-config.js";
@@ -23,6 +24,17 @@ test("switchCases isolates nested case bodies", () => {
   const cases = switchCases(source, "value");
   assert.match(cases.get(1)!, /run/);
   assert.match(cases.get(2)!, /done/);
+});
+
+test("parseMapPlatforms converts Flash twips to rectangle geometry", () => {
+  const xml = [
+    "<edges>",
+    '<Edge edges="! 0 4000| 2000 4000| 2000 4480| 0 4480| 0 4000"/>',
+    "</edges>"
+  ].join("");
+  assert.deepEqual(parseMapPlatforms(xml), [
+    { x: 50, y: 212, width: 100, height: 24 }
+  ]);
 });
 
 test("parseSurvivalWaves keeps enemy loadouts and multipliers", () => {
