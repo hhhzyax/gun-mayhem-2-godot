@@ -7,7 +7,9 @@
     "build": "tsc -p tsconfig.json",
     "inventory": "npm run build --silent && node dist/inventory.js",
     "extract:gameplay": "npm run build --silent && node dist/gameplay-config.js",
-    "test": "npm run build --silent && node --test dist/inventory.test.js dist/gameplay-config.test.js"
+    "extract:content": "npm run build --silent && node dist/content-config.js",
+    "extract": "npm run inventory && npm run extract:gameplay && npm run extract:content",
+    "test": "npm run build --silent && node --test dist/inventory.test.js dist/gameplay-config.test.js dist/content-config.test.js"
   },
   "devDependencies": {
     "@types/node": "^24.3.1",

@@ -18,9 +18,11 @@
     npm --prefix .\pipeline test
     npm --prefix .\pipeline run inventory
     npm --prefix .\pipeline run extract:gameplay
+    npm --prefix .\pipeline run extract:content
 
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
+战役、挑战和自定义模式索引写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和 10 个模式入口完整。
 
 ## 无界面验证 Godot
 

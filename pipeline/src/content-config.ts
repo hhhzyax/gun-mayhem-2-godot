@@ -1,0 +1,301 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export interface CampaignOpponent {
+  slot: number;
+  name: string;
+  weaponId: number;
+  color: number;
+  hat: number;
+  eyes: number;
+  shirt: number;
+  perk: number;
+  team: number;
+}
+
+export interface CampaignMission {
+  id: number;
+  mapId: number;
+  lives: number;
+  playerMultiplier: number;
+  missionMultiplier: number;
+  crates: boolean;
+  powerups: boolean;
+  coopAllowed: boolean;
+  briefing: string;
+  opponents: CampaignOpponent[];
+}
+
+export interface ChallengeDefinition {
+  id: number;
+  mapId: number;
+  weaponId: number;
+  starThresholdSeconds: [number, number, number];
+  infiniteOffhand: boolean;
+}
+
+function balancedBody(source: string, marker: string): string {
+  const markerIndex = source.indexOf(marker);
+  if (markerIndex < 0) throw new Error("Missing marker: " + marker);
+  const open = source.indexOf("{", markerIndex + marker.length);
+  if (open < 0) throw new Error("Missing block after: " + marker);
+  let depth = 0;
+  for (let index = open; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") {
+      depth -= 1;
+      if (depth === 0) return source.slice(open + 1, index);
+    }
+  }
+  throw new Error("Unclosed block after: " + marker);
+}
+
+export function switchCases(
+  source: string,
+  expression: string
+): Map<number, string> {
+  const body = balancedBody(source, "switch(" + expression + ")");
+  const matches = [...body.matchAll(/^\s*case\s+(\d+):/gm)];
+  const cases = new Map<number, string>();
+  for (let index = 0; index < matches.length; index += 1) {
+    const match = matches[index]!;
+    const start = match.index! + match[0].length;
+    const end = matches[index + 1]?.index ?? body.length;
+    cases.set(Number(match[1]), body.slice(start, end));
+  }
+  return cases;
+}
+
+function numberValue(
+  source: string,
+  name: string,
+  fallback: number
+): number {
+  const escaped = name.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+  const match = new RegExp(
+    "(?:^|\\n)\\s*" + escaped + "\\s*=\\s*(-?\\d+(?:\\.\\d+)?)\\s*;",
+    "m"
+  ).exec(source);
+  return match === null ? fallback : Number(match[1]);
+}
+
+function stringValue(source: string, name: string, fallback: string): string {
+  const escaped = name.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+  const match = new RegExp(
+    "(?:^|\\n)\\s*" + escaped + '\\s*=\\s*"([^"]*)"\\s*;',
+    "m"
+  ).exec(source);
+  return match?.[1] ?? fallback;
+}
+
+function booleanValue(source: string, name: string, fallback: boolean): boolean {
+  const escaped = name.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+  const match = new RegExp(
+    "(?:^|\\n)\\s*" + escaped + "\\s*=\\s*(true|false)\\s*;",
+    "m"
+  ).exec(source);
+  return match === null ? fallback : match[1] === "true";
+}
+
+function decodeXmlText(value: string): string {
+  return value
+    .replaceAll("&#13;", "\n")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&apos;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+}
+
+export function extractFrameText(xml: string, expectedCount: number): string[] {
+  const layers = [...xml.matchAll(/<DOMLayer\b[\s\S]*?<\/DOMLayer>/g)]
+    .map((match) => match[0])
+    .sort(
+      (left, right) =>
+        (right.match(/<characters>/g)?.length ?? 0) -
+        (left.match(/<characters>/g)?.length ?? 0)
+    );
+  for (const layer of layers) {
+    const texts = new Map<number, string>();
+    for (const frame of layer.matchAll(
+      /<DOMFrame\b[^>]*index="(\d+)"[^>]*>([\s\S]*?)<\/DOMFrame>/g
+    )) {
+      const parts = [...frame[2]!.matchAll(/<characters>([\s\S]*?)<\/characters>/g)]
+        .map((match) => decodeXmlText(match[1]!));
+      if (parts.length > 0) texts.set(Number(frame[1]), parts.join(""));
+    }
+    const result = Array.from(
+      { length: expectedCount },
+      (_unused, index) => texts.get(index)?.trim() ?? ""
+    );
+    if (result.filter(Boolean).length === expectedCount) return result;
+  }
+  throw new Error("No XFL text layer contains " + expectedCount + " frames");
+}
+
+function parseGotoFrame(block: string): number {
+  const match = /mapdisplay\.gotoAndStop\((\d+)\)/.exec(block);
+  if (match === null) throw new Error("Missing mapdisplay frame");
+  return Number(match[1]);
+}
+
+export function campaignMapIds(source: string): number[] {
+  const cases = switchCases(source, "temp");
+  return Array.from({ length: 16 }, (_unused, index) =>
+    parseGotoFrame(cases.get(index + 1) ?? "")
+  );
+}
+
+export function parseCampaign(
+  rootSource: string,
+  campaignMenuSource: string,
+  briefings: string[]
+): CampaignMission[] {
+  if (briefings.length !== 16) throw new Error("Expected 16 briefings");
+  const cases = switchCases(rootSource, "missionnumber");
+  const maps = campaignMapIds(campaignMenuSource);
+  return Array.from({ length: 16 }, (_unused, index) => {
+    const id = index + 1;
+    const block = cases.get(id);
+    if (block === undefined) throw new Error("Missing mission case " + id);
+    const opponents: CampaignOpponent[] = [];
+    for (const slot of [2, 3, 4]) {
+      if (!block.includes('attachMovie("playerAI","player' + slot + '"')) {
+        continue;
+      }
+      opponents.push({
+        slot,
+        name: stringValue(block, "p" + slot + "name", "AI " + slot),
+        weaponId: numberValue(block, "p" + slot + "gun", 1),
+        color: numberValue(block, "p" + slot + "color", 1),
+        hat: numberValue(block, "p" + slot + "hat", 1),
+        eyes: numberValue(block, "p" + slot + "eyes", 1),
+        shirt: numberValue(block, "p" + slot + "shirt", 1),
+        perk: numberValue(block, "p" + slot + "perk", 0),
+        team: numberValue(block, "p" + slot + "team", 2)
+      });
+    }
+    return {
+      id,
+      mapId: maps[index]!,
+      lives: numberValue(block, "totallives", 5),
+      playerMultiplier: numberValue(block, "playermulti", 1),
+      missionMultiplier: numberValue(block, "missionmulti", 1),
+      crates: booleanValue(block, "_root.toggle_crates", true),
+      powerups: booleanValue(block, "_root.toggle_powerups", true),
+      coopAllowed: id !== 1 && id !== 16,
+      briefing: briefings[index]!,
+      opponents
+    };
+  });
+}
+
+export function parseChallenges(
+  rootSource: string,
+  challengeMenuSource: string
+): ChallengeDefinition[] {
+  const cases = switchCases(rootSource, "challengenumber");
+  const thresholds = new Map<number, number[]>();
+  for (const match of challengeMenuSource.matchAll(
+    /challenge\[(\d+)\]\[1\]\s*<=\s*(\d+)/g
+  )) {
+    const id = Number(match[1]) + 1;
+    const values = thresholds.get(id) ?? [];
+    values.push(Number(match[2]) / 1000);
+    thresholds.set(id, values);
+  }
+  return Array.from({ length: 7 }, (_unused, index) => {
+    const id = index + 1;
+    const block = cases.get(id);
+    if (block === undefined) throw new Error("Missing challenge case " + id);
+    const times = thresholds.get(id);
+    if (times === undefined || times.length !== 3) {
+      throw new Error("Missing star thresholds for challenge " + id);
+    }
+    return {
+      id,
+      mapId: numberValue(block, "mapnumber", 1),
+      weaponId: id === 1 ? numberValue(block, "p1gun", 4) : 8,
+      starThresholdSeconds: [times[0]!, times[1]!, times[2]!],
+      infiniteOffhand: id === 6 || id === 7
+    };
+  });
+}
+
+async function main(): Promise<void> {
+  const moduleDirectory = dirname(fileURLToPath(import.meta.url));
+  const projectRoot = resolve(moduleDirectory, "..", "..");
+  const scriptsRoot = resolve(
+    projectRoot,
+    "reverse",
+    "raw",
+    "scripts-as-deobf",
+    "scripts"
+  );
+  const xflLibrary = resolve(
+    projectRoot,
+    "reverse",
+    "raw",
+    "xfl",
+    "2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3",
+    "LIBRARY"
+  );
+  const [rootSource, campaignMenu, challengeMenu, briefingXml] =
+    await Promise.all([
+      readFile(resolve(scriptsRoot, "frame_10", "DoAction.as"), "utf8"),
+      readFile(
+        resolve(scriptsRoot, "DefineSprite_1301", "frame_1", "DoAction.as"),
+        "utf8"
+      ),
+      readFile(
+        resolve(scriptsRoot, "DefineSprite_1131", "frame_1", "DoAction.as"),
+        "utf8"
+      ),
+      readFile(resolve(xflLibrary, "Symbol 1255.xml"), "utf8")
+    ]);
+  const missions = parseCampaign(
+    rootSource,
+    campaignMenu,
+    extractFrameText(briefingXml, 16)
+  );
+  const challenges = parseChallenges(rootSource, challengeMenu);
+  const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
+    id,
+    sourceButton: "modebtn" + id
+  }));
+  const validation = {
+    passed:
+      missions.length === 16 &&
+      missions.every((mission, index) => mission.id === index + 1) &&
+      challenges.length === 7 &&
+      challenges.every((challenge, index) => challenge.id === index + 1) &&
+      modes.length === 10,
+    missionCount: missions.length,
+    challengeCount: challenges.length,
+    customModeCount: modes.length
+  };
+  const output = {
+    schemaVersion: 1,
+    campaign: missions,
+    challenges,
+    customModes: modes,
+    validation
+  };
+  const outputPath = resolve(
+    projectRoot,
+    "godot",
+    "data",
+    "generated",
+    "content_config.json"
+  );
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, JSON.stringify(output, null, 2) + "\n", "utf8");
+  console.log(JSON.stringify({ output: "godot/data/generated/content_config.json", validation }, null, 2));
+  if (!validation.passed) process.exitCode = 1;
+}
+
+const isEntryPoint =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntryPoint) await main();

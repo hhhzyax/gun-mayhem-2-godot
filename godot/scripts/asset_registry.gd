@@ -2,9 +2,11 @@ extends Node
 
 const MANIFEST_PATH := "res://data/generated/reconstruction_manifest.json"
 const GAMEPLAY_CONFIG_PATH := "res://data/generated/gameplay_config.json"
+const CONTENT_CONFIG_PATH := "res://data/generated/content_config.json"
 
 var manifest: Dictionary = {}
 var gameplay_config: Dictionary = {}
+var content_config: Dictionary = {}
 var is_valid := false
 var error_message := ""
 
@@ -12,6 +14,7 @@ var error_message := ""
 func _ready() -> void:
 	reload_manifest()
 	reload_gameplay_config()
+	reload_content_config()
 
 
 func reload_manifest() -> bool:
@@ -81,3 +84,37 @@ func weapon(weapon_id: int) -> Dictionary:
 
 func physics_config() -> Dictionary:
 	return gameplay_config.get("physics", {})
+
+
+func reload_content_config() -> bool:
+	content_config = {}
+	if not FileAccess.file_exists(CONTENT_CONFIG_PATH):
+		push_error("Missing content config: %s" % CONTENT_CONFIG_PATH)
+		return false
+	var file := FileAccess.open(CONTENT_CONFIG_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Unable to open content config")
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		push_error("Content config is not a JSON object")
+		return false
+	if parsed.get("validation", {}).get("passed") != true:
+		push_error("Content config failed extraction validation")
+		return false
+	content_config = parsed
+	return true
+
+
+func campaign_mission(mission_id: int) -> Dictionary:
+	var missions: Array = content_config.get("campaign", [])
+	if mission_id < 1 or mission_id > missions.size():
+		return {}
+	return missions[mission_id - 1]
+
+
+func challenge(challenge_id: int) -> Dictionary:
+	var challenges: Array = content_config.get("challenges", [])
+	if challenge_id < 1 or challenge_id > challenges.size():
+		return {}
+	return challenges[challenge_id - 1]

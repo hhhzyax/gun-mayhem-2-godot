@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "campaign": [
+    {
+      "id": 1,
+      "mapId": 5,
+      "lives": 99999,
+      "playerMultiplier": 0.4,
+      "missionMultiplier": 1.6,
+      "crates": false,
+      "powerups": false,
+      "coopAllowed": false,
+      "briefing": "Tutorial:\nLearn the basics of the game.\nRecommended for all new players \nof Gun Mayhem",
+      "opponents": []
+    },
+    {
+      "id": 2,
+      "mapId": 9,
+      "lives": 5,
+      "playerMultiplier": 0.5,
+      "missionMultiplier": 1.5,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "A simple showdown against an easy AI \ncontrolled opponent.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Easy AI",
+          "weaponId": 1,
+          "color": 4,
+          "hat": 33,
+          "eyes": 9,
+          "shirt": 1,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "mapId": 19,
+      "lives": 5,
+      "playerMultiplier": 0.3,
+      "missionMultiplier": 1.7,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Two easy AI opponents this time.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Easy AI",
+          "weaponId": 1,
+          "color": 4,
+          "hat": 43,
+          "eyes": 9,
+          "shirt": 1,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 4,
+          "name": "Easy AI 2",
+          "weaponId": 1,
+          "color": 5,
+          "hat": 43,
+          "eyes": 9,
+          "shirt": 1,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "mapId": 2,
+      "lives": 5,
+      "playerMultiplier": 0.6,
+      "missionMultiplier": 1.4,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "The AI opponent is using the triple jump \nperk. Knocking him off the map will be \nslightly harder.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Triple Jumper",
+          "weaponId": 2,
+          "color": 20,
+          "hat": 37,
+          "eyes": 10,
+          "shirt": 17,
+          "perk": 3,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "mapId": 7,
+      "lives": 5,
+      "playerMultiplier": 0.7,
+      "missionMultiplier": 1.3,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Face off against a moderately difficult \nopponent.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Moderate AI",
+          "weaponId": 2,
+          "color": 18,
+          "hat": 46,
+          "eyes": 1,
+          "shirt": 6,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "mapId": 4,
+      "lives": 5,
+      "playerMultiplier": 0.75,
+      "missionMultiplier": 1.25,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Be cautious, as your opponent is \ninvisible.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "The Ghost",
+          "weaponId": 4,
+          "color": 12,
+          "hat": 5,
+          "eyes": 1,
+          "shirt": 5,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "mapId": 6,
+      "lives": 5,
+      "playerMultiplier": 0.7,
+      "missionMultiplier": 1.3,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Try and take out two moderately \ndifficult AI opponents.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Moderate AI",
+          "weaponId": 2,
+          "color": 18,
+          "hat": 46,
+          "eyes": 1,
+          "shirt": 6,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 4,
+          "name": "Moderate AI 2",
+          "weaponId": 4,
+          "color": 17,
+          "hat": 31,
+          "eyes": 1,
+          "shirt": 6,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "mapId": 14,
+      "lives": 3,
+      "playerMultiplier": 0.5,
+      "missionMultiplier": 1.5,
+      "crates": false,
+      "powerups": false,
+      "coopAllowed": true,
+      "briefing": "You have no weapons, but an infinite \namount of dynamite. Crates, powerups, \nand perks are disabled.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Easy AI",
+          "weaponId": 6,
+          "color": 4,
+          "hat": 33,
+          "eyes": 9,
+          "shirt": 1,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "mapId": 1,
+      "lives": 5,
+      "playerMultiplier": 0.8,
+      "missionMultiplier": 1.2,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "One hard AI controlled opponent.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Hard AI",
+          "weaponId": 4,
+          "color": 9,
+          "hat": 9,
+          "eyes": 11,
+          "shirt": 4,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "mapId": 20,
+      "lives": 5,
+      "playerMultiplier": 0.5,
+      "missionMultiplier": 1.2,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Two gangsters with high damage \nshotguns. Try to keep your distance.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Gangster",
+          "weaponId": 44,
+          "color": 11,
+          "hat": 3,
+          "eyes": 4,
+          "shirt": 2,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 4,
+          "name": "Gangster",
+          "weaponId": 44,
+          "color": 12,
+          "hat": 4,
+          "eyes": 4,
+          "shirt": 3,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "mapId": 12,
+      "lives": 5,
+      "playerMultiplier": 0.9,
+      "missionMultiplier": 1.1,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "The enemy is tiny! You'll have to utilize \nskillful maneuvering to win this battle.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Tiny Guy",
+          "weaponId": 5,
+          "color": 1,
+          "hat": 11,
+          "eyes": 4,
+          "shirt": 7,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "mapId": 3,
+      "lives": 5,
+      "playerMultiplier": 0.8,
+      "missionMultiplier": 1.2,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "Can you win against two hard AI \nopponents?",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Hard AI",
+          "weaponId": 4,
+          "color": 9,
+          "hat": 9,
+          "eyes": 11,
+          "shirt": 4,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 4,
+          "name": "Hard AI 2",
+          "weaponId": 4,
+          "color": 10,
+          "hat": 8,
+          "eyes": 11,
+          "shirt": 5,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "mapId": 21,
+      "lives": 5,
+      "playerMultiplier": 0.8,
+      "missionMultiplier": 1.2,
+      "crates": false,
+      "powerups": false,
+      "coopAllowed": true,
+      "briefing": "Simple pistols-only duel, except you \nonly have 1 life. Try not to die!\nCrates, powerups, and perks disabled.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Pistol Man",
+          "weaponId": 4,
+          "color": 8,
+          "hat": 41,
+          "eyes": 11,
+          "shirt": 15,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "mapId": 18,
+      "lives": 5,
+      "playerMultiplier": 0.9,
+      "missionMultiplier": 1.3,
+      "crates": true,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "The enemy has immense speed, so \nknocking him off the map will be a \ndifficult challenge.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Too Fast",
+          "weaponId": 5,
+          "color": 3,
+          "hat": 42,
+          "eyes": 9,
+          "shirt": 13,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "mapId": 10,
+      "lives": 5,
+      "playerMultiplier": 1,
+      "missionMultiplier": 1,
+      "crates": false,
+      "powerups": true,
+      "coopAllowed": true,
+      "briefing": "The enemy has access to the de-\nmaterializer. You'll do fine though, if \nyou've made it this far.\nCrates disabled.",
+      "opponents": [
+        {
+          "slot": 3,
+          "name": "Terminator",
+          "weaponId": 9,
+          "color": 11,
+          "hat": 1,
+          "eyes": 4,
+          "shirt": 12,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "mapId": 16,
+      "lives": 5,
+      "playerMultiplier": 1,
+      "missionMultiplier": 1,
+      "crates": false,
+      "powerups": false,
+      "coopAllowed": false,
+      "briefing": "The Final Test: do your best to win \nagainst 3 hard AI enemies. Everyone will \nbe using pistols. No crates, powerups, or \nperks. Only the best players will succeed. \nOh, and coop is disabled too : )",
+      "opponents": [
+        {
+          "slot": 2,
+          "name": "Hard AI 3",
+          "weaponId": 2,
+          "color": 14,
+          "hat": 15,
+          "eyes": 2,
+          "shirt": 4,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 3,
+          "name": "Hard AI",
+          "weaponId": 2,
+          "color": 14,
+          "hat": 15,
+          "eyes": 3,
+          "shirt": 8,
+          "perk": 0,
+          "team": 2
+        },
+        {
+          "slot": 4,
+          "name": "Hard AI 2",
+          "weaponId": 2,
+          "color": 14,
+          "hat": 15,
+          "eyes": 4,
+          "shirt": 14,
+          "perk": 0,
+          "team": 2
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "id": 1,
+      "mapId": 7,
+      "weaponId": 4,
+      "starThresholdSeconds": [
+        37,
+        30,
+        23
+      ],
+      "infiniteOffhand": false
+    },
+    {
+      "id": 2,
+      "mapId": 1,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        34,
+        27,
+        20
+      ],
+      "infiniteOffhand": false
+    },
+    {
+      "id": 3,
+      "mapId": 9,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        36,
+        29,
+        22
+      ],
+      "infiniteOffhand": false
+    },
+    {
+      "id": 4,
+      "mapId": 2,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        35,
+        28,
+        21
+      ],
+      "infiniteOffhand": false
+    },
+    {
+      "id": 5,
+      "mapId": 6,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        34,
+        27,
+        20
+      ],
+      "infiniteOffhand": false
+    },
+    {
+      "id": 6,
+      "mapId": 8,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        27,
+        20,
+        13
+      ],
+      "infiniteOffhand": true
+    },
+    {
+      "id": 7,
+      "mapId": 5,
+      "weaponId": 8,
+      "starThresholdSeconds": [
+        34,
+        29,
+        24
+      ],
+      "infiniteOffhand": true
+    }
+  ],
+  "customModes": [
+    {
+      "id": 1,
+      "sourceButton": "modebtn1"
+    },
+    {
+      "id": 2,
+      "sourceButton": "modebtn2"
+    },
+    {
+      "id": 3,
+      "sourceButton": "modebtn3"
+    },
+    {
+      "id": 4,
+      "sourceButton": "modebtn4"
+    },
+    {
+      "id": 5,
+      "sourceButton": "modebtn5"
+    },
+    {
+      "id": 6,
+      "sourceButton": "modebtn6"
+    },
+    {
+      "id": 10,
+      "sourceButton": "modebtn10"
+    },
+    {
+      "id": 11,
+      "sourceButton": "modebtn11"
+    },
+    {
+      "id": 12,
+      "sourceButton": "modebtn12"
+    },
+    {
+      "id": 13,
+      "sourceButton": "modebtn13"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "missionCount": 16,
+    "challengeCount": 7,
+    "customModeCount": 10
+  }
+}
