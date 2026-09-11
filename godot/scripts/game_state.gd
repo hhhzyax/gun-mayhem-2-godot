@@ -27,6 +27,12 @@ const SCREEN_NAMES: Dictionary = {
 }
 
 var current_screen: Screen = Screen.MAIN_MENU
+var map_number := 1
+var game_mode := 1
+var total_lives := 5
+var player_count := 2
+var ai_player_count := 1
+var player_weapons: Array[int] = [1, 2, 1, 1]
 
 
 func set_screen(next_screen: Screen) -> void:
@@ -38,3 +44,17 @@ func set_screen(next_screen: Screen) -> void:
 
 func screen_name(screen: Screen = current_screen) -> String:
 	return SCREEN_NAMES.get(screen, "unknown")
+
+
+func configure_battle(
+	next_map: int,
+	next_mode: int = 1,
+	next_lives: int = 5,
+	next_players: int = 2,
+	next_ai_players: int = 1
+) -> void:
+	map_number = clampi(next_map, 1, 21)
+	game_mode = next_mode
+	total_lives = maxi(1, next_lives)
+	player_count = clampi(next_players, 2, 4)
+	ai_player_count = clampi(next_ai_players, 0, player_count - 1)

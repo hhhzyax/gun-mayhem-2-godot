@@ -56,7 +56,7 @@ func _on_screen_changed(screen: int) -> void:
 		add_child(battle)
 		status_label.text = (
 			"P1：方向键移动 / Z射击　"
-			+ "P2：WASD移动 / F射击　Esc返回"
+			+ "P2默认AI　Q/E地图　[/]武器　Esc返回"
 		)
 	else:
 		background.modulate = Color.WHITE

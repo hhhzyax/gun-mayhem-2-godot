@@ -22,7 +22,30 @@
       "pellet": "res://assets/generated/gameplay/bullet_pellet.png",
       "instagib": "res://assets/generated/gameplay/bullet_instagib.png",
       "minigun": "res://assets/generated/gameplay/bullet_minigun.png"
-    }
+    },
+    "maps": [
+      "res://assets/generated/maps/01.png",
+      "res://assets/generated/maps/02.png",
+      "res://assets/generated/maps/03.png",
+      "res://assets/generated/maps/04.png",
+      "res://assets/generated/maps/05.png",
+      "res://assets/generated/maps/06.png",
+      "res://assets/generated/maps/07.png",
+      "res://assets/generated/maps/08.png",
+      "res://assets/generated/maps/09.png",
+      "res://assets/generated/maps/10.png",
+      "res://assets/generated/maps/11.png",
+      "res://assets/generated/maps/12.png",
+      "res://assets/generated/maps/13.png",
+      "res://assets/generated/maps/14.png",
+      "res://assets/generated/maps/15.png",
+      "res://assets/generated/maps/16.png",
+      "res://assets/generated/maps/17.png",
+      "res://assets/generated/maps/18.png",
+      "res://assets/generated/maps/19.png",
+      "res://assets/generated/maps/20.png",
+      "res://assets/generated/maps/21.png"
+    ]
   },
   "weapons": [
     {
@@ -2353,6 +2376,8 @@
     "weaponCount": 86,
     "expectedWeaponCount": 86,
     "idsAreContiguous": true,
-    "incompleteWeaponIds": []
+    "incompleteWeaponIds": [],
+    "mapCount": 21,
+    "expectedMapCount": 21
   }
 }

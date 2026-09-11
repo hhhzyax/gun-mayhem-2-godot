@@ -218,9 +218,18 @@ async function main(): Promise<void> {
       pellet: "res://assets/generated/gameplay/bullet_pellet.png",
       instagib: "res://assets/generated/gameplay/bullet_instagib.png",
       minigun: "res://assets/generated/gameplay/bullet_minigun.png"
-    }
+    },
+    maps: Array.from(
+      { length: 21 },
+      (_unused, index) =>
+        "res://assets/generated/maps/" +
+        String(index + 1).padStart(2, "0") +
+        ".png"
+    )
   };
   await mkdir(generatedAssetRoot, { recursive: true });
+  const generatedMapRoot = resolve(generatedAssetRoot, "..", "maps");
+  await mkdir(generatedMapRoot, { recursive: true });
   await Promise.all([
     copyFile(
       resolve(spriteRoot, "DefineSprite_823_player", "1.png"),
@@ -241,6 +250,19 @@ async function main(): Promise<void> {
     copyFile(
       resolve(spriteRoot, "DefineSprite_342_bullet6", "1.png"),
       resolve(generatedAssetRoot, "bullet_minigun.png")
+    ),
+    ...Array.from({ length: 21 }, (_unused, index) =>
+      copyFile(
+        resolve(
+          spriteRoot,
+          "DefineSprite_1940",
+          String(index + 1) + ".png"
+        ),
+        resolve(
+          generatedMapRoot,
+          String(index + 1).padStart(2, "0") + ".png"
+        )
+      )
     )
   ]);
 
@@ -269,6 +291,9 @@ async function main(): Promise<void> {
     idsAreContiguous,
     incompleteWeaponIds: incomplete
   };
+  const mapCount = runtimeAssets.maps.length;
+  validation.passed = validation.passed && mapCount === 21;
+  Object.assign(validation, { mapCount, expectedMapCount: 21 });
   const output = {
     schemaVersion: 1,
     source: {

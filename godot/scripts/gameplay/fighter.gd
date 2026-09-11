@@ -13,6 +13,7 @@ signal life_changed(fighter: ReconstructedFighter)
 @export var weapon_id := 1
 @export var lives := 5
 @export var tint := Color.WHITE
+@export var is_ai := false
 
 var spawn_point := Vector2.ZERO
 var facing := 1.0
@@ -21,6 +22,11 @@ var fire_cooldown := 0.0
 var invulnerability := 0.0
 var weapon: Dictionary = {}
 var physics_config: Dictionary = {}
+var ai_target: ReconstructedFighter
+var ai_move_axis := 0.0
+var ai_wants_jump := false
+var ai_wants_fire := false
+var ai_think_time := 0.0
 
 @onready var body_sprite: Sprite2D = $BodySprite
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
@@ -41,12 +47,14 @@ func configure(
 	next_player_number: int,
 	next_spawn: Vector2,
 	next_tint: Color,
-	next_weapon_id: int
+	next_weapon_id: int,
+	next_is_ai := false
 ) -> void:
 	player_number = next_player_number
 	spawn_point = next_spawn
 	tint = next_tint
 	weapon_id = next_weapon_id
+	is_ai = next_is_ai
 	global_position = next_spawn
 	if is_node_ready():
 		body_sprite.modulate = tint
@@ -78,7 +86,18 @@ func _physics_process(delta: float) -> void:
 	var right := "p%d_right" % player_number
 	var up := "p%d_up" % player_number
 	var fire := "p%d_fire" % player_number
-	var input_axis := Input.get_axis(left, right)
+	var input_axis := 0.0
+	var wants_jump := false
+	var wants_fire := false
+	if is_ai:
+		_update_ai(delta)
+		input_axis = ai_move_axis
+		wants_jump = ai_wants_jump
+		wants_fire = ai_wants_fire
+	else:
+		input_axis = Input.get_axis(left, right)
+		wants_jump = Input.is_action_just_pressed(up)
+		wants_fire = Input.is_action_pressed(fire)
 	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
 	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
 	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
@@ -94,13 +113,49 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, facing * 315.0, acceleration * delta)
 	else:
 		velocity.x *= pow(friction, delta * 35.0)
-	if Input.is_action_just_pressed(up) and is_on_floor():
+	if wants_jump and is_on_floor():
 		velocity.y = -jump_speed
-	if Input.is_action_pressed(fire):
+	if wants_fire:
 		try_fire()
 	body_sprite.flip_h = facing < 0.0
 	$GunPivot.scale.x = facing
 	move_and_slide()
+
+
+func set_ai_targets(candidates: Array[ReconstructedFighter]) -> void:
+	var closest: ReconstructedFighter
+	var closest_distance := INF
+	for candidate in candidates:
+		if candidate == self or candidate.lives <= 0:
+			continue
+		var distance := global_position.distance_squared_to(
+			candidate.global_position
+		)
+		if distance < closest_distance:
+			closest = candidate
+			closest_distance = distance
+	ai_target = closest
+
+
+func _update_ai(delta: float) -> void:
+	ai_think_time -= delta
+	if ai_think_time > 0.0:
+		return
+	ai_think_time = 0.12
+	ai_wants_jump = false
+	ai_wants_fire = false
+	if ai_target == null or ai_target.lives <= 0:
+		ai_move_axis = 0.0
+		return
+	var difference := ai_target.global_position - global_position
+	facing = signf(difference.x) if absf(difference.x) > 8.0 else facing
+	ai_move_axis = facing if absf(difference.x) > 105.0 else 0.0
+	ai_wants_jump = (
+		difference.y < -45.0
+		or global_position.x < 90.0
+		or global_position.x > 810.0
+	)
+	ai_wants_fire = absf(difference.y) < 95.0 and absf(difference.x) < 620.0
 
 
 func try_fire() -> bool:

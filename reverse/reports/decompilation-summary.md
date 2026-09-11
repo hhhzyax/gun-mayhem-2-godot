@@ -39,6 +39,10 @@
 
 FFDec 在少数大型脚本中报告 Invalid property index: PopItem。因此高级 ActionScript 仅用于提高可读性，出现异常表达式时必须回查对应 P-code。原始导出、P-code 与 XFL 均已保留，不能通过删除异常语句或填入猜测逻辑来掩盖迁移缺口。
 
+已使用 FFDec 的 AS1/2 自动去混淆重新导出核心脚本：玩家脚本由 369,347 字节的伪控制流结果恢复为 44,542 字节的可读逻辑，并完整解析出连续的 86 个武器编号。原始导出仍保留作交叉验证。
+
+地图时间轴已经定位到 DefineSprite 1940：第 1–21 帧对应 21 张可选地图，第 22 帧是随机选择项。TypeScript 管线仅复制前 21 帧并对数量进行硬校验。
+
 ## 权威产物
 
 - reverse/raw/scripts-as：可读 ActionScript
