@@ -70,6 +70,29 @@ export interface MapDropArea {
 
 export type MapSpawnArea = MapDropArea;
 
+export interface CustomModeDefinition {
+  id: number;
+  sourceButton: string;
+  displayName: string;
+}
+
+export function visibleCustomModes(): CustomModeDefinition[] {
+  const labels = new Map<number, string>([
+    [1, "个人自由战"],
+    [3, "最后的组队战"],
+    [5, "生存模式"],
+    [2, "单挑模式 II"],
+    [4, "枪械游戏"],
+    [10, "枪械游戏反向版"],
+    [11, "喷气背包战"]
+  ]);
+  return [1, 3, 5, 2, 4, 10, 11].map((id) => ({
+    id,
+    sourceButton: "modebtn" + id,
+    displayName: labels.get(id)!
+  }));
+}
+
 function balancedBody(source: string, marker: string): string {
   const markerIndex = source.indexOf(marker);
   if (markerIndex < 0) throw new Error("Missing marker: " + marker);
@@ -473,10 +496,7 @@ async function main(): Promise<void> {
   }));
   const mapDropAreas = parseMapDropAreas(mapMasterXml);
   const mapSpawnAreas = parseMapSpawnAreas(mapMasterXml);
-  const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
-    id,
-    sourceButton: "modebtn" + id
-  }));
+  const modes = visibleCustomModes();
   const validation = {
     passed:
       missions.length === 16 &&
@@ -492,7 +512,7 @@ async function main(): Promise<void> {
       mapDropAreas.every((area, index) => area.mapId === index + 1) &&
       mapSpawnAreas.length === 21 &&
       mapSpawnAreas.every((area, index) => area.mapId === index + 1) &&
-      modes.length === 10,
+      modes.length === 7,
     missionCount: missions.length,
     challengeCount: challenges.length,
     customModeCount: modes.length,

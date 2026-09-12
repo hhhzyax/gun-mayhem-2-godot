@@ -24,6 +24,7 @@ var custom_mode_index := 0
 var custom_map_selection := 1
 var custom_human_players := 1
 var custom_total_players := 4
+var custom_lives := 10
 var profile_player_index := 0
 var armory_weapon_id := 1
 const CUSTOM_MODE_NAMES: Dictionary = {
@@ -31,16 +32,14 @@ const CUSTOM_MODE_NAMES: Dictionary = {
 	2: "单挑模式",
 	3: "最后的组队战",
 	4: "枪械游戏",
-	5: "单人生存",
-	6: "实验模式",
+	5: "生存模式",
 	10: "反向枪械游戏",
-	11: "喷气背包战",
-	12: "合作生存",
-	13: "实验模式 II"
+	11: "喷气背包战"
 }
 
 
 func _ready() -> void:
+	_load_custom_settings()
 	GameState.screen_changed.connect(_on_screen_changed)
 	_on_screen_changed(GameState.current_screen)
 	if AssetRegistry.is_valid:
@@ -112,12 +111,14 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("下一挑战", _change_challenge.bind(1))
 			_add_back_button()
 		GameState.Screen.CUSTOM_GAME:
-			_add_navigation_button("上一模式", _change_custom_mode.bind(-1))
-			_add_navigation_button("下一模式", _change_custom_mode.bind(1))
-			_add_navigation_button("上一地图", _change_custom_map.bind(-1))
-			_add_navigation_button("下一地图", _change_custom_map.bind(1))
+			var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
+			_add_navigation_button("模式：%s" % CUSTOM_MODE_NAMES.get(mode_id, "模式"), _change_custom_mode.bind(1))
+			_add_navigation_button("地图：%d" % custom_map_selection, _change_custom_map.bind(1))
 			_add_navigation_button("本地玩家：%d" % custom_human_players, _cycle_human_players)
 			_add_navigation_button("参战人数：%d" % custom_total_players, _cycle_total_players)
+			_add_navigation_button("生命：%d" % custom_lives, _cycle_custom_lives)
+			_add_navigation_button("武器箱：%s" % ("开" if GameState.custom_crates_enabled else "关"), _toggle_custom_crates)
+			_add_navigation_button("强化：%s" % ("开" if GameState.custom_powerups_enabled else "关"), _toggle_custom_powerups)
 			_add_navigation_button("开始游戏", _start_custom_battle)
 			_add_back_button()
 		GameState.Screen.OPTIONS:
@@ -204,12 +205,14 @@ func _start_selected_challenge() -> void:
 
 func _change_custom_mode(direction: int) -> void:
 	custom_mode_index = wrapi(custom_mode_index + direction, 0, GameState.CUSTOM_MODE_IDS.size())
+	_save_custom_settings()
 	_update_screen_help(GameState.Screen.CUSTOM_GAME)
 	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
 
 
 func _change_custom_map(direction: int) -> void:
 	custom_map_selection = wrapi(custom_map_selection - 1 + direction, 0, 21) + 1
+	_save_custom_settings()
 	_update_screen_help(GameState.Screen.CUSTOM_GAME)
 	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
 
@@ -218,7 +221,7 @@ func _start_custom_battle() -> void:
 	GameState.configure_custom_battle(
 		custom_map_selection,
 		GameState.CUSTOM_MODE_IDS[custom_mode_index],
-		10,
+		custom_lives,
 		custom_human_players,
 		custom_total_players
 	)
@@ -227,6 +230,7 @@ func _start_custom_battle() -> void:
 
 func _cycle_human_players() -> void:
 	custom_human_players = custom_human_players % custom_total_players + 1
+	_save_custom_settings()
 	_update_screen_help(GameState.Screen.CUSTOM_GAME)
 	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
 
@@ -234,8 +238,54 @@ func _cycle_human_players() -> void:
 func _cycle_total_players() -> void:
 	custom_total_players = custom_total_players % 3 + 2
 	custom_human_players = mini(custom_human_players, custom_total_players)
+	_save_custom_settings()
 	_update_screen_help(GameState.Screen.CUSTOM_GAME)
 	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _cycle_custom_lives() -> void:
+	var choices: Array[int] = [1, 3, 5, 10, 15, 20]
+	var index := choices.find(custom_lives)
+	custom_lives = choices[(index + 1) % choices.size()]
+	_save_custom_settings()
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _toggle_custom_crates() -> void:
+	GameState.custom_crates_enabled = not GameState.custom_crates_enabled
+	_save_custom_settings()
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _toggle_custom_powerups() -> void:
+	GameState.custom_powerups_enabled = not GameState.custom_powerups_enabled
+	_save_custom_settings()
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _load_custom_settings() -> void:
+	custom_map_selection = SaveService.custom_map
+	custom_mode_index = maxi(0, GameState.CUSTOM_MODE_IDS.find(SaveService.custom_mode))
+	custom_lives = SaveService.custom_lives
+	custom_human_players = SaveService.custom_human_players
+	custom_total_players = SaveService.custom_total_players
+	GameState.custom_crates_enabled = SaveService.custom_crates_enabled
+	GameState.custom_powerups_enabled = SaveService.custom_powerups_enabled
+
+
+func _save_custom_settings() -> void:
+	SaveService.update_custom_settings(
+		custom_map_selection,
+		GameState.CUSTOM_MODE_IDS[custom_mode_index],
+		custom_lives,
+		custom_human_players,
+		custom_total_players,
+		GameState.custom_crates_enabled,
+		GameState.custom_powerups_enabled
+	)
 
 
 func _start_quick_battle() -> void:
@@ -349,12 +399,15 @@ func _update_screen_help(screen: int) -> void:
 		]
 	elif screen == GameState.Screen.CUSTOM_GAME:
 		var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
-		status_label.text = "自定义　%s（模式 %d）　地图 %d　本地 %d / 总计 %d　←/→模式　↑/↓地图　Enter开始" % [
+		status_label.text = "自定义　%s（模式 %d）　地图 %d　本地 %d / 总计 %d　生命 %d　箱子%s / 强化%s" % [
 			CUSTOM_MODE_NAMES.get(mode_id, "模式"),
 			mode_id,
 			custom_map_selection,
 			custom_human_players,
-			custom_total_players
+			custom_total_players,
+			custom_lives,
+			"开" if GameState.custom_crates_enabled else "关",
+			"开" if GameState.custom_powerups_enabled else "关"
 		]
 	elif screen == GameState.Screen.PLAYER_SETUP:
 		var profile := SaveService.player_profile(profile_player_index)
@@ -456,7 +509,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ENTER:
 			GameState.configure_custom_battle(
 				custom_map_selection,
-				GameState.CUSTOM_MODE_IDS[custom_mode_index]
+				GameState.CUSTOM_MODE_IDS[custom_mode_index],
+				custom_lives,
+				custom_human_players,
+				custom_total_players
 			)
 			GameState.set_screen(GameState.Screen.GAME)
 			return

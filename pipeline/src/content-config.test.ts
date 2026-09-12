@@ -9,8 +9,14 @@ import {
   parseMapSpawnAreas,
   parseMapPlatforms,
   parseSurvivalWaves,
-  switchCases
+  switchCases,
+  visibleCustomModes
 } from "./content-config.js";
+
+test("visibleCustomModes matches the seven buttons rendered by the original menu", () => {
+  assert.deepEqual(visibleCustomModes().map((mode) => mode.id), [1, 3, 5, 2, 4, 10, 11]);
+  assert.equal(visibleCustomModes()[5]!.displayName, "枪械游戏反向版");
+});
 
 test("switchCases isolates nested case bodies", () => {
   const source = [

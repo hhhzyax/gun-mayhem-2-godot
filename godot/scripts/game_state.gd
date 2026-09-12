@@ -32,7 +32,7 @@ const SCREEN_NAMES: Dictionary = {
 	Screen.GAME: "game"
 }
 
-const CUSTOM_MODE_IDS: Array[int] = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13]
+const CUSTOM_MODE_IDS: Array[int] = [1, 3, 5, 2, 4, 10, 11]
 const GUN_GAME_SEQUENCE: Array[int] = [
 	2, 29, 19, 46, 13, 51, 50, 11, 38, 33, 58, 62, 66, 65, 44
 ]

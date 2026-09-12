@@ -13,6 +13,13 @@ var player_names: Array[String] = []
 var player_colors: Array[int] = []
 var player_weapons: Array[int] = []
 var player_perks: Array[int] = []
+var custom_map := 1
+var custom_mode := 1
+var custom_lives := 10
+var custom_human_players := 1
+var custom_total_players := 4
+var custom_crates_enabled := true
+var custom_powerups_enabled := true
 
 
 func _ready() -> void:
@@ -31,6 +38,13 @@ func reset(write_file := true) -> void:
 	player_colors.assign([15, 4, 18, 9])
 	player_weapons.assign([2, 4, 1, 3])
 	player_perks.assign([1, 1, 1, 1])
+	custom_map = 1
+	custom_mode = 1
+	custom_lives = 10
+	custom_human_players = 1
+	custom_total_players = 4
+	custom_crates_enabled = true
+	custom_powerups_enabled = true
 	if write_file:
 		save_data()
 
@@ -67,6 +81,19 @@ func load_data() -> bool:
 		player_colors[index] = clampi(player_colors[index], 1, 18)
 		player_weapons[index] = clampi(player_weapons[index], 1, 86)
 		player_perks[index] = clampi(player_perks[index], 1, 13)
+	custom_map = clampi(int(data.get("customMap", 1)), 1, 21)
+	custom_mode = int(data.get("customMode", 1))
+	if not custom_mode in [1, 3, 5, 2, 4, 10, 11]:
+		custom_mode = 1
+	custom_lives = clampi(int(data.get("customLives", 10)), 1, 99)
+	custom_total_players = clampi(int(data.get("customTotalPlayers", 4)), 2, 4)
+	custom_human_players = clampi(
+		int(data.get("customHumanPlayers", 1)),
+		1,
+		custom_total_players
+	)
+	custom_crates_enabled = bool(data.get("customCratesEnabled", true))
+	custom_powerups_enabled = bool(data.get("customPowerupsEnabled", true))
 	return true
 
 
@@ -86,7 +113,14 @@ func save_data() -> bool:
 		"playerNames": player_names,
 		"playerColors": player_colors,
 		"playerWeapons": player_weapons,
-		"playerPerks": player_perks
+		"playerPerks": player_perks,
+		"customMap": custom_map,
+		"customMode": custom_mode,
+		"customLives": custom_lives,
+		"customHumanPlayers": custom_human_players,
+		"customTotalPlayers": custom_total_players,
+		"customCratesEnabled": custom_crates_enabled,
+		"customPowerupsEnabled": custom_powerups_enabled
 	}, "\t") + "\n")
 	return true
 
@@ -153,6 +187,25 @@ func player_profile(player_index: int) -> Dictionary:
 		"weaponId": player_weapons[player_index],
 		"perk": player_perks[player_index]
 	}
+
+
+func update_custom_settings(
+	next_map: int,
+	next_mode: int,
+	next_lives: int,
+	human_players: int,
+	total_players: int,
+	crates_enabled: bool,
+	powerups_enabled: bool
+) -> void:
+	custom_map = clampi(next_map, 1, 21)
+	custom_mode = next_mode if next_mode in [1, 3, 5, 2, 4, 10, 11] else 1
+	custom_lives = clampi(next_lives, 1, 99)
+	custom_total_players = clampi(total_players, 2, 4)
+	custom_human_players = clampi(human_players, 1, custom_total_players)
+	custom_crates_enabled = crates_enabled
+	custom_powerups_enabled = powerups_enabled
+	save_data()
 
 
 func _copy_float_array(source_value: Variant, target: Array[float], fallback: float) -> void:

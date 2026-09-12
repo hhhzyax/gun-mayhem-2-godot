@@ -3229,50 +3229,45 @@
   "customModes": [
     {
       "id": 1,
-      "sourceButton": "modebtn1"
-    },
-    {
-      "id": 2,
-      "sourceButton": "modebtn2"
+      "sourceButton": "modebtn1",
+      "displayName": "个人自由战"
     },
     {
       "id": 3,
-      "sourceButton": "modebtn3"
-    },
-    {
-      "id": 4,
-      "sourceButton": "modebtn4"
+      "sourceButton": "modebtn3",
+      "displayName": "最后的组队战"
     },
     {
       "id": 5,
-      "sourceButton": "modebtn5"
+      "sourceButton": "modebtn5",
+      "displayName": "生存模式"
     },
     {
-      "id": 6,
-      "sourceButton": "modebtn6"
+      "id": 2,
+      "sourceButton": "modebtn2",
+      "displayName": "单挑模式 II"
+    },
+    {
+      "id": 4,
+      "sourceButton": "modebtn4",
+      "displayName": "枪械游戏"
     },
     {
       "id": 10,
-      "sourceButton": "modebtn10"
+      "sourceButton": "modebtn10",
+      "displayName": "枪械游戏反向版"
     },
     {
       "id": 11,
-      "sourceButton": "modebtn11"
-    },
-    {
-      "id": 12,
-      "sourceButton": "modebtn12"
-    },
-    {
-      "id": 13,
-      "sourceButton": "modebtn13"
+      "sourceButton": "modebtn11",
+      "displayName": "喷气背包战"
     }
   ],
   "validation": {
     "passed": true,
     "missionCount": 16,
     "challengeCount": 7,
-    "customModeCount": 10,
+    "customModeCount": 7,
     "survivalWaveCount": 70,
     "mapPlatformCount": 21,
     "mapDropAreaCount": 21,

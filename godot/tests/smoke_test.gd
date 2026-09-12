@@ -31,6 +31,10 @@ func _run() -> void:
 	SaveService.record_challenge_result(2, 14.0, 3)
 	assert(SaveService.challenge_best_seconds[1] == 12.5)
 	assert(SaveService.challenge_stars[1] == 3)
+	SaveService.update_custom_settings(21, 11, 15, 3, 4, false, false)
+	assert(SaveService.custom_map == 21)
+	assert(SaveService.custom_mode == 11)
+	assert(SaveService.custom_lives == 15)
 	SaveService.update_player_profile(0, "测试玩家", 18, 9, 11)
 	GameState.reload_player_profiles()
 	assert(GameState.player_names[0] == "测试玩家")
@@ -43,6 +47,8 @@ func _run() -> void:
 	assert(AssetRegistry.map_drop_area(13).get("mapId") == 13)
 	assert(AssetRegistry.map_drop_area(13).get("width") == AssetRegistry.map_drop_area(12).get("width"))
 	assert(AssetRegistry.map_spawn_area(21).get("mapId") == 21)
+	assert(AssetRegistry.content_config.get("customModes", []).size() == 7)
+	assert(GameState.CUSTOM_MODE_IDS == [1, 3, 5, 2, 4, 10, 11])
 	var battle_scene := load("res://scenes/gameplay/battle.tscn") as PackedScene
 	var battle := battle_scene.instantiate() as ReconstructedBattle
 	add_child(battle)
@@ -168,7 +174,11 @@ func _run() -> void:
 	custom_button.pressed.emit()
 	await get_tree().process_frame
 	assert(GameState.current_screen == GameState.Screen.CUSTOM_GAME)
-	assert(navigation.get_child_count() == 8)
+	assert(navigation.get_child_count() == 9)
+	assert(main.custom_map_selection == 21)
+	assert(main.custom_lives == 15)
+	assert(GameState.custom_crates_enabled == false)
+	assert(GameState.custom_powerups_enabled == false)
 	GameState.configure_custom_battle(1, 1, 10, 3, 4)
 	var local_roster := GameState.battle_roster_entries()
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
