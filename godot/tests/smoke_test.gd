@@ -126,5 +126,20 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(one_life_mission.fighters[0].lives == 1)
 	assert(one_life_mission.fighters[1].lives == 5)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
+	one_life_mission.queue_free()
+	await get_tree().process_frame
+	GameState.current_screen = GameState.Screen.MAIN_MENU
+	var main_scene := load("res://scenes/main.tscn") as PackedScene
+	var main := main_scene.instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	var navigation := main.get_node("Interface/NavigationPanel/Navigation") as VBoxContainer
+	assert(navigation.get_child_count() == 7)
+	var custom_button := navigation.get_child(2) as Button
+	assert(custom_button.text == "自定义游戏")
+	custom_button.pressed.emit()
+	await get_tree().process_frame
+	assert(GameState.current_screen == GameState.Screen.CUSTOM_GAME)
+	assert(navigation.get_child_count() == 6)
+	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings ui=keyboard+mouse projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
 	get_tree().quit(0)

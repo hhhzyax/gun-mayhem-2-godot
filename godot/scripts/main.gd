@@ -16,6 +16,7 @@ const SCREEN_TEXTURES: Dictionary = {
 @onready var background: Sprite2D = $MainMenuBackground
 @onready var status_label: Label = $Interface/Status
 @onready var screen_label: Label = $Interface/ScreenName
+@onready var navigation: VBoxContainer = $Interface/NavigationPanel/Navigation
 var battle: ReconstructedBattle
 var campaign_selection := 1
 var challenge_selection := 1
@@ -80,6 +81,129 @@ func _on_screen_changed(screen: int) -> void:
 		AudioService.play_music_key("music222.mp3")
 		background.modulate = Color.WHITE
 		_update_screen_help(screen)
+	_rebuild_navigation(screen)
+
+
+func _rebuild_navigation(screen: int) -> void:
+	for child in navigation.get_children():
+		child.queue_free()
+	match screen:
+		GameState.Screen.MAIN_MENU:
+			_add_navigation_button("挑战", _navigate_to.bind(GameState.Screen.CHALLENGES))
+			_add_navigation_button("战役", _navigate_to.bind(GameState.Screen.CAMPAIGN))
+			_add_navigation_button("自定义游戏", _navigate_to.bind(GameState.Screen.CUSTOM_GAME))
+			_add_navigation_button("武器库", _navigate_to.bind(GameState.Screen.ARMORY))
+			_add_navigation_button("选项", _navigate_to.bind(GameState.Screen.OPTIONS))
+			_add_navigation_button("制作人员", _navigate_to.bind(GameState.Screen.CREDITS))
+			_add_navigation_button("快速对战", _start_quick_battle)
+		GameState.Screen.CAMPAIGN:
+			_add_navigation_button("上一关", _change_campaign.bind(-1))
+			_add_navigation_button("开始第 %d 关" % campaign_selection, _start_selected_campaign)
+			_add_navigation_button("下一关", _change_campaign.bind(1))
+			_add_back_button()
+		GameState.Screen.CHALLENGES:
+			_add_navigation_button("上一挑战", _change_challenge.bind(-1))
+			_add_navigation_button("开始挑战 %d" % challenge_selection, _start_selected_challenge)
+			_add_navigation_button("下一挑战", _change_challenge.bind(1))
+			_add_back_button()
+		GameState.Screen.CUSTOM_GAME:
+			_add_navigation_button("上一模式", _change_custom_mode.bind(-1))
+			_add_navigation_button("下一模式", _change_custom_mode.bind(1))
+			_add_navigation_button("上一地图", _change_custom_map.bind(-1))
+			_add_navigation_button("下一地图", _change_custom_map.bind(1))
+			_add_navigation_button("开始游戏", _start_custom_battle)
+			_add_back_button()
+		GameState.Screen.OPTIONS:
+			_add_navigation_button("音乐：%s" % ("开" if SaveService.music_enabled else "关"), _toggle_music)
+			_add_navigation_button("音效：%s" % ("开" if SaveService.sound_enabled else "关"), _toggle_sound)
+			_add_navigation_button("重置存档", _reset_save)
+			_add_back_button()
+		GameState.Screen.GAME:
+			_add_navigation_button("返回主菜单", _navigate_to.bind(GameState.Screen.MAIN_MENU))
+		_:
+			_add_back_button()
+
+
+func _add_navigation_button(label: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size = Vector2(176.0, 42.0)
+	button.pressed.connect(action)
+	navigation.add_child(button)
+
+
+func _add_back_button() -> void:
+	_add_navigation_button("返回主菜单", _navigate_to.bind(GameState.Screen.MAIN_MENU))
+
+
+func _navigate_to(screen: int) -> void:
+	GameState.set_screen(screen as GameState.Screen)
+
+
+func _change_campaign(direction: int) -> void:
+	campaign_selection = wrapi(campaign_selection - 1 + direction, 0, 16) + 1
+	_update_screen_help(GameState.Screen.CAMPAIGN)
+	_rebuild_navigation(GameState.Screen.CAMPAIGN)
+
+
+func _start_selected_campaign() -> void:
+	if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection):
+		GameState.set_screen(GameState.Screen.GAME)
+
+
+func _change_challenge(direction: int) -> void:
+	challenge_selection = wrapi(challenge_selection - 1 + direction, 0, 7) + 1
+	_update_screen_help(GameState.Screen.CHALLENGES)
+	_rebuild_navigation(GameState.Screen.CHALLENGES)
+
+
+func _start_selected_challenge() -> void:
+	if GameState.start_challenge(challenge_selection):
+		GameState.set_screen(GameState.Screen.GAME)
+
+
+func _change_custom_mode(direction: int) -> void:
+	custom_mode_index = wrapi(custom_mode_index + direction, 0, GameState.CUSTOM_MODE_IDS.size())
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _change_custom_map(direction: int) -> void:
+	custom_map_selection = wrapi(custom_map_selection - 1 + direction, 0, 21) + 1
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _start_custom_battle() -> void:
+	GameState.configure_custom_battle(custom_map_selection, GameState.CUSTOM_MODE_IDS[custom_mode_index])
+	GameState.set_screen(GameState.Screen.GAME)
+
+
+func _start_quick_battle() -> void:
+	GameState.configure_battle(1, 1, 5, 2, 1)
+	GameState.set_screen(GameState.Screen.GAME)
+
+
+func _toggle_music() -> void:
+	SaveService.set_music_enabled(not SaveService.music_enabled)
+	AudioService.set_music_enabled(SaveService.music_enabled)
+	_update_screen_help(GameState.Screen.OPTIONS)
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _toggle_sound() -> void:
+	SaveService.set_sound_enabled(not SaveService.sound_enabled)
+	AudioService.set_sound_enabled(SaveService.sound_enabled)
+	_update_screen_help(GameState.Screen.OPTIONS)
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _reset_save() -> void:
+	SaveService.reset()
+	AudioService.set_music_enabled(true)
+	AudioService.set_sound_enabled(true)
+	_update_screen_help(GameState.Screen.OPTIONS)
+	_rebuild_navigation(GameState.Screen.OPTIONS)
 
 
 func _update_screen_help(screen: int) -> void:

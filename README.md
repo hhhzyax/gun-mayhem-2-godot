@@ -52,6 +52,8 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 竞技场按原作 35 FPS 物理节拍运行，武器数值来自去混淆后的 ActionScript。
 默认对手由 AI 控制；Q/E 可轮换 21 张原作地图层，方括号可轮换全部 86 种武器。
 
+所有主要画面都有右侧鼠标按钮导航；键盘数字键、方向键和 Enter 仍作为快捷操作保留。战役、挑战、自定义选择、选项切换和返回主菜单均不再依赖记忆快捷键。
+
 ## 已确认的原作结构
 
 详见 reverse/reports/decompilation-summary.md 和设计文档 docs/superpowers/specs/2026-09-11-swf-godot-reconstruction-design.md。
