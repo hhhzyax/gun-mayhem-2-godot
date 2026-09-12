@@ -6,6 +6,8 @@ const BULLET_SCENE := preload("res://scenes/gameplay/bullet.tscn")
 const CHALLENGE_TARGET_SCENE := preload(
 	"res://scenes/gameplay/challenge_target.tscn"
 )
+const GRENADE_SCENE := preload("res://scenes/gameplay/grenade.tscn")
+const PICKUP_SCENE := preload("res://scenes/gameplay/pickup.tscn")
 const SPAWN_POINTS: Array[Vector2] = [
 	Vector2(310, 420),
 	Vector2(590, 420),
@@ -36,6 +38,10 @@ var survival_wave := 0
 var survival_rest_time := 0.0
 var survival_resting := false
 var platform_nodes: Array[StaticBody2D] = []
+var pickups: Array[ReconstructedPickup] = []
+var crate_time := 200.0 / 35.0
+var powerup_time := 0.0
+var powerup_friend_count := 0
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var hud: Label = $Interface/Hud
@@ -58,10 +64,14 @@ func _ready() -> void:
 			int(entry.get("team", player_number)),
 			int(entry.get("perk", 0))
 		)
+		fighters[-1].lives = int(entry.get("lives", GameState.total_lives))
 	for fighter in fighters:
-		fighter.lives = GameState.total_lives
 		fighter.set_ai_targets(fighters)
+	if GameState.session_kind == GameState.SessionKind.CAMPAIGN:
+		_apply_campaign_modifiers()
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
+		var challenge := AssetRegistry.challenge(GameState.challenge_number)
+		fighters[0].offhand_ammo = 99999 if challenge.get("infiniteOffhand", false) else 0
 		_initialize_challenge()
 	elif _is_survival_mode():
 		_initialize_survival()
@@ -74,6 +84,7 @@ func _physics_process(_delta: float) -> void:
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		challenge_elapsed += _delta
 		_update_hud()
+	_update_pickups(_delta)
 	for fighter in fighters:
 		if fighter.lives > 0 and (
 			fighter.global_position.y > 650
@@ -153,6 +164,7 @@ func _spawn_fighter(
 	fighter.fired.connect(_on_fighter_fired)
 	fighter.life_changed.connect(_on_life_changed)
 	fighter.ringed_out.connect(_on_fighter_ringed_out)
+	fighter.offhand_used.connect(_on_fighter_offhand_used)
 	fighters.append(fighter)
 
 
@@ -185,10 +197,137 @@ func _on_fighter_fired(
 		)
 
 
+func _on_fighter_offhand_used(
+	shooter: ReconstructedFighter,
+	origin: Vector2,
+	initial_velocity: Vector2,
+	fuse: float,
+	blast_power: float
+) -> void:
+	var grenade := GRENADE_SCENE.instantiate() as ReconstructedGrenade
+	add_child(grenade)
+	grenade.launch(origin, initial_velocity, shooter, fuse, blast_power)
+	grenade.exploded.connect(_on_grenade_exploded)
+
+
+func _on_grenade_exploded(grenade: ReconstructedGrenade) -> void:
+	for fighter in fighters:
+		if fighter.lives > 0 and fighter.global_position.distance_to(grenade.global_position) <= 220.0:
+			fighter.apply_explosion(
+				grenade.global_position,
+				grenade.blast_power,
+				grenade.shooter
+			)
+
+
+func _update_pickups(delta: float) -> void:
+	pickups = pickups.filter(func(item: ReconstructedPickup) -> bool: return is_instance_valid(item))
+	if GameState.crates_enabled():
+		crate_time += delta
+		if crate_time >= 350.0 / 35.0:
+			spawn_crate()
+			crate_time = 0.0
+	if GameState.powerups_enabled():
+		powerup_time += delta
+		if powerup_time >= 550.0 / 35.0:
+			spawn_powerup()
+			powerup_time = 0.0
+
+
+func spawn_crate(at_position := Vector2.INF) -> ReconstructedPickup:
+	var spawn_position := at_position
+	if not spawn_position.is_finite():
+		var area := AssetRegistry.map_drop_area(map_number)
+		spawn_position = Vector2(
+			float(area.get("x", 80.0)) + randf() * float(area.get("width", 740.0)),
+			-300.0
+		)
+	return _spawn_pickup("crate", spawn_position, -1)
+
+
+func spawn_powerup(at_position := Vector2.INF, forced_id := -1) -> ReconstructedPickup:
+	var powerup_id := forced_id
+	if powerup_id < 0:
+		powerup_id = randi_range(0, 6)
+		while powerup_id == 1 or (GameState.game_mode == 11 and powerup_id == 3):
+			powerup_id = randi_range(0, 6)
+		if powerup_id == 4 and powerup_friend_count > 0:
+			powerup_id = 2
+	var spawn_position := at_position
+	if not spawn_position.is_finite():
+		var rectangles := AssetRegistry.map_platforms(map_number)
+		var platform: Dictionary = rectangles.pick_random()
+		var half_width := float(platform.get("width", 100.0)) * 0.5
+		spawn_position = Vector2(
+			float(platform.get("x", 450.0)) + randf_range(-half_width + 20.0, half_width - 20.0),
+			float(platform.get("y", 300.0)) - float(platform.get("height", 20.0)) * 0.5 - 28.0
+		)
+	return _spawn_pickup("powerup", spawn_position, powerup_id)
+
+
+func _spawn_pickup(kind: String, spawn_position: Vector2, powerup_id: int) -> ReconstructedPickup:
+	var pickup := PICKUP_SCENE.instantiate() as ReconstructedPickup
+	add_child(pickup)
+	pickup.configure(kind, spawn_position, powerup_id)
+	pickup.collected.connect(_on_pickup_collected)
+	pickups.append(pickup)
+	return pickup
+
+
+func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFighter) -> void:
+	if pickup.pickup_kind == "crate":
+		var weapon_id := randi_range(10, 86)
+		if GameState.game_mode == 2:
+			weapon_id = 9
+		elif fighter.perk_id == 12:
+			weapon_id = 44
+		elif fighter.perk_id == 4 and randi_range(0, 2) == 0:
+			weapon_id = 55
+		fighter.equip_weapon(weapon_id)
+	else:
+		if pickup.powerup_id == 4:
+			_spawn_powerup_friend(fighter)
+		else:
+			fighter.grant_powerup(pickup.powerup_id)
+	_update_hud()
+
+
+func _spawn_powerup_friend(owner: ReconstructedFighter) -> void:
+	powerup_friend_count += 1
+	_spawn_fighter(
+		20 + powerup_friend_count,
+		owner.global_position + Vector2(45.0, -20.0),
+		owner.tint.lightened(0.18),
+		owner.weapon_id,
+		true,
+		"Clone %d" % powerup_friend_count,
+		owner.team_number,
+		owner.perk_id
+	)
+	fighters[-1].lives = 1
+	for candidate in fighters:
+		candidate.set_ai_targets(fighters)
 func _on_life_changed(_fighter: ReconstructedFighter) -> void:
 	for fighter in fighters:
 		fighter.set_ai_targets(fighters)
 	_update_hud()
+
+
+func _apply_campaign_modifiers() -> void:
+	var mission := AssetRegistry.campaign_mission(GameState.mission_number)
+	for fighter in fighters:
+		fighter.damage_multiplier = float(mission.get(
+			"missionMultiplier" if fighter.is_ai else "playerMultiplier",
+			1.0
+		))
+		if fighter.is_ai and GameState.mission_number == 6:
+			fighter.modulate.a = 0.08
+		if fighter.is_ai and GameState.mission_number == 11:
+			fighter.scale = Vector2(0.5, 0.5)
+		if fighter.is_ai and GameState.mission_number == 14:
+			fighter.movement_speed_multiplier = 2.0
+	if GameState.mission_number == 8 and not fighters.is_empty():
+		fighters[0].offhand_ammo = 99999
 
 
 func _on_fighter_ringed_out(
@@ -255,6 +394,8 @@ func _spawn_survival_wave() -> void:
 		return
 	survival_enemies.clear()
 	var enemies: Array = wave.get("enemies", [])
+	for survivor in survival_players:
+		survivor.damage_multiplier = float(wave.get("playerMultiplier", 1.0))
 	for index in enemies.size():
 		var enemy: Dictionary = enemies[index]
 		_spawn_fighter(

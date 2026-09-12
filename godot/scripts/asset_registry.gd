@@ -132,3 +132,10 @@ func map_platforms(map_id: int) -> Array:
 	if map_id < 1 or map_id > maps.size():
 		return []
 	return maps[map_id - 1].get("rectangles", [])
+
+
+func map_drop_area(map_id: int) -> Dictionary:
+	var areas: Array = content_config.get("mapDropAreas", [])
+	if map_id < 1 or map_id > areas.size():
+		return {"x": 80.0, "width": 740.0}
+	return areas[map_id - 1]

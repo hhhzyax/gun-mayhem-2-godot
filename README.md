@@ -22,11 +22,13 @@
 
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
-战役、挑战和自定义模式索引写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和 10 个模式入口完整。
+战役、挑战、自定义模式、21 张地图的平台碰撞与武器箱掉落范围写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和 10 个模式入口完整。
 
 当前 Godot 运行时已经支持 1–4 名战士、AI 队伍、16 关战役配置、从 XFL 时间轴恢复的 7 个挑战目标波次，以及 ActionScript 中完整的 70 波生存敌人表。进入战役或挑战画面后用左右方向键选择，按 Enter 开始；自定义画面用左右选择模式、上下选择地图。数字键 9 启动双人快速对战。
 
 已接入的自定义规则包括自由战、单挑、组队战、枪械游戏、反向枪械游戏、喷气背包战、单人生存和合作生存。P2 射击/特殊键已按原版修正为 T/Y。
+
+战斗运行时也已接入副手手雷、原版 13 种 perk 的核心效果、每 350 帧投放的随机武器箱，以及每 550 帧投放的生命、护盾、喷气燃料、克隆、加速和缩小强化。战役关卡可分别控制箱子与强化道具是否启用。
 
 21 张地图不再共用临时平台：构建管线会把原 XFL 中每张地图的 5–14 个矩形平台从 twip 坐标无损转换为 Godot 碰撞体，并在切换地图时同步重建。
 
@@ -34,10 +36,11 @@
 
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --quit
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --quit-after 2
+    .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot res://tests/smoke_test.tscn
 
 自动调试默认使用 --headless，不会弹出游戏或编辑器窗口。
 
-当前可在数字键 9 进入可玩竞技场。P1 使用方向键和 Z，P2 使用 WASD 和 F。
+当前可在数字键 9 进入可玩竞技场。P1 使用方向键和 Z/X，P2 使用 WASD 和 T/Y。
 竞技场按原作 35 FPS 物理节拍运行，武器数值来自去混淆后的 ActionScript。
 默认对手由 AI 控制；Q/E 可轮换 21 张原作地图层，方括号可轮换全部 86 种武器。
 

@@ -5,6 +5,7 @@ import {
   extractFrameText,
   parseChallengeWaves,
   parseChallenges,
+  parseMapDropAreas,
   parseMapPlatforms,
   parseSurvivalWaves,
   switchCases
@@ -34,6 +35,21 @@ test("parseMapPlatforms converts Flash twips to rectangle geometry", () => {
   ].join("");
   assert.deepEqual(parseMapPlatforms(xml), [
     { x: 50, y: 212, width: 100, height: 24 }
+  ]);
+});
+
+test("parseMapDropAreas applies the original ground container offset", () => {
+  const xml = [
+    '<DOMFrame index="0"><DOMSymbolInstance name="cratearea">',
+    '<matrix><Matrix tx="-23.9" a="1.62"/></matrix>',
+    '</DOMSymbolInstance></DOMFrame>',
+    '<DOMFrame index="1"><DOMSymbolInstance name="cratearea">',
+    '<matrix><Matrix tx="8.1" a="1.55"/></matrix>',
+    '</DOMSymbolInstance></DOMFrame>'
+  ].join("");
+  assert.deepEqual(parseMapDropAreas(xml, 66, 500), [
+    { mapId: 1, x: 42.1, width: 810 },
+    { mapId: 2, x: 74.1, width: 775 }
   ]);
 });
 

@@ -16,6 +16,7 @@ func _run() -> void:
 	assert(AssetRegistry.challenge(6).get("infiniteOffhand") == true)
 	assert(AssetRegistry.map_platforms(1).size() == 6)
 	assert(AssetRegistry.map_platforms(15).size() == 14)
+	assert(AssetRegistry.map_drop_area(1).get("width") > 800.0)
 	var battle_scene := load("res://scenes/gameplay/battle.tscn") as PackedScene
 	var battle := battle_scene.instantiate() as ReconstructedBattle
 	add_child(battle)
@@ -27,8 +28,18 @@ func _run() -> void:
 	var ammo_before := fighter.ammo
 	assert(fighter.try_fire())
 	assert(fighter.ammo == ammo_before - 1)
+	assert(fighter.try_use_offhand())
+	assert(fighter.offhand_ammo == 2)
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
+	assert(find_children("*", "ReconstructedGrenade", true, false).size() > 0)
+	var crate := battle.spawn_crate(fighter.global_position)
+	battle._on_pickup_collected(crate, fighter)
+	assert(fighter.weapon_id >= 10 and fighter.weapon_id <= 86)
+	var lives_before := fighter.lives
+	var life_powerup := battle.spawn_powerup(fighter.global_position, 0)
+	battle._on_pickup_collected(life_powerup, fighter)
+	assert(fighter.lives == lives_before + 1)
 	battle.queue_free()
 	await get_tree().process_frame
 	assert(GameState.start_campaign(16))
@@ -41,6 +52,7 @@ func _run() -> void:
 		func(item: ReconstructedFighter) -> bool: return item.is_ai
 	).size() == 3)
 	assert(campaign_battle.fighters[1].team_number == 2)
+	assert(campaign_battle.fighters[0].damage_multiplier == 1.0)
 	campaign_battle.queue_free()
 	await get_tree().process_frame
 	assert(GameState.start_challenge(2))
@@ -79,5 +91,14 @@ func _run() -> void:
 	assert(survival.survival_wave == 1)
 	assert(survival.survival_enemies.size() == 1)
 	assert(survival.survival_enemies[0].weapon_id == 1)
-	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned")
+	assert(survival.survival_players[0].damage_multiplier == 0.6)
+	survival.queue_free()
+	await get_tree().process_frame
+	assert(GameState.start_campaign(13))
+	var one_life_mission := battle_scene.instantiate() as ReconstructedBattle
+	add_child(one_life_mission)
+	await get_tree().process_frame
+	assert(one_life_mission.fighters[0].lives == 1)
+	assert(one_life_mission.fighters[1].lives == 5)
+	print("SMOKE_OK weapons=86 maps=21 missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned grenade=spawned pickups=crate+powerup")
 	get_tree().quit(0)

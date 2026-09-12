@@ -12,6 +12,13 @@ signal ringed_out(
 	victim: ReconstructedFighter,
 	killer: ReconstructedFighter
 )
+signal offhand_used(
+	shooter: ReconstructedFighter,
+	origin: Vector2,
+	initial_velocity: Vector2,
+	fuse: float,
+	blast_power: float
+)
 
 @export var player_number := 1
 @export var weapon_id := 1
@@ -22,6 +29,7 @@ signal ringed_out(
 @export var team_number := 0
 @export var perk_id := 0
 @export var damage_multiplier := 1.0
+@export var movement_speed_multiplier := 1.0
 
 var spawn_point := Vector2.ZERO
 var facing := 1.0
@@ -40,6 +48,11 @@ var last_hit_by: ReconstructedFighter
 var last_hit_timer := 0.0
 var current_level := 1
 var jet_fuel := 100.0
+var offhand_ammo := 3
+var remaining_air_jumps := 0
+var speed_boost_time := 0.0
+var mini_time := 0.0
+var scale_before_mini := Vector2.ONE
 
 @onready var body_sprite: Sprite2D = $BodySprite
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
@@ -54,6 +67,7 @@ func _ready() -> void:
 	equip_weapon(weapon_id)
 	body_sprite.modulate = tint
 	name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
+	_apply_perk_loadout()
 
 
 func configure(
@@ -79,6 +93,7 @@ func configure(
 		body_sprite.modulate = tint
 		name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
 		equip_weapon(weapon_id)
+		_apply_perk_loadout()
 
 
 func equip_weapon(next_weapon_id: int) -> void:
@@ -88,6 +103,10 @@ func equip_weapon(next_weapon_id: int) -> void:
 		push_error("Unknown weapon id: %d" % weapon_id)
 		return
 	ammo = int(weapon.get("magazineSize", 0))
+	if perk_id == 7:
+		ammo += ceili(float(ammo) * 0.333)
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
+		ammo *= 2
 	var asset_path := String(weapon.get("assetPath", ""))
 	var texture := load(asset_path) as Texture2D
 	if texture != null:
@@ -102,6 +121,11 @@ func _physics_process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	invulnerability = maxf(0.0, invulnerability - delta)
 	last_hit_timer = maxf(0.0, last_hit_timer - delta)
+	speed_boost_time = maxf(0.0, speed_boost_time - delta)
+	if mini_time > 0.0:
+		mini_time = maxf(0.0, mini_time - delta)
+		if mini_time <= 0.0:
+			scale = scale_before_mini
 	if last_hit_timer <= 0.0:
 		last_hit_by = null
 	var left := "p%d_left" % player_number
@@ -113,17 +137,20 @@ func _physics_process(delta: float) -> void:
 	var wants_jump := false
 	var wants_fire := false
 	var wants_special := false
+	var wants_up_held := false
 	if is_ai:
 		_update_ai(delta)
 		input_axis = ai_move_axis
 		wants_jump = ai_wants_jump
 		wants_fire = ai_wants_fire
 		wants_special = ai_wants_jump
+		wants_up_held = ai_wants_jump
 	else:
 		input_axis = Input.get_axis(left, right)
 		wants_jump = Input.is_action_just_pressed(up)
 		wants_fire = Input.is_action_pressed(fire)
 		wants_special = Input.is_action_pressed(special)
+		wants_up_held = Input.is_action_pressed(up)
 	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
 	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
 	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
@@ -136,19 +163,32 @@ func _physics_process(delta: float) -> void:
 	velocity.y += gravity * delta
 	if not is_zero_approx(input_axis):
 		facing = signf(input_axis)
-		velocity.x = move_toward(velocity.x, facing * 315.0, acceleration * delta)
+		var weight := float(weapon.get("weight", 1.0))
+		if perk_id == 2:
+			weight = 1.0
+		velocity.x = move_toward(
+			velocity.x,
+			facing * 315.0 * weight * movement_speed_multiplier * (1.5 if speed_boost_time > 0.0 else 1.0),
+			acceleration * delta
+		)
 	else:
 		velocity.x *= pow(friction, delta * 35.0)
 	if wants_jump and is_on_floor():
 		velocity.y = -jump_speed
+		remaining_air_jumps = 2 if perk_id == 3 else 0
+	elif wants_jump and remaining_air_jumps > 0:
+		velocity.y = -jump_speed * 0.82
+		remaining_air_jumps -= 1
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
-		if wants_special and jet_fuel > 0.0:
+		if wants_up_held and not is_on_floor() and jet_fuel > 0.0:
 			velocity.y = minf(velocity.y, -330.0)
 			jet_fuel = maxf(0.0, jet_fuel - 42.0 * delta)
 		else:
 			jet_fuel = minf(100.0, jet_fuel + 18.0 * delta)
 	if wants_fire:
 		try_fire()
+	if not is_ai and Input.is_action_just_pressed(special):
+		try_use_offhand()
 	body_sprite.flip_h = facing < 0.0
 	$GunPivot.scale.x = facing
 	move_and_slide()
@@ -211,7 +251,7 @@ func try_fire() -> bool:
 		return false
 	ammo -= 1
 	fire_cooldown = float(weapon.get("rateOfFireFrames", 10)) / 35.0
-	var recoil := float(weapon.get("recoil", 0.0))
+	var recoil := 0.0 if perk_id == 5 else float(weapon.get("recoil", 0.0))
 	velocity.x -= facing * recoil * 35.0
 	var muzzle := global_position + Vector2(34.0 * facing, -24.0)
 	fired.emit(self, muzzle, Vector2(facing, 0.0), weapon)
@@ -235,6 +275,75 @@ func can_receive_hit_from(shooter_node: Node) -> bool:
 	if shooter_node is ReconstructedFighter:
 		return (shooter_node as ReconstructedFighter).team_number != team_number
 	return true
+
+
+func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter) -> void:
+	var difference := global_position - origin
+	var distance := maxf(30.0, difference.length())
+	var resistance := 0.35 if perk_id == 6 or invulnerability > 0.0 else 1.0
+	velocity += difference.normalized() * power * (220.0 / distance) * resistance
+	velocity.y -= power * (90.0 / distance) * resistance
+	if source != self:
+		last_hit_by = source
+		last_hit_timer = 6.0
+
+
+func try_use_offhand() -> bool:
+	if offhand_ammo <= 0:
+		return false
+	var initial_velocity := Vector2(facing * 350.0, -300.0)
+	var fuse := 1.6
+	var power := 45.0
+	if perk_id == 10:
+		initial_velocity = Vector2(facing * 120.0, -80.0)
+		fuse = 3.0
+		power = 58.0
+	elif perk_id == 13:
+		initial_velocity = Vector2.ZERO
+		fuse = 0.01
+		power = 72.0
+	if offhand_ammo < 9999:
+		offhand_ammo -= 1
+	offhand_used.emit(
+		self,
+		global_position + Vector2(facing * 24.0, -32.0),
+		initial_velocity,
+		fuse,
+		power
+	)
+	life_changed.emit(self)
+	return true
+
+
+func _apply_perk_loadout() -> void:
+	offhand_ammo = 5 if perk_id == 8 else 3
+	remaining_air_jumps = 2 if perk_id == 3 else 0
+	if perk_id == 9 and GameState.session_kind == GameState.SessionKind.CUSTOM and (
+		GameState.game_mode != 2
+		and GameState.game_mode != 4
+		and GameState.game_mode != 10
+	):
+		equip_weapon(randi_range(10, 66))
+
+
+func grant_powerup(powerup_id: int) -> void:
+	match powerup_id:
+		0:
+			lives += 1
+		1:
+			invulnerability = maxf(invulnerability, 200.0 / 35.0)
+		2:
+			invulnerability = maxf(invulnerability, 300.0 / 35.0)
+		3:
+			jet_fuel = 100.0
+		5:
+			speed_boost_time = 300.0 / 35.0
+		6:
+			if mini_time <= 0.0:
+				scale_before_mini = scale
+				scale *= 0.5
+			mini_time = 400.0 / 35.0
+	life_changed.emit(self)
 
 
 func ring_out() -> void:
@@ -278,4 +387,6 @@ func status_text() -> String:
 		status += "  等级:%d" % current_level
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
 		status += "  燃料:%d%%" % roundi(jet_fuel)
+	if offhand_ammo > 0:
+		status += "  副手:%s" % ("∞" if offhand_ammo >= 9999 else str(offhand_ammo))
 	return status

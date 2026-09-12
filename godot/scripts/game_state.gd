@@ -51,6 +51,8 @@ var player_weapons: Array[int] = [1, 2, 1, 1]
 var mission_number := 0
 var challenge_number := 0
 var battle_roster: Array[Dictionary] = []
+var custom_crates_enabled := true
+var custom_powerups_enabled := true
 
 
 func set_screen(next_screen: Screen) -> void:
@@ -127,6 +129,22 @@ func gun_game_sequence() -> Array[int]:
 	return []
 
 
+func crates_enabled() -> bool:
+	if session_kind == SessionKind.CHALLENGE:
+		return false
+	if session_kind == SessionKind.CAMPAIGN:
+		return bool(AssetRegistry.campaign_mission(mission_number).get("crates", true))
+	return custom_crates_enabled and game_mode != 4 and game_mode != 10
+
+
+func powerups_enabled() -> bool:
+	if session_kind == SessionKind.CHALLENGE:
+		return false
+	if session_kind == SessionKind.CAMPAIGN:
+		return bool(AssetRegistry.campaign_mission(mission_number).get("powerups", true))
+	return custom_powerups_enabled and not game_mode in [2, 4, 5, 10]
+
+
 func start_campaign(next_mission: int) -> bool:
 	var mission := AssetRegistry.campaign_mission(next_mission)
 	if mission.is_empty():
@@ -140,11 +158,12 @@ func start_campaign(next_mission: int) -> bool:
 	battle_roster = [{
 		"playerNumber": 1,
 		"name": "P1",
-		"weaponId": player_weapons[0],
+		"weaponId": 8 if next_mission == 8 else player_weapons[0],
 		"color": 0,
 		"perk": 0,
 		"team": 1,
-		"isAi": false
+		"isAi": false,
+		"lives": 1 if next_mission == 13 else total_lives
 	}]
 	var opponents: Array = mission.get("opponents", [])
 	for opponent_value: Variant in opponents:
@@ -156,7 +175,8 @@ func start_campaign(next_mission: int) -> bool:
 			"color": int(opponent.get("color", battle_roster.size() + 1)),
 			"perk": int(opponent.get("perk", 0)),
 			"team": int(opponent.get("team", 2)),
-			"isAi": true
+			"isAi": true,
+			"lives": total_lives
 		})
 	player_count = battle_roster.size()
 	ai_player_count = opponents.size()

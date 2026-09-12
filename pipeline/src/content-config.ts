@@ -62,6 +62,12 @@ export interface MapPlatformRect {
   height: number;
 }
 
+export interface MapDropArea {
+  mapId: number;
+  x: number;
+  width: number;
+}
+
 function balancedBody(source: string, marker: string): string {
   const markerIndex = source.indexOf(marker);
   if (markerIndex < 0) throw new Error("Missing marker: " + marker);
@@ -343,6 +349,30 @@ export function parseMapPlatforms(xml: string): MapPlatformRect[] {
   return rectangles;
 }
 
+export function parseMapDropAreas(
+  xml: string,
+  groundOffsetX = 66,
+  sourceWidth = 499.9
+): MapDropArea[] {
+  const areas: MapDropArea[] = [];
+  for (const frameMatch of xml.matchAll(
+    /<DOMFrame\b[^>]*index="(\d+)"[^>]*>([\s\S]*?)<\/DOMFrame>/g
+  )) {
+    const instance = /<DOMSymbolInstance\b[^>]*name="cratearea"[^>]*>[\s\S]*?<Matrix\b([^>]*)\/>/.exec(
+      frameMatch[2]!
+    );
+    if (instance === null) continue;
+    const tx = xmlNumberAttribute(instance[1]!, "tx");
+    const scaleX = xmlNumberAttribute(instance[1]!, "a") || 1;
+    areas.push({
+      mapId: Number(frameMatch[1]) + 1,
+      x: groundOffsetX + tx,
+      width: sourceWidth * Math.abs(scaleX)
+    });
+  }
+  return areas.sort((left, right) => left.mapId - right.mapId);
+}
+
 async function main(): Promise<void> {
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
   const projectRoot = resolve(moduleDirectory, "..", "..");
@@ -372,6 +402,7 @@ async function main(): Promise<void> {
     challengeMenu,
     briefingXml,
     survivalSource,
+    mapMasterXml,
     ...routineXml
   ] =
     await Promise.all([
@@ -389,6 +420,7 @@ async function main(): Promise<void> {
         resolve(scriptsRoot, "DefineSprite_857_sr", "frame_1", "DoAction.as"),
         "utf8"
       ),
+      readFile(resolve(xflLibrary, "Symbol 1940.xml"), "utf8"),
       ...routineIds.map((id) =>
         readFile(resolve(xflLibrary, "Symbol " + id + ".xml"), "utf8")
       )
@@ -410,6 +442,7 @@ async function main(): Promise<void> {
     sourceSymbolId: platformIds[index],
     rectangles: parseMapPlatforms(xml)
   }));
+  const mapDropAreas = parseMapDropAreas(mapMasterXml);
   const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
     id,
     sourceButton: "modebtn" + id
@@ -425,12 +458,14 @@ async function main(): Promise<void> {
       survivalWaves.every((wave) => wave.enemies.length > 0) &&
       mapPlatforms.length === 21 &&
       mapPlatforms.every((map) => map.rectangles.length > 0) &&
+      mapDropAreas.length === 21 &&
       modes.length === 10,
     missionCount: missions.length,
     challengeCount: challenges.length,
     customModeCount: modes.length,
     survivalWaveCount: survivalWaves.length,
-    mapPlatformCount: mapPlatforms.length
+    mapPlatformCount: mapPlatforms.length,
+    mapDropAreaCount: mapDropAreas.length
   };
   const output = {
     schemaVersion: 1,
@@ -438,6 +473,7 @@ async function main(): Promise<void> {
     challenges,
     survivalWaves,
     mapPlatforms,
+    mapDropAreas,
     customModes: modes,
     validation
   };
