@@ -13,6 +13,9 @@ var player_names: Array[String] = []
 var player_colors: Array[int] = []
 var player_weapons: Array[int] = []
 var player_perks: Array[int] = []
+var player_shirts: Array[int] = []
+var player_hats: Array[int] = []
+var player_eyes: Array[int] = []
 var custom_map := 1
 var custom_mode := 1
 var custom_lives := 10
@@ -38,6 +41,9 @@ func reset(write_file := true) -> void:
 	player_colors.assign([15, 4, 18, 9])
 	player_weapons.assign([2, 4, 1, 3])
 	player_perks.assign([1, 1, 1, 1])
+	player_shirts.assign([3, 4, 5, 15])
+	player_hats.assign([4, 9, 5, 44])
+	player_eyes.assign([1, 1, 2, 11])
 	custom_map = 1
 	custom_mode = 1
 	custom_lives = 10
@@ -74,6 +80,12 @@ func load_data() -> bool:
 		_copy_int_array(data.get("playerWeapons", []), player_weapons, 1)
 	if data.has("playerPerks"):
 		_copy_int_array(data.get("playerPerks", []), player_perks, 1)
+	if data.has("playerShirts"):
+		_copy_int_array(data.get("playerShirts", []), player_shirts, 1)
+	if data.has("playerHats"):
+		_copy_int_array(data.get("playerHats", []), player_hats, 1)
+	if data.has("playerEyes"):
+		_copy_int_array(data.get("playerEyes", []), player_eyes, 1)
 	for index in 4:
 		player_names[index] = player_names[index].strip_edges().substr(0, 18)
 		if player_names[index].is_empty():
@@ -81,6 +93,9 @@ func load_data() -> bool:
 		player_colors[index] = clampi(player_colors[index], 1, 18)
 		player_weapons[index] = clampi(player_weapons[index], 1, 86)
 		player_perks[index] = clampi(player_perks[index], 1, 13)
+		player_shirts[index] = clampi(player_shirts[index], 1, 27)
+		player_hats[index] = clampi(player_hats[index], 1, 48)
+		player_eyes[index] = clampi(player_eyes[index], 1, 12)
 	custom_map = clampi(int(data.get("customMap", 1)), 1, 21)
 	custom_mode = int(data.get("customMode", 1))
 	if not custom_mode in [1, 3, 5, 2, 4, 10, 11]:
@@ -114,6 +129,9 @@ func save_data() -> bool:
 		"playerColors": player_colors,
 		"playerWeapons": player_weapons,
 		"playerPerks": player_perks,
+		"playerShirts": player_shirts,
+		"playerHats": player_hats,
+		"playerEyes": player_eyes,
 		"customMap": custom_map,
 		"customMode": custom_mode,
 		"customLives": custom_lives,
@@ -164,7 +182,10 @@ func update_player_profile(
 	player_name: String,
 	color_id: int,
 	weapon_id: int,
-	perk_id: int
+	perk_id: int,
+	shirt_id := 1,
+	hat_id := 1,
+	eyes_id := 1
 ) -> void:
 	if player_index < 0 or player_index >= 4:
 		return
@@ -175,6 +196,9 @@ func update_player_profile(
 	player_colors[player_index] = clampi(color_id, 1, 18)
 	player_weapons[player_index] = clampi(weapon_id, 1, 86)
 	player_perks[player_index] = clampi(perk_id, 1, 13)
+	player_shirts[player_index] = clampi(shirt_id, 1, 27)
+	player_hats[player_index] = clampi(hat_id, 1, 48)
+	player_eyes[player_index] = clampi(eyes_id, 1, 12)
 	save_data()
 
 
@@ -185,7 +209,10 @@ func player_profile(player_index: int) -> Dictionary:
 		"name": player_names[player_index],
 		"color": player_colors[player_index],
 		"weaponId": player_weapons[player_index],
-		"perk": player_perks[player_index]
+		"perk": player_perks[player_index],
+		"shirt": player_shirts[player_index],
+		"hat": player_hats[player_index],
+		"eyes": player_eyes[player_index]
 	}
 
 

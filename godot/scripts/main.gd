@@ -133,14 +133,14 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("重置存档", _reset_save)
 			_add_back_button()
 		GameState.Screen.PLAYER_SETUP:
-			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
-			_add_navigation_button("下一位玩家", _change_profile_player.bind(1))
+			_add_navigation_button("玩家：%d（切换）" % (profile_player_index + 1), _change_profile_player.bind(1))
 			_add_profile_name_editor()
-			_add_navigation_button("上一把默认武器", _change_profile_weapon.bind(-1))
-			_add_navigation_button("下一把默认武器", _change_profile_weapon.bind(1))
-			_add_navigation_button("上一个 Perk", _change_profile_perk.bind(-1))
-			_add_navigation_button("下一个 Perk", _change_profile_perk.bind(1))
+			_add_navigation_button("默认武器：%d" % SaveService.player_weapons[profile_player_index], _change_profile_weapon.bind(1))
+			_add_navigation_button("Perk：%d" % SaveService.player_perks[profile_player_index], _change_profile_perk.bind(1))
 			_add_navigation_button("更换颜色", _cycle_profile_color)
+			_add_navigation_button("上衣：%d" % SaveService.player_shirts[profile_player_index], _cycle_profile_shirt)
+			_add_navigation_button("帽子：%d" % SaveService.player_hats[profile_player_index], _cycle_profile_hat)
+			_add_navigation_button("眼睛：%d" % SaveService.player_eyes[profile_player_index], _cycle_profile_eyes)
 			_add_back_button()
 		GameState.Screen.ARMORY:
 			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
@@ -365,6 +365,31 @@ func _cycle_profile_color() -> void:
 		"color": SaveService.player_colors[profile_player_index] % 18 + 1
 	})
 	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _cycle_profile_shirt() -> void:
+	_update_current_profile({
+		"shirt": SaveService.player_shirts[profile_player_index] % 27 + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _cycle_profile_hat() -> void:
+	_update_current_profile({
+		"hat": SaveService.player_hats[profile_player_index] % 48 + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _cycle_profile_eyes() -> void:
+	_update_current_profile({
+		"eyes": SaveService.player_eyes[profile_player_index] % 12 + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
 
 
 func _change_armory_weapon(direction: int) -> void:
@@ -387,7 +412,10 @@ func _update_profile(target_player_index: int, changes: Dictionary) -> void:
 		String(changes.get("name", SaveService.player_names[target_player_index])),
 		int(changes.get("color", SaveService.player_colors[target_player_index])),
 		int(changes.get("weaponId", SaveService.player_weapons[target_player_index])),
-		int(changes.get("perk", SaveService.player_perks[target_player_index]))
+		int(changes.get("perk", SaveService.player_perks[target_player_index])),
+		int(changes.get("shirt", SaveService.player_shirts[target_player_index])),
+		int(changes.get("hat", SaveService.player_hats[target_player_index])),
+		int(changes.get("eyes", SaveService.player_eyes[target_player_index]))
 	)
 	GameState.reload_player_profiles()
 
@@ -429,10 +457,13 @@ func _update_screen_help(screen: int) -> void:
 		var profile := SaveService.player_profile(profile_player_index)
 		var profile_weapon := AssetRegistry.weapon(int(profile.get("weaponId", 1)))
 		var profile_perk := AssetRegistry.perk(int(profile.get("perk", 1)))
-		status_label.text = "玩家 %d　%s　颜色 %d　武器 %d：%s　Perk %d：%s" % [
+		status_label.text = "玩家 %d　%s　颜色 %d　上衣 %d / 帽子 %d / 眼睛 %d　武器 %d：%s　Perk %d：%s" % [
 			profile_player_index + 1,
 			profile.get("name", ""),
 			profile.get("color", 1),
+			profile.get("shirt", 1),
+			profile.get("hat", 1),
+			profile.get("eyes", 1),
 			profile.get("weaponId", 1),
 			profile_weapon.get("displayName", ""),
 			profile.get("perk", 1),

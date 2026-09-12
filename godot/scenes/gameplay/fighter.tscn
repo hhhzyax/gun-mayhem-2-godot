@@ -1,7 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/fighter.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/generated/gameplay/player.png" id="2"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule"]
 radius = 18.0
@@ -14,10 +13,35 @@ script = ExtResource("1")
 position = Vector2(0, -29)
 shape = SubResource("Capsule")
 
-[node name="BodySprite" type="Sprite2D" parent="."]
-position = Vector2(0, -33)
-scale = Vector2(0.38, 0.38)
-texture = ExtResource("2")
+[node name="BodyLayers" type="Node2D" parent="."]
+position = Vector2(0, -21)
+scale = Vector2(0.8, 0.8)
+
+[node name="SkinParts" type="Node2D" parent="BodyLayers"]
+
+[node name="LeftFoot" type="Sprite2D" parent="BodyLayers/SkinParts"]
+position = Vector2(-10, 13.3)
+
+[node name="RightFoot" type="Sprite2D" parent="BodyLayers/SkinParts"]
+position = Vector2(11, 7.4)
+
+[node name="Body" type="Sprite2D" parent="BodyLayers/SkinParts"]
+position = Vector2(3, -1.2)
+
+[node name="Head" type="Sprite2D" parent="BodyLayers/SkinParts"]
+position = Vector2(10.2, -37.2)
+
+[node name="Hand" type="Sprite2D" parent="BodyLayers/SkinParts"]
+position = Vector2(37.05, 15.2)
+
+[node name="Shirt" type="Sprite2D" parent="BodyLayers"]
+position = Vector2(10, 1.75)
+
+[node name="Eyes" type="Sprite2D" parent="BodyLayers"]
+position = Vector2(14.65, -26.25)
+
+[node name="Hat" type="Sprite2D" parent="BodyLayers"]
+position = Vector2(30.1, -39.2)
 
 [node name="GunPivot" type="Node2D" parent="."]
 position = Vector2(13, -28)

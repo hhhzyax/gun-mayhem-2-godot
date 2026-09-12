@@ -29,6 +29,9 @@ signal offhand_used(
 @export var display_name := ""
 @export var team_number := 0
 @export var perk_id := 0
+@export var shirt_id := 1
+@export var hat_id := 1
+@export var eyes_id := 1
 @export var damage_multiplier := 1.0
 @export var movement_speed_multiplier := 1.0
 
@@ -56,7 +59,11 @@ var speed_boost_time := 0.0
 var mini_time := 0.0
 var scale_before_mini := Vector2.ONE
 
-@onready var body_sprite: Sprite2D = $BodySprite
+@onready var body_layers: Node2D = $BodyLayers
+@onready var skin_parts: Node2D = $BodyLayers/SkinParts
+@onready var shirt_sprite: Sprite2D = $BodyLayers/Shirt
+@onready var eyes_sprite: Sprite2D = $BodyLayers/Eyes
+@onready var hat_sprite: Sprite2D = $BodyLayers/Hat
 @onready var gun_sprite: Sprite2D = $GunPivot/GunSprite
 @onready var name_label: Label = $NameLabel
 
@@ -68,7 +75,8 @@ func _ready() -> void:
 	physics_config = AssetRegistry.physics_config()
 	default_weapon_id = weapon_id
 	equip_weapon(weapon_id)
-	body_sprite.modulate = tint
+	skin_parts.modulate = tint
+	_apply_cosmetics()
 	name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
 	_apply_perk_loadout()
 
@@ -81,7 +89,10 @@ func configure(
 	next_is_ai := false,
 	next_display_name := "",
 	next_team_number := 0,
-	next_perk_id := 0
+	next_perk_id := 0,
+	next_shirt_id := 1,
+	next_hat_id := 1,
+	next_eyes_id := 1
 ) -> void:
 	player_number = next_player_number
 	spawn_point = next_spawn
@@ -92,9 +103,13 @@ func configure(
 	display_name = next_display_name
 	team_number = next_team_number if next_team_number > 0 else next_player_number
 	perk_id = next_perk_id
+	shirt_id = next_shirt_id
+	hat_id = next_hat_id
+	eyes_id = next_eyes_id
 	global_position = next_spawn
 	if is_node_ready():
-		body_sprite.modulate = tint
+		skin_parts.modulate = tint
+		_apply_cosmetics()
 		name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
 		equip_weapon(weapon_id)
 		_apply_perk_loadout()
@@ -195,9 +210,9 @@ func _physics_process(delta: float) -> void:
 		try_fire()
 	if not is_ai and Input.is_action_just_pressed(special):
 		try_use_offhand()
-	body_sprite.flip_h = facing < 0.0
-	$GunPivot.scale.x = facing
 	move_and_slide()
+	body_layers.scale.x = 0.8 * facing
+	$GunPivot.scale.x = facing
 
 
 func set_ai_targets(candidates: Array[ReconstructedFighter]) -> void:
@@ -350,6 +365,34 @@ func _apply_perk_loadout() -> void:
 		and GameState.game_mode != 10
 	):
 		equip_weapon(randi_range(10, 66))
+
+
+func _apply_cosmetics() -> void:
+	var cosmetics: Dictionary = AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {})
+	var base: Dictionary = cosmetics.get("base", {})
+	_set_sprite_texture($BodyLayers/SkinParts/Head, String(base.get("head", "")))
+	_set_sprite_texture($BodyLayers/SkinParts/Body, String(base.get("body", "")))
+	_set_sprite_texture($BodyLayers/SkinParts/LeftFoot, String(base.get("leftFoot", "")))
+	_set_sprite_texture($BodyLayers/SkinParts/RightFoot, String(base.get("rightFoot", "")))
+	_set_sprite_texture($BodyLayers/SkinParts/Hand, String(base.get("hand", "")))
+	_set_cosmetic_frame(shirt_sprite, cosmetics.get("shirts", []), shirt_id)
+	_set_cosmetic_frame(hat_sprite, cosmetics.get("hats", []), hat_id)
+	_set_cosmetic_frame(eyes_sprite, cosmetics.get("eyes", []), eyes_id)
+
+
+func _set_cosmetic_frame(sprite: Sprite2D, paths_value: Variant, frame_id: int) -> void:
+	var paths: Array = paths_value if paths_value is Array else []
+	if frame_id < 1 or frame_id > paths.size():
+		return
+	_set_sprite_texture(sprite, String(paths[frame_id - 1]))
+
+
+func _set_sprite_texture(sprite: Sprite2D, resource_path: String) -> void:
+	if resource_path.is_empty():
+		return
+	var texture := load(resource_path) as Texture2D
+	if texture != null:
+		sprite.texture = texture
 
 
 func grant_powerup(powerup_id: int) -> void:

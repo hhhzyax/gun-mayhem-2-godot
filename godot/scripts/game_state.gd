@@ -62,6 +62,9 @@ var player_names: Array[String] = ["Player 1", "Player 2", "Player 3", "Player 4
 var player_colors: Array[int] = [15, 4, 18, 9]
 var player_weapons: Array[int] = [2, 4, 1, 3]
 var player_perks: Array[int] = [1, 1, 1, 1]
+var player_shirts: Array[int] = [3, 4, 5, 15]
+var player_hats: Array[int] = [4, 9, 5, 44]
+var player_eyes: Array[int] = [1, 1, 2, 11]
 var mission_number := 0
 var challenge_number := 0
 var campaign_coop_enabled := false
@@ -161,6 +164,9 @@ func configure_custom_battle(
 			"weaponId": weapon_id,
 			"color": player_colors[index] - 1,
 			"perk": player_perks[index],
+			"shirt": player_shirts[index],
+			"hat": player_hats[index],
+			"eyes": player_eyes[index],
 			"team": team,
 			"isAi": index >= player_count - ai_player_count
 		})
@@ -207,6 +213,9 @@ func start_campaign(next_mission: int, coop_enabled := false) -> bool:
 		"weaponId": 8 if next_mission == 8 else player_weapons[0],
 		"color": player_colors[0] - 1,
 		"perk": 0 if next_mission in [8, 13, 16] else player_perks[0],
+		"shirt": player_shirts[0],
+		"hat": player_hats[0],
+		"eyes": player_eyes[0],
 		"team": 1,
 		"isAi": false,
 		"lives": 1 if next_mission == 13 else total_lives
@@ -218,6 +227,9 @@ func start_campaign(next_mission: int, coop_enabled := false) -> bool:
 			"weaponId": 8 if next_mission == 8 else player_weapons[1],
 			"color": player_colors[1] - 1,
 			"perk": 0 if next_mission in [8, 13, 16] else player_perks[1],
+			"shirt": player_shirts[1],
+			"hat": player_hats[1],
+			"eyes": player_eyes[1],
 			"team": 1,
 			"isAi": false,
 			"lives": 1 if next_mission == 13 else total_lives
@@ -231,6 +243,9 @@ func start_campaign(next_mission: int, coop_enabled := false) -> bool:
 			"weaponId": int(opponent.get("weaponId", 1)),
 			"color": int(opponent.get("color", battle_roster.size() + 1)),
 			"perk": int(opponent.get("perk", 0)),
+			"shirt": int(opponent.get("shirt", 1)),
+			"hat": int(opponent.get("hat", 1)),
+			"eyes": int(opponent.get("eyes", 1)),
 			"team": int(opponent.get("team", 2)),
 			"isAi": true,
 			"lives": total_lives
@@ -258,6 +273,9 @@ func start_challenge(next_challenge: int) -> bool:
 		"weaponId": int(challenge.get("weaponId", 8)),
 		"color": player_colors[0] - 1,
 		"perk": 0,
+		"shirt": player_shirts[0],
+		"hat": player_hats[0],
+		"eyes": player_eyes[0],
 		"team": 1,
 		"isAi": false
 	}]
@@ -275,6 +293,9 @@ func battle_roster_entries() -> Array[Dictionary]:
 			"weaponId": player_weapons[index],
 			"color": player_colors[index] - 1,
 			"perk": player_perks[index],
+			"shirt": player_shirts[index],
+			"hat": player_hats[index],
+			"eyes": player_eyes[index],
 			"team": index + 1,
 			"isAi": index >= player_count - ai_player_count
 		})
@@ -288,6 +309,9 @@ func reload_player_profiles() -> void:
 	player_colors.assign(SaveService.player_colors)
 	player_weapons.assign(SaveService.player_weapons)
 	player_perks.assign(SaveService.player_perks)
+	player_shirts.assign(SaveService.player_shirts)
+	player_hats.assign(SaveService.player_hats)
+	player_eyes.assign(SaveService.player_eyes)
 
 
 func session_label() -> String:

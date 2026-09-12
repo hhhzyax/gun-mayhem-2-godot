@@ -74,7 +74,10 @@ func _ready() -> void:
 			bool(entry.get("isAi", false)),
 			String(entry.get("name", "P%d" % player_number)),
 			int(entry.get("team", player_number)),
-			int(entry.get("perk", 0))
+			int(entry.get("perk", 0)),
+			int(entry.get("shirt", 1)),
+			int(entry.get("hat", 1)),
+			int(entry.get("eyes", 1))
 		)
 		fighters[-1].lives = int(entry.get("lives", GameState.total_lives))
 	for fighter in fighters:
@@ -162,7 +165,10 @@ func _spawn_fighter(
 	is_ai: bool,
 	display_name := "",
 	team_number := 0,
-	perk_id := 0
+	perk_id := 0,
+	shirt_id := 1,
+	hat_id := 1,
+	eyes_id := 1
 ) -> void:
 	var fighter := FIGHTER_SCENE.instantiate() as ReconstructedFighter
 	add_child(fighter)
@@ -174,7 +180,10 @@ func _spawn_fighter(
 		is_ai,
 		display_name,
 		team_number,
-		perk_id
+		perk_id,
+		shirt_id,
+		hat_id,
+		eyes_id
 	)
 	fighter.fired.connect(_on_fighter_fired)
 	fighter.life_changed.connect(_on_life_changed)
@@ -358,7 +367,10 @@ func _spawn_powerup_friend(owner: ReconstructedFighter) -> void:
 		true,
 		"Clone %d" % powerup_friend_count,
 		owner.team_number,
-		owner.perk_id
+		owner.perk_id,
+		owner.shirt_id,
+		owner.hat_id,
+		owner.eyes_id
 	)
 	fighters[-1].lives = 1
 	for candidate in fighters:

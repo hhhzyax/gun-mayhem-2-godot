@@ -304,6 +304,45 @@ async function main(): Promise<void> {
     resolve(sourceAudioRoot, entry.sourceName),
     resolve(generatedAudioRoot, entry.outputName)
   )));
+  const cosmeticRoot = resolve(generatedAssetRoot, "..", "cosmetics");
+  const cosmeticDefinitions = [
+    { key: "shirts", sourceId: 201, count: 27 },
+    { key: "hats", sourceId: 279, count: 48 },
+    { key: "eyes", sourceId: 291, count: 12 }
+  ] as const;
+  const cosmeticAssets: Record<string, string[]> = {};
+  for (const definition of cosmeticDefinitions) {
+    const outputDirectory = resolve(cosmeticRoot, definition.key);
+    await mkdir(outputDirectory, { recursive: true });
+    cosmeticAssets[definition.key] = Array.from(
+      { length: definition.count },
+      (_unused, index) =>
+        "res://assets/generated/cosmetics/" +
+        definition.key +
+        "/" +
+        String(index + 1).padStart(2, "0") +
+        ".png"
+    );
+    await Promise.all(cosmeticAssets[definition.key]!.map((outputPath, index) =>
+      copyFile(
+        resolve(spriteRoot, "DefineSprite_" + definition.sourceId, (index + 1) + ".png"),
+        resolve(projectRoot, "godot", outputPath.replace("res://", ""))
+      )
+    ));
+  }
+  const baseParts = [
+    { key: "head", sourceId: 1275 },
+    { key: "body", sourceId: 1274 },
+    { key: "leftFoot", sourceId: 292 },
+    { key: "rightFoot", sourceId: 149 },
+    { key: "hand", sourceId: 807 }
+  ] as const;
+  const baseAssetRoot = resolve(cosmeticRoot, "base");
+  await mkdir(baseAssetRoot, { recursive: true });
+  await Promise.all(baseParts.map((part) => copyFile(
+    resolve(spriteRoot, "DefineSprite_" + part.sourceId, "1.png"),
+    resolve(baseAssetRoot, part.key + ".png")
+  )));
   const runtimeAssets = {
     player: "res://assets/generated/gameplay/player.png",
     bullets: {
@@ -315,6 +354,13 @@ async function main(): Promise<void> {
     audio: Object.fromEntries(
       audioEntries.map((entry) => [entry.logicalName, entry.resourcePath])
     ),
+    cosmetics: {
+      base: Object.fromEntries(baseParts.map((part) => [
+        part.key,
+        "res://assets/generated/cosmetics/base/" + part.key + ".png"
+      ])),
+      ...cosmeticAssets
+    },
     maps: Array.from(
       { length: 21 },
       (_unused, index) =>
@@ -400,6 +446,10 @@ async function main(): Promise<void> {
   Object.assign(validation, { controlBindingCount, expectedControlBindingCount: 24 });
   validation.passed = validation.passed && perks.length === 13;
   Object.assign(validation, { perkCount: perks.length, expectedPerkCount: 13 });
+  const cosmeticFrameCount = Object.values(cosmeticAssets)
+    .reduce((total, entries) => total + entries.length, 0);
+  validation.passed = validation.passed && cosmeticFrameCount === 87;
+  Object.assign(validation, { cosmeticFrameCount, expectedCosmeticFrameCount: 87 });
   const output = {
     schemaVersion: 1,
     source: {
