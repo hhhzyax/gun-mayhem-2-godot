@@ -375,6 +375,7 @@ func _spawn_powerup_friend(owner: ReconstructedFighter) -> void:
 		owner.eyes_id
 	)
 	fighters[-1].lives = 1
+	fighters[-1].seeks_pickups = false
 	for candidate in fighters:
 		candidate.set_ai_targets(fighters)
 func _on_life_changed(_fighter: ReconstructedFighter) -> void:
@@ -481,6 +482,7 @@ func _spawn_survival_wave() -> void:
 		)
 		var spawned := fighters[-1]
 		spawned.lives = 1
+		spawned.seeks_pickups = false
 		spawned.damage_multiplier = float(enemy.get("damageMultiplier", 1.0))
 		survival_enemies.append(spawned)
 	for fighter in fighters:

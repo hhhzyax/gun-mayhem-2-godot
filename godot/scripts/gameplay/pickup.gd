@@ -23,6 +23,7 @@ func configure(kind: String, spawn_position: Vector2, next_powerup_id := -1) -> 
 	pickup_kind = kind
 	powerup_id = next_powerup_id
 	global_position = spawn_position
+	add_to_group("battle_pickups")
 	if pickup_kind == "crate":
 		add_to_group("weapon_crates")
 	queue_redraw()

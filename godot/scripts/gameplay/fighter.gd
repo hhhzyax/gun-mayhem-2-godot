@@ -49,11 +49,15 @@ var weapon: Dictionary = {}
 var default_weapon_id := 1
 var physics_config: Dictionary = {}
 var ai_target: ReconstructedFighter
+var ai_navigation_target: Node2D
 var ai_move_axis := 0.0
 var ai_wants_jump := false
 var ai_wants_fire := false
+var ai_wants_down := false
 var ai_think_time := 0.0
+var ai_target_refresh_time := 0.0
 var ai_candidates: Array[ReconstructedFighter] = []
+var seeks_pickups := true
 var last_hit_by: ReconstructedFighter
 var last_hit_timer := 0.0
 var current_level := 1
@@ -193,6 +197,7 @@ func _physics_process(delta: float) -> void:
 		wants_jump = ai_wants_jump
 		wants_fire = ai_wants_fire
 		wants_up_held = ai_wants_jump
+		wants_down = ai_wants_down
 	else:
 		input_axis = Input.get_axis(left, right)
 		wants_jump = Input.is_action_just_pressed(up)
@@ -273,29 +278,66 @@ func _choose_ai_target() -> void:
 			closest = candidate
 			closest_distance = distance
 	ai_target = closest
+	ai_navigation_target = ai_target
+	if not seeks_pickups:
+		return
+	for node: Node in get_tree().get_nodes_in_group("battle_pickups"):
+		if not is_instance_valid(node) or not (node is ReconstructedPickup):
+			continue
+		var pickup := node as ReconstructedPickup
+		if pickup.collected_once:
+			continue
+		var pickup_distance := global_position.distance_squared_to(pickup.global_position)
+		var priority_pickup := (
+			player_number < 20
+			and pickup.pickup_kind == "powerup"
+			and pickup.powerup_id in [0, 3]
+		)
+		if priority_pickup:
+			ai_navigation_target = pickup
+			return
+		if pickup_distance < closest_distance:
+			closest_distance = pickup_distance
+			ai_navigation_target = pickup
 
 
 func _update_ai(delta: float) -> void:
+	ai_target_refresh_time -= delta
+	if ai_target_refresh_time <= 0.0:
+		_choose_ai_target()
+		ai_target_refresh_time = 40.0 / 35.0
 	ai_think_time -= delta
 	if ai_think_time > 0.0:
 		return
 	ai_think_time = 0.12
 	ai_wants_jump = false
 	ai_wants_fire = false
+	ai_wants_down = false
 	if ai_target == null or ai_target.lives <= 0:
 		_choose_ai_target()
-		if ai_target == null:
-			ai_move_axis = 0.0
-			return
-	var difference := ai_target.global_position - global_position
+	var movement_target: Node2D = ai_navigation_target
+	if not is_instance_valid(movement_target):
+		movement_target = ai_target
+	if movement_target == null:
+		ai_move_axis = 0.0
+		return
+	var difference := movement_target.global_position - global_position
 	facing = signf(difference.x) if absf(difference.x) > 8.0 else facing
-	ai_move_axis = facing if absf(difference.x) > 105.0 else 0.0
+	var desired_distance := 105.0 if movement_target == ai_target else 18.0
+	ai_move_axis = facing if absf(difference.x) > desired_distance else 0.0
 	ai_wants_jump = (
 		difference.y < -45.0
 		or global_position.x < 90.0
 		or global_position.x > 810.0
 	)
-	ai_wants_fire = absf(difference.y) < 95.0 and absf(difference.x) < 620.0
+	ai_wants_down = movement_target != ai_target and difference.y > 10.0 and is_on_floor()
+	if ai_target != null and movement_target == ai_target:
+		var enemy_difference := ai_target.global_position - global_position
+		ai_wants_fire = (
+			absf(enemy_difference.y) < 95.0
+			and absf(enemy_difference.x) < 620.0
+			and signf(enemy_difference.x) == facing
+		)
 
 
 func try_fire() -> bool:

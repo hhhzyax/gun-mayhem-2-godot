@@ -81,6 +81,10 @@ func _run() -> void:
 	assert(fighter.get_node("BodyLayers/Shirt").texture != null)
 	fighter._set_foot_animation_frame(7)
 	assert(fighter.get_node("BodyLayers/SkinParts/LeftFoot").texture != null)
+	var priority_powerup := battle.spawn_powerup(Vector2(80.0, 80.0), 0)
+	var ai_fighter := battle.fighters[1]
+	ai_fighter._choose_ai_target()
+	assert(ai_fighter.ai_navigation_target == priority_powerup)
 	fighter.perk_id = 11
 	fighter.equip_weapon(1)
 	assert(fighter.ammo == 9999)
@@ -225,6 +229,7 @@ func _run() -> void:
 	assert(survival.survival_wave == 1)
 	assert(survival.survival_enemies.size() == 1)
 	assert(survival.survival_enemies[0].weapon_id == 1)
+	assert(not survival.survival_enemies[0].seeks_pickups)
 	assert(survival.survival_players[0].damage_multiplier == 0.6)
 	survival.queue_free()
 	await get_tree().process_frame
@@ -259,5 +264,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)
