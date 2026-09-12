@@ -255,6 +255,7 @@ func try_fire() -> bool:
 	velocity.x -= facing * recoil * 35.0
 	var muzzle := global_position + Vector2(34.0 * facing, -24.0)
 	fired.emit(self, muzzle, Vector2(facing, 0.0), weapon)
+	AudioService.play_weapon(weapon)
 	life_changed.emit(self)
 	return true
 
@@ -353,6 +354,7 @@ func ring_out() -> void:
 	last_hit_by = null
 	last_hit_timer = 0.0
 	lives -= 1
+	AudioService.play_random("die", 4)
 	ringed_out.emit(self, killer)
 	life_changed.emit(self)
 	if lives <= 0:

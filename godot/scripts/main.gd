@@ -55,6 +55,7 @@ func _ready() -> void:
 
 
 func _on_screen_changed(screen: int) -> void:
+	AudioService.play_key("btn.wav", -3.0)
 	if battle != null:
 		battle.queue_free()
 		battle = null
@@ -67,6 +68,7 @@ func _on_screen_changed(screen: int) -> void:
 	)
 	screen_label.text = "当前迁移场景：%s" % GameState.screen_name(screen)
 	if screen == GameState.Screen.GAME:
+		AudioService.play_music_key("music333.mp3" if randi() % 2 == 0 else "music444.mp3")
 		background.modulate = Color(0.45, 0.45, 0.45, 1.0)
 		battle = BATTLE_SCENE.instantiate() as ReconstructedBattle
 		add_child(battle)
@@ -75,6 +77,7 @@ func _on_screen_changed(screen: int) -> void:
 			+ "P2默认AI　Q/E地图　[/]武器　Esc返回"
 		)
 	else:
+		AudioService.play_music_key("music222.mp3")
 		background.modulate = Color.WHITE
 		_update_screen_help(screen)
 

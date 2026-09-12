@@ -46,6 +46,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if body.has_method("apply_hit"):
 		body.apply_hit(travel_velocity.normalized(), power, shooter)
+		AudioService.play_random("hit", 2)
 	queue_free()
 
 
@@ -54,4 +55,5 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	if area.has_method("apply_hit"):
 		area.apply_hit(travel_velocity.normalized(), power, shooter)
+		AudioService.play_random("hit", 2)
 		queue_free()

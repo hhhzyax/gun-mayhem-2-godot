@@ -4,8 +4,24 @@ import {
   parsePhysics,
   parseWeaponMap,
   parseWeaponScript,
+  parseWeaponSounds,
   weaponCategory
 } from "./gameplay-config.js";
+
+test("parseWeaponSounds preserves the original 1-based weapon mapping", () => {
+  const source = [
+    "function gunsound(wepnum)",
+    "{ switch(wepnum) {",
+    'case 1: _root.playsound("pistol3.wav"); break;',
+    'case 2: _root.playsound("rifle1.wav"); break;',
+    "} }",
+    "function dropsound() {}"
+  ].join("\n");
+  assert.deepEqual([...parseWeaponSounds(source)], [
+    [1, "pistol3.wav"],
+    [2, "rifle1.wav"]
+  ]);
+});
 
 test("parseWeaponMap keeps the original numeric order", () => {
   const source = [

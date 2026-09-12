@@ -208,9 +208,11 @@ func _on_fighter_offhand_used(
 	add_child(grenade)
 	grenade.launch(origin, initial_velocity, shooter, fuse, blast_power)
 	grenade.exploded.connect(_on_grenade_exploded)
+	AudioService.play_random("drop", 3)
 
 
 func _on_grenade_exploded(grenade: ReconstructedGrenade) -> void:
+	AudioService.play_random("explosion", 4)
 	for fighter in fighters:
 		if fighter.lives > 0 and fighter.global_position.distance_to(grenade.global_position) <= 220.0:
 			fighter.apply_explosion(
@@ -276,6 +278,7 @@ func _spawn_pickup(kind: String, spawn_position: Vector2, powerup_id: int) -> Re
 
 func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFighter) -> void:
 	if pickup.pickup_kind == "crate":
+		AudioService.play_key("bolt2.wav", 0.0)
 		var weapon_id := randi_range(10, 86)
 		if GameState.game_mode == 2:
 			weapon_id = 9
@@ -285,6 +288,7 @@ func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFig
 			weapon_id = 55
 		fighter.equip_weapon(weapon_id)
 	else:
+		AudioService.play_key("ding.wav", 0.0)
 		if pickup.powerup_id == 4:
 			_spawn_powerup_friend(fighter)
 		else:

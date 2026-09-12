@@ -23,6 +23,70 @@
       "instagib": "res://assets/generated/gameplay/bullet_instagib.png",
       "minigun": "res://assets/generated/gameplay/bullet_minigun.png"
     },
+    "audio": {
+      "smg3.wav": "res://assets/generated/audio/smg3.mp3",
+      "smg4.wav": "res://assets/generated/audio/smg4.mp3",
+      "snipe1.wav": "res://assets/generated/audio/snipe1.mp3",
+      "snipe2.wav": "res://assets/generated/audio/snipe2.mp3",
+      "snipe3.wav": "res://assets/generated/audio/snipe3.mp3",
+      "snipe4.wav": "res://assets/generated/audio/snipe4.mp3",
+      "snipe5.wav": "res://assets/generated/audio/snipe5.mp3",
+      "snipe6.wav": "res://assets/generated/audio/snipe6.mp3",
+      "die1.wav": "res://assets/generated/audio/die1.mp3",
+      "die2.wav": "res://assets/generated/audio/die2.mp3",
+      "die3.wav": "res://assets/generated/audio/die3.mp3",
+      "die4.wav": "res://assets/generated/audio/die4.mp3",
+      "drop1.wav": "res://assets/generated/audio/drop1.mp3",
+      "drop2.wav": "res://assets/generated/audio/drop2.mp3",
+      "drop3.wav": "res://assets/generated/audio/drop3.mp3",
+      "explosion1.wav": "res://assets/generated/audio/explosion1.mp3",
+      "explosion2.wav": "res://assets/generated/audio/explosion2.mp3",
+      "explosion3.wav": "res://assets/generated/audio/explosion3.mp3",
+      "explosion4.wav": "res://assets/generated/audio/explosion4.mp3",
+      "hit1.wav": "res://assets/generated/audio/hit1.mp3",
+      "hit2.wav": "res://assets/generated/audio/hit2.mp3",
+      "jetpack.wav": "res://assets/generated/audio/jetpack.mp3",
+      "btn.wav": "res://assets/generated/audio/btn.mp3",
+      "fanfare.wav": "res://assets/generated/audio/fanfare.mp3",
+      "ding.wav": "res://assets/generated/audio/ding.mp3",
+      "whoosh.wav": "res://assets/generated/audio/whoosh.mp3",
+      "slide.wav": "res://assets/generated/audio/slide.mp3",
+      "music222.mp3": "res://assets/generated/audio/music222.mp3",
+      "music333.mp3": "res://assets/generated/audio/music333.mp3",
+      "music444.mp3": "res://assets/generated/audio/music444.mp3",
+      "1035.mp3": "res://assets/generated/audio/1035.mp3",
+      "1036.mp3": "res://assets/generated/audio/1036.mp3",
+      "1040.mp3": "res://assets/generated/audio/1040.mp3",
+      "1041.mp3": "res://assets/generated/audio/1041.mp3",
+      "1042.mp3": "res://assets/generated/audio/1042.mp3",
+      "1043.mp3": "res://assets/generated/audio/1043.mp3",
+      "1046.mp3": "res://assets/generated/audio/1046.mp3",
+      "1047.mp3": "res://assets/generated/audio/1047.mp3",
+      "shotgun2.wav": "res://assets/generated/audio/shotgun2.mp3",
+      "bolt1.wav": "res://assets/generated/audio/bolt1.mp3",
+      "bolt2.wav": "res://assets/generated/audio/bolt2.mp3",
+      "lmg.wav": "res://assets/generated/audio/lmg.mp3",
+      "pistol_mag.wav": "res://assets/generated/audio/pistol_mag.mp3",
+      "pistol_slide.wav": "res://assets/generated/audio/pistol_slide.mp3",
+      "pistol0.wav": "res://assets/generated/audio/pistol0.mp3",
+      "pistol1.wav": "res://assets/generated/audio/pistol1.mp3",
+      "pistol2.wav": "res://assets/generated/audio/pistol2.mp3",
+      "pistol3.wav": "res://assets/generated/audio/pistol3.mp3",
+      "pump1.wav": "res://assets/generated/audio/pump1.mp3",
+      "pump2.wav": "res://assets/generated/audio/pump2.mp3",
+      "rifle1.wav": "res://assets/generated/audio/rifle1.mp3",
+      "rifle2.wav": "res://assets/generated/audio/rifle2.mp3",
+      "rifle3.wav": "res://assets/generated/audio/rifle3.mp3",
+      "rifle4.wav": "res://assets/generated/audio/rifle4.mp3",
+      "rifle5.wav": "res://assets/generated/audio/rifle5.mp3",
+      "rifle6.wav": "res://assets/generated/audio/rifle6.mp3",
+      "shotgun3.wav": "res://assets/generated/audio/shotgun3.mp3",
+      "shotgun1.wav": "res://assets/generated/audio/shotgun1.mp3",
+      "silenced1.wav": "res://assets/generated/audio/silenced1.mp3",
+      "silenced2.wav": "res://assets/generated/audio/silenced2.mp3",
+      "smg1.wav": "res://assets/generated/audio/smg1.mp3",
+      "smg2.wav": "res://assets/generated/audio/smg2.mp3"
+    },
     "maps": [
       "res://assets/generated/maps/01.png",
       "res://assets/generated/maps/02.png",
@@ -73,7 +137,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol3.wav"
     },
     {
       "id": 2,
@@ -100,7 +165,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol3.wav"
     },
     {
       "id": 3,
@@ -127,7 +193,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol1.wav"
     },
     {
       "id": 4,
@@ -154,7 +221,8 @@
       "idleRotation": 40,
       "pushback": 10,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol3.wav"
     },
     {
       "id": 5,
@@ -181,7 +249,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol2.wav"
     },
     {
       "id": 6,
@@ -208,7 +277,8 @@
       "idleRotation": -60,
       "pushback": 20,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol0.wav"
     },
     {
       "id": 7,
@@ -235,7 +305,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol3.wav"
     },
     {
       "id": 8,
@@ -262,7 +333,8 @@
       "idleRotation": 40,
       "pushback": 0,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol3.wav"
     },
     {
       "id": 9,
@@ -289,7 +361,8 @@
       "idleRotation": -80,
       "pushback": 40,
       "weight": 1,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "pistol0.wav"
     },
     {
       "id": 10,
@@ -316,7 +389,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle6.wav"
     },
     {
       "id": 11,
@@ -343,7 +417,8 @@
       "idleRotation": -60,
       "pushback": 30,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe1.wav"
     },
     {
       "id": 12,
@@ -370,7 +445,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg1.wav"
     },
     {
       "id": 13,
@@ -397,7 +473,8 @@
       "idleRotation": -80,
       "pushback": 30,
       "weight": null,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun1.wav"
     },
     {
       "id": 14,
@@ -424,7 +501,8 @@
       "idleRotation": -70,
       "pushback": 15,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe2.wav"
     },
     {
       "id": 15,
@@ -451,7 +529,8 @@
       "idleRotation": -60,
       "pushback": 20,
       "weight": 0.85,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 16,
@@ -478,7 +557,8 @@
       "idleRotation": -70,
       "pushback": 30,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe3.wav"
     },
     {
       "id": 17,
@@ -505,7 +585,8 @@
       "idleRotation": -60,
       "pushback": 12,
       "weight": 0.85,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle2.wav"
     },
     {
       "id": 18,
@@ -532,7 +613,8 @@
       "idleRotation": -80,
       "pushback": 20,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 19,
@@ -559,7 +641,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced2.wav"
     },
     {
       "id": 20,
@@ -586,7 +669,8 @@
       "idleRotation": 30,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle6.wav"
     },
     {
       "id": 21,
@@ -613,7 +697,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg3.wav"
     },
     {
       "id": 22,
@@ -640,7 +725,8 @@
       "idleRotation": -70,
       "pushback": 8,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg4.wav"
     },
     {
       "id": 23,
@@ -667,7 +753,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg1.wav"
     },
     {
       "id": 24,
@@ -694,7 +781,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg2.wav"
     },
     {
       "id": 25,
@@ -721,7 +809,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg3.wav"
     },
     {
       "id": 26,
@@ -748,7 +837,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.6,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg4.wav"
     },
     {
       "id": 27,
@@ -775,7 +865,8 @@
       "idleRotation": -60,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg1.wav"
     },
     {
       "id": 28,
@@ -802,7 +893,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg2.wav"
     },
     {
       "id": 29,
@@ -829,7 +921,8 @@
       "idleRotation": 30,
       "pushback": 5,
       "weight": 0.85,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg3.wav"
     },
     {
       "id": 30,
@@ -856,7 +949,8 @@
       "idleRotation": 20,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg4.wav"
     },
     {
       "id": 31,
@@ -883,7 +977,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg1.wav"
     },
     {
       "id": 32,
@@ -910,7 +1005,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg2.wav"
     },
     {
       "id": 33,
@@ -937,7 +1033,8 @@
       "idleRotation": -70,
       "pushback": 30,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe4.wav"
     },
     {
       "id": 34,
@@ -964,7 +1061,8 @@
       "idleRotation": -60,
       "pushback": 30,
       "weight": 0.65,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe5.wav"
     },
     {
       "id": 35,
@@ -991,7 +1089,8 @@
       "idleRotation": 25,
       "pushback": 30,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe6.wav"
     },
     {
       "id": 36,
@@ -1018,7 +1117,8 @@
       "idleRotation": 30,
       "pushback": 30,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe1.wav"
     },
     {
       "id": 37,
@@ -1045,7 +1145,8 @@
       "idleRotation": -70,
       "pushback": 30,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe2.wav"
     },
     {
       "id": 38,
@@ -1072,7 +1173,8 @@
       "idleRotation": -70,
       "pushback": 30,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe3.wav"
     },
     {
       "id": 39,
@@ -1099,7 +1201,8 @@
       "idleRotation": -70,
       "pushback": 15,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe4.wav"
     },
     {
       "id": 40,
@@ -1126,7 +1229,8 @@
       "idleRotation": 30,
       "pushback": 15,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced1.wav"
     },
     {
       "id": 41,
@@ -1153,7 +1257,8 @@
       "idleRotation": -70,
       "pushback": 15,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe6.wav"
     },
     {
       "id": 42,
@@ -1180,7 +1285,8 @@
       "idleRotation": -60,
       "pushback": 15,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe1.wav"
     },
     {
       "id": 43,
@@ -1207,7 +1313,8 @@
       "idleRotation": -80,
       "pushback": 20,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe2.wav"
     },
     {
       "id": 44,
@@ -1234,7 +1341,8 @@
       "idleRotation": -80,
       "pushback": 30,
       "weight": 0.75,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 45,
@@ -1261,7 +1369,8 @@
       "idleRotation": 30,
       "pushback": 30,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun2.wav"
     },
     {
       "id": 46,
@@ -1288,7 +1397,8 @@
       "idleRotation": -60,
       "pushback": 15,
       "weight": 0.75,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 47,
@@ -1315,7 +1425,8 @@
       "idleRotation": 30,
       "pushback": 15,
       "weight": 0.7,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 48,
@@ -1342,7 +1453,8 @@
       "idleRotation": -80,
       "pushback": 30,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun1.wav"
     },
     {
       "id": 49,
@@ -1369,7 +1481,8 @@
       "idleRotation": -80,
       "pushback": 30,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun2.wav"
     },
     {
       "id": 50,
@@ -1396,7 +1509,8 @@
       "idleRotation": -80,
       "pushback": 40,
       "weight": 0.7,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun1.wav"
     },
     {
       "id": 51,
@@ -1423,7 +1537,8 @@
       "idleRotation": -70,
       "pushback": 20,
       "weight": 0.75,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 52,
@@ -1450,7 +1565,8 @@
       "idleRotation": -70,
       "pushback": 20,
       "weight": 0.75,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 53,
@@ -1477,7 +1593,8 @@
       "idleRotation": -80,
       "pushback": 40,
       "weight": 0.7,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun2.wav"
     },
     {
       "id": 54,
@@ -1504,7 +1621,8 @@
       "idleRotation": -70,
       "pushback": 20,
       "weight": 0.9,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 55,
@@ -1531,7 +1649,8 @@
       "idleRotation": 30,
       "pushback": 10,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle3.wav"
     },
     {
       "id": 56,
@@ -1558,7 +1677,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle6.wav"
     },
     {
       "id": 57,
@@ -1585,7 +1705,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle1.wav"
     },
     {
       "id": 58,
@@ -1612,7 +1733,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced2.wav"
     },
     {
       "id": 59,
@@ -1639,7 +1761,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle3.wav"
     },
     {
       "id": 60,
@@ -1666,7 +1789,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.85,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle4.wav"
     },
     {
       "id": 61,
@@ -1693,7 +1817,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle5.wav"
     },
     {
       "id": 62,
@@ -1720,7 +1845,8 @@
       "idleRotation": 30,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle1.wav"
     },
     {
       "id": 63,
@@ -1747,7 +1873,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle2.wav"
     },
     {
       "id": 64,
@@ -1774,7 +1901,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle3.wav"
     },
     {
       "id": 65,
@@ -1801,7 +1929,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "lmg.wav"
     },
     {
       "id": 66,
@@ -1828,7 +1957,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle5.wav"
     },
     {
       "id": 67,
@@ -1855,7 +1985,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg3.wav"
     },
     {
       "id": 68,
@@ -1882,7 +2013,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg4.wav"
     },
     {
       "id": 69,
@@ -1909,7 +2041,8 @@
       "idleRotation": 40,
       "pushback": 3,
       "weight": 0.95,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg1.wav"
     },
     {
       "id": 70,
@@ -1936,7 +2069,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced2.wav"
     },
     {
       "id": 71,
@@ -1963,7 +2097,8 @@
       "idleRotation": 30,
       "pushback": 3,
       "weight": 0.9,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "smg3.wav"
     },
     {
       "id": 72,
@@ -1990,7 +2125,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle4.wav"
     },
     {
       "id": 73,
@@ -2017,7 +2153,8 @@
       "idleRotation": -60,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle5.wav"
     },
     {
       "id": 74,
@@ -2044,7 +2181,8 @@
       "idleRotation": 30,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced2.wav"
     },
     {
       "id": 75,
@@ -2071,7 +2209,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.85,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle2.wav"
     },
     {
       "id": 76,
@@ -2098,7 +2237,8 @@
       "idleRotation": -70,
       "pushback": 10,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "rifle3.wav"
     },
     {
       "id": 77,
@@ -2125,7 +2265,8 @@
       "idleRotation": -60,
       "pushback": 15,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe6.wav"
     },
     {
       "id": 78,
@@ -2152,7 +2293,8 @@
       "idleRotation": 30,
       "pushback": 15,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe1.wav"
     },
     {
       "id": 79,
@@ -2179,7 +2321,8 @@
       "idleRotation": -70,
       "pushback": 30,
       "weight": 0.7,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe2.wav"
     },
     {
       "id": 80,
@@ -2206,7 +2349,8 @@
       "idleRotation": 30,
       "pushback": 30,
       "weight": 0.75,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "silenced1.wav"
     },
     {
       "id": 81,
@@ -2233,7 +2377,8 @@
       "idleRotation": -60,
       "pushback": 30,
       "weight": 0.8,
-      "pelletCount": 1
+      "pelletCount": 1,
+      "fireSound": "snipe4.wav"
     },
     {
       "id": 82,
@@ -2260,7 +2405,8 @@
       "idleRotation": -60,
       "pushback": 20,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 83,
@@ -2287,7 +2433,8 @@
       "idleRotation": 30,
       "pushback": 15,
       "weight": 0.75,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 84,
@@ -2314,7 +2461,8 @@
       "idleRotation": -80,
       "pushback": 40,
       "weight": 0.8,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun1.wav"
     },
     {
       "id": 85,
@@ -2341,7 +2489,8 @@
       "idleRotation": 30,
       "pushback": 15,
       "weight": 0.85,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     },
     {
       "id": 86,
@@ -2368,7 +2517,8 @@
       "idleRotation": 25,
       "pushback": 20,
       "weight": 0.85,
-      "pelletCount": 7
+      "pelletCount": 7,
+      "fireSound": "shotgun3.wav"
     }
   ],
   "validation": {
@@ -2378,6 +2528,9 @@
     "idsAreContiguous": true,
     "incompleteWeaponIds": [],
     "mapCount": 21,
-    "expectedMapCount": 21
+    "expectedMapCount": 21,
+    "audioCount": 62,
+    "expectedAudioCount": 62,
+    "weaponSoundCount": 86
   }
 }

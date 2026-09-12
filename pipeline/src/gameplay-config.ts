@@ -37,6 +37,7 @@ export interface WeaponConfig extends WeaponMapEntry {
   pushback: number | null;
   weight: number | null;
   pelletCount: number;
+  fireSound: string | null;
 }
 
 export interface PhysicsConfig {
@@ -86,10 +87,24 @@ export function weaponCategory(id: number): string {
   return "challenge";
 }
 
+export function parseWeaponSounds(source: string): Map<number, string> {
+  const start = source.indexOf("function gunsound(wepnum)");
+  const end = source.indexOf("function dropsound()", start);
+  if (start < 0 || end < 0) throw new Error("Missing gunsound function");
+  const entries = new Map<number, string>();
+  for (const match of source.slice(start, end).matchAll(
+    /case\s+(\d+):[\s\S]*?_root\.playsound\("([^"]+)"\)/g
+  )) {
+    entries.set(Number(match[1]), match[2]!);
+  }
+  return entries;
+}
+
 export function parseWeaponScript(
   entry: WeaponMapEntry,
   spriteCharacterId: number,
-  source: string
+  source: string,
+  fireSound: string | null = null
 ): WeaponConfig {
   const nameMatch = /(?:^|\n)\s*Name\s*=\s*"([^"]*)"\s*;/m.exec(source);
   const player = "_parent._parent.";
@@ -122,7 +137,8 @@ export function parseWeaponScript(
     idleRotation: numberAssignment(source, "idlerotate", player),
     pushback: numberAssignment(source, "pushback", player),
     weight: numberAssignment(source, "weight", player),
-    pelletCount: numberAssignment(source, "shotgun") ?? 1
+    pelletCount: numberAssignment(source, "shotgun") ?? 1,
+    fireSound
   };
 }
 
@@ -160,6 +176,11 @@ async function main(): Promise<void> {
     "DoAction.as"
   );
   const rootGameScriptPath = resolve(scriptsRoot, "frame_10", "DoAction.as");
+  const bootstrapSource = await readFile(
+    resolve(scriptsRoot, "frame_2", "DoAction.as"),
+    "utf8"
+  );
+  const weaponSounds = parseWeaponSounds(bootstrapSource);
   const weaponMap = parseWeaponMap(await readFile(playerScriptPath, "utf8"));
   const directories = await readdir(scriptsRoot, { withFileTypes: true });
   const symbols = new Map<string, { characterId: number; directory: string }>();
@@ -194,7 +215,12 @@ async function main(): Promise<void> {
       resolve(scriptsRoot, symbol.directory, "frame_1", "DoAction.as"),
       "utf8"
     );
-    const weapon = parseWeaponScript(entry, symbol.characterId, source);
+    const weapon = parseWeaponScript(
+      entry,
+      symbol.characterId,
+      source,
+      weaponSounds.get(entry.id) ?? null
+    );
     weapons.push(weapon);
     await copyFile(
       resolve(
@@ -211,6 +237,29 @@ async function main(): Promise<void> {
     );
   }
 
+  const sourceAudioRoot = resolve(projectRoot, "reverse", "raw", "assets", "sounds");
+  const generatedAudioRoot = resolve(projectRoot, "godot", "assets", "generated", "audio");
+  await mkdir(generatedAudioRoot, { recursive: true });
+  const audioFiles = (await readdir(sourceAudioRoot)).filter(
+    (name) => name !== "-1.wav"
+  );
+  const audioEntries = audioFiles.map((sourceName) => {
+    const named = /^\d+_(.+)$/.exec(sourceName);
+    const logicalName = named?.[1]?.replace(/\.mp3$/, "") ?? sourceName;
+    const outputName = logicalName.endsWith(".wav")
+      ? logicalName.slice(0, -4) + ".mp3"
+      : logicalName;
+    return {
+      sourceName,
+      logicalName,
+      outputName,
+      resourcePath: "res://assets/generated/audio/" + outputName
+    };
+  });
+  await Promise.all(audioEntries.map((entry) => copyFile(
+    resolve(sourceAudioRoot, entry.sourceName),
+    resolve(generatedAudioRoot, entry.outputName)
+  )));
   const runtimeAssets = {
     player: "res://assets/generated/gameplay/player.png",
     bullets: {
@@ -219,6 +268,9 @@ async function main(): Promise<void> {
       instagib: "res://assets/generated/gameplay/bullet_instagib.png",
       minigun: "res://assets/generated/gameplay/bullet_minigun.png"
     },
+    audio: Object.fromEntries(
+      audioEntries.map((entry) => [entry.logicalName, entry.resourcePath])
+    ),
     maps: Array.from(
       { length: 21 },
       (_unused, index) =>
@@ -294,6 +346,10 @@ async function main(): Promise<void> {
   const mapCount = runtimeAssets.maps.length;
   validation.passed = validation.passed && mapCount === 21;
   Object.assign(validation, { mapCount, expectedMapCount: 21 });
+  const audioCount = audioEntries.length;
+  const weaponSoundCount = weapons.filter((weapon) => weapon.fireSound !== null).length;
+  validation.passed = validation.passed && audioCount === 62 && weaponSoundCount === 86;
+  Object.assign(validation, { audioCount, expectedAudioCount: 62, weaponSoundCount });
   const output = {
     schemaVersion: 1,
     source: {
