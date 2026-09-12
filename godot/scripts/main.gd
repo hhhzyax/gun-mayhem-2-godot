@@ -22,6 +22,8 @@ var campaign_selection := 1
 var challenge_selection := 1
 var custom_mode_index := 0
 var custom_map_selection := 1
+var custom_human_players := 1
+var custom_total_players := 4
 const CUSTOM_MODE_NAMES: Dictionary = {
 	1: "个人自由战",
 	2: "单挑模式",
@@ -111,6 +113,8 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("下一模式", _change_custom_mode.bind(1))
 			_add_navigation_button("上一地图", _change_custom_map.bind(-1))
 			_add_navigation_button("下一地图", _change_custom_map.bind(1))
+			_add_navigation_button("本地玩家：%d" % custom_human_players, _cycle_human_players)
+			_add_navigation_button("参战人数：%d" % custom_total_players, _cycle_total_players)
 			_add_navigation_button("开始游戏", _start_custom_battle)
 			_add_back_button()
 		GameState.Screen.OPTIONS:
@@ -175,8 +179,27 @@ func _change_custom_map(direction: int) -> void:
 
 
 func _start_custom_battle() -> void:
-	GameState.configure_custom_battle(custom_map_selection, GameState.CUSTOM_MODE_IDS[custom_mode_index])
+	GameState.configure_custom_battle(
+		custom_map_selection,
+		GameState.CUSTOM_MODE_IDS[custom_mode_index],
+		10,
+		custom_human_players,
+		custom_total_players
+	)
 	GameState.set_screen(GameState.Screen.GAME)
+
+
+func _cycle_human_players() -> void:
+	custom_human_players = custom_human_players % custom_total_players + 1
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _cycle_total_players() -> void:
+	custom_total_players = custom_total_players % 3 + 2
+	custom_human_players = mini(custom_human_players, custom_total_players)
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
 
 
 func _start_quick_battle() -> void:
@@ -228,10 +251,12 @@ func _update_screen_help(screen: int) -> void:
 		]
 	elif screen == GameState.Screen.CUSTOM_GAME:
 		var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
-		status_label.text = "自定义　%s（模式 %d）　地图 %d　←/→模式　↑/↓地图　Enter开始" % [
+		status_label.text = "自定义　%s（模式 %d）　地图 %d　本地 %d / 总计 %d　←/→模式　↑/↓地图　Enter开始" % [
 			CUSTOM_MODE_NAMES.get(mode_id, "模式"),
 			mode_id,
-			custom_map_selection
+			custom_map_selection,
+			custom_human_players,
+			custom_total_players
 		]
 	elif screen == GameState.Screen.MAIN_MENU:
 		status_label.text = "数字键 1–9 切换场景；3 战役；9 快速对战"

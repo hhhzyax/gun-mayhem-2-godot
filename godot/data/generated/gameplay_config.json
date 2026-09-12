@@ -15,6 +15,40 @@
     "acceleration": 0.7,
     "jumpPower": 13.5
   },
+  "defaultControls": [
+    [
+      38,
+      37,
+      40,
+      39,
+      90,
+      88
+    ],
+    [
+      87,
+      65,
+      83,
+      68,
+      84,
+      89
+    ],
+    [
+      111,
+      103,
+      104,
+      105,
+      106,
+      109
+    ],
+    [
+      101,
+      97,
+      98,
+      99,
+      96,
+      110
+    ]
+  ],
   "assets": {
     "player": "res://assets/generated/gameplay/player.png",
     "bullets": {
@@ -2617,6 +2651,8 @@
     "expectedMapCount": 21,
     "audioCount": 62,
     "expectedAudioCount": 62,
-    "weaponSoundCount": 86
+    "weaponSoundCount": 86,
+    "controlBindingCount": 24,
+    "expectedControlBindingCount": 24
   }
 }

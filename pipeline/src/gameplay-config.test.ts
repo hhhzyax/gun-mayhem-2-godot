@@ -2,11 +2,29 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   parsePhysics,
+  parseDefaultControls,
   parseWeaponMap,
   parseWeaponScript,
   parseWeaponSounds,
   weaponCategory
 } from "./gameplay-config.js";
+
+test("parseDefaultControls restores all four six-key layouts", () => {
+  const source = [
+    [38, 37, 40, 39, 90, 88],
+    [87, 65, 83, 68, 84, 89],
+    [111, 103, 104, 105, 106, 109],
+    [101, 97, 98, 99, 96, 110]
+  ].flatMap((row, player) => row.map((key, action) =>
+    `savedata2.data.controlarray[${player}][${action}] = ${key};`
+  )).join("\n");
+  assert.deepEqual(parseDefaultControls(source), [
+    [38, 37, 40, 39, 90, 88],
+    [87, 65, 83, 68, 84, 89],
+    [111, 103, 104, 105, 106, 109],
+    [101, 97, 98, 99, 96, 110]
+  ]);
+});
 
 test("parseWeaponSounds preserves the original 1-based weapon mapping", () => {
   const source = [

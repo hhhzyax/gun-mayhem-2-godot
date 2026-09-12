@@ -39,6 +39,17 @@ const GUN_GAME_SEQUENCE: Array[int] = [
 const REVERSE_GUN_GAME_SEQUENCE: Array[int] = [
 	55, 11, 16, 41, 66, 56, 75, 50, 85, 46, 71, 68, 31, 1
 ]
+const CONTROL_ACTIONS: Array[String] = ["up", "left", "down", "right", "fire", "special"]
+const AS_KEYCODE_TO_GODOT: Dictionary = {
+	38: KEY_UP, 37: KEY_LEFT, 40: KEY_DOWN, 39: KEY_RIGHT,
+	90: KEY_Z, 88: KEY_X,
+	87: KEY_W, 65: KEY_A, 83: KEY_S, 68: KEY_D,
+	84: KEY_T, 89: KEY_Y,
+	111: KEY_KP_DIVIDE, 103: KEY_KP_7, 104: KEY_KP_8,
+	105: KEY_KP_9, 106: KEY_KP_MULTIPLY, 109: KEY_KP_SUBTRACT,
+	101: KEY_KP_5, 97: KEY_KP_1, 98: KEY_KP_2,
+	99: KEY_KP_3, 96: KEY_KP_0, 110: KEY_KP_PERIOD
+}
 
 var current_screen: Screen = Screen.MAIN_MENU
 var session_kind: SessionKind = SessionKind.CUSTOM
@@ -53,6 +64,27 @@ var challenge_number := 0
 var battle_roster: Array[Dictionary] = []
 var custom_crates_enabled := true
 var custom_powerups_enabled := true
+
+
+func _ready() -> void:
+	call_deferred("_install_default_multiplayer_controls")
+
+
+func _install_default_multiplayer_controls() -> void:
+	var layouts: Array = AssetRegistry.gameplay_config.get("defaultControls", [])
+	if layouts.size() != 4:
+		return
+	for player_index in 4:
+		var layout: Array = layouts[player_index]
+		for action_index in mini(6, layout.size()):
+			var action_name := "p%d_%s" % [player_index + 1, CONTROL_ACTIONS[action_index]]
+			if not InputMap.has_action(action_name):
+				InputMap.add_action(action_name)
+			if InputMap.action_get_events(action_name).is_empty():
+				var event := InputEventKey.new()
+				event.physical_keycode = AS_KEYCODE_TO_GODOT.get(int(layout[action_index]), KEY_NONE)
+				if event.physical_keycode != KEY_NONE:
+					InputMap.action_add_event(action_name, event)
 
 
 func set_screen(next_screen: Screen) -> void:
@@ -84,18 +116,26 @@ func configure_battle(
 	ai_player_count = clampi(next_ai_players, 0, player_count - 1)
 
 
-func configure_custom_battle(next_map: int, next_mode: int, next_lives := 10) -> void:
-	configure_battle(next_map, next_mode, next_lives, 4, 3)
+func configure_custom_battle(
+	next_map: int,
+	next_mode: int,
+	next_lives := 10,
+	human_players := 1,
+	total_players := 4
+) -> void:
+	var requested_players := clampi(total_players, 2, 4)
+	var requested_humans := clampi(human_players, 1, requested_players)
+	configure_battle(next_map, next_mode, next_lives, requested_players, requested_players - requested_humans)
 	if next_mode == 2:
 		player_count = 2
-		ai_player_count = 1
+		ai_player_count = 2 - mini(2, requested_humans)
 	elif next_mode == 5:
 		player_count = 1
 		ai_player_count = 0
 		total_lives = 5
 	elif next_mode == 12:
 		player_count = 2
-		ai_player_count = 1
+		ai_player_count = 2 - mini(2, requested_humans)
 		total_lives = 5
 	for index in player_count:
 		var team := index + 1
@@ -117,7 +157,7 @@ func configure_custom_battle(next_map: int, next_mode: int, next_lives := 10) ->
 			"color": index,
 			"perk": 0,
 			"team": team,
-			"isAi": index > 0
+			"isAi": index >= player_count - ai_player_count
 		})
 
 

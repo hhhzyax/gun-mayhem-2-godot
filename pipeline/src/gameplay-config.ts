@@ -49,6 +49,21 @@ export interface PhysicsConfig {
   jumpPower: number;
 }
 
+export function parseDefaultControls(source: string): number[][] {
+  const controls = Array.from({ length: 4 }, () => Array<number>(6).fill(0));
+  for (const match of source.matchAll(
+    /savedata2\.data\.controlarray\[(\d+)\]\[(\d+)\]\s*=\s*(\d+)\s*;/g
+  )) {
+    const player = Number(match[1]);
+    const action = Number(match[2]);
+    if (player < 4 && action < 6) controls[player]![action] = Number(match[3]);
+  }
+  if (controls.some((row) => row.some((key) => key === 0))) {
+    throw new Error("Incomplete default control array");
+  }
+  return controls;
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
 }
@@ -360,6 +375,10 @@ async function main(): Promise<void> {
   const weaponSoundCount = weapons.filter((weapon) => weapon.fireSound !== null).length;
   validation.passed = validation.passed && audioCount === 62 && weaponSoundCount === 86;
   Object.assign(validation, { audioCount, expectedAudioCount: 62, weaponSoundCount });
+  const defaultControls = parseDefaultControls(bootstrapSource);
+  const controlBindingCount = defaultControls.flat().length;
+  validation.passed = validation.passed && controlBindingCount === 24;
+  Object.assign(validation, { controlBindingCount, expectedControlBindingCount: 24 });
   const output = {
     schemaVersion: 1,
     source: {
@@ -371,6 +390,7 @@ async function main(): Promise<void> {
       framesPerSecond: 35
     },
     physics: parsePhysics(await readFile(rootGameScriptPath, "utf8")),
+    defaultControls,
     assets: runtimeAssets,
     weapons,
     validation

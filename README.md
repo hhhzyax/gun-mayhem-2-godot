@@ -54,6 +54,8 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 
 所有主要画面都有右侧鼠标按钮导航；键盘数字键、方向键和 Enter 仍作为快捷操作保留。战役、挑战、自定义选择、选项切换和返回主菜单均不再依赖记忆快捷键。
 
+自定义游戏可选择 1–4 名本地玩家及 2–4 名总参战角色，其余位置由 AI 补齐。P3/P4 键位从原 SWF 的 `controlarray` 自动提取：P3 为小键盘 `/、7、8、9、*、-`，P4 为小键盘 `5、1、2、3、0、.`。
+
 ## 已确认的原作结构
 
 详见 reverse/reports/decompilation-summary.md 和设计文档 docs/superpowers/specs/2026-09-11-swf-godot-reconstruction-design.md。
