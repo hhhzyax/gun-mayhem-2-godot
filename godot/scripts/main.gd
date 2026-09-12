@@ -91,10 +91,16 @@ func _update_screen_help(screen: int) -> void:
 		]
 	elif screen == GameState.Screen.CHALLENGES:
 		var challenge := AssetRegistry.challenge(challenge_selection)
-		status_label.text = "挑战 %d/7　←/→选择　Enter开始　地图 %d　三星 %.0f 秒" % [
+		status_label.text = "挑战 %d/7　←/→选择　Enter开始　地图 %d　三星 %.0f 秒　%s" % [
 			challenge_selection,
 			int(challenge.get("mapId", 1)),
-			float(challenge.get("starThresholdSeconds", [0, 0, 0])[2])
+			float(challenge.get("starThresholdSeconds", [0, 0, 0])[2]),
+			SaveService.challenge_summary(challenge_selection)
+		]
+	elif screen == GameState.Screen.OPTIONS:
+		status_label.text = "选项　M 音乐：%s　S 音效：%s　R 重置存档" % [
+			"开" if SaveService.music_enabled else "关",
+			"开" if SaveService.sound_enabled else "关"
 		]
 	elif screen == GameState.Screen.CUSTOM_GAME:
 		var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
@@ -120,8 +126,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_update_screen_help(GameState.Screen.CAMPAIGN)
 			return
 		if event.keycode == KEY_ENTER:
-			if GameState.start_campaign(campaign_selection):
+			if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection):
 				GameState.set_screen(GameState.Screen.GAME)
+			return
+	if GameState.current_screen == GameState.Screen.OPTIONS:
+		if event.keycode == KEY_M:
+			SaveService.set_music_enabled(not SaveService.music_enabled)
+			AudioService.set_music_enabled(SaveService.music_enabled)
+			_update_screen_help(GameState.Screen.OPTIONS)
+			return
+		if event.keycode == KEY_S:
+			SaveService.set_sound_enabled(not SaveService.sound_enabled)
+			AudioService.set_sound_enabled(SaveService.sound_enabled)
+			_update_screen_help(GameState.Screen.OPTIONS)
+			return
+		if event.keycode == KEY_R:
+			SaveService.reset()
+			AudioService.set_music_enabled(true)
+			AudioService.set_sound_enabled(true)
+			_update_screen_help(GameState.Screen.OPTIONS)
 			return
 	if GameState.current_screen == GameState.Screen.CHALLENGES:
 		if event.keycode == KEY_LEFT:

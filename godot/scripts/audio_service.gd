@@ -10,8 +10,8 @@ var music_enabled := true
 
 func _ready() -> void:
 	var headless := DisplayServer.get_name() == "headless"
-	sound_enabled = not headless
-	music_enabled = not headless
+	sound_enabled = SaveService.sound_enabled and not headless
+	music_enabled = SaveService.music_enabled and not headless
 	_music_player = AudioStreamPlayer.new()
 	_music_player.name = "Music"
 	add_child(_music_player)
@@ -29,6 +29,20 @@ func play_music(stream: AudioStream, volume_db := 0.0) -> void:
 
 func stop_music() -> void:
 	_music_player.stop()
+
+
+func set_music_enabled(enabled: bool) -> void:
+	music_enabled = enabled and DisplayServer.get_name() != "headless"
+	if not music_enabled:
+		stop_music()
+	elif not _music_key.is_empty():
+		var restart_key := _music_key
+		_music_key = ""
+		play_music_key(restart_key)
+
+
+func set_sound_enabled(enabled: bool) -> void:
+	sound_enabled = enabled and DisplayServer.get_name() != "headless"
 
 
 func play_sfx(stream: AudioStream, volume_db := 0.0) -> void:

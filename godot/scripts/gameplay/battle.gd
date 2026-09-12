@@ -108,6 +108,9 @@ func _physics_process(_delta: float) -> void:
 				return fighter.lives > 0
 		)[0] as ReconstructedFighter
 		announcement.text = "%s 胜利！按 Esc 返回" % winner.display_name
+		if GameState.session_kind == GameState.SessionKind.CAMPAIGN and winner.team_number == fighters[0].team_number:
+			SaveService.record_campaign_win(GameState.mission_number)
+			AudioService.play_key("fanfare.wav", 0.0)
 
 
 func _create_platform(center: Vector2, size: Vector2) -> void:
@@ -470,6 +473,8 @@ func _finish_challenge() -> void:
 	for threshold: Variant in thresholds:
 		if challenge_elapsed <= float(threshold):
 			stars += 1
+	SaveService.record_challenge_result(GameState.challenge_number, challenge_elapsed, stars)
+	AudioService.play_key("fanfare.wav", 0.0)
 	announcement.text = "挑战完成 %.2f 秒　%d 星　按 Esc 返回" % [
 		challenge_elapsed,
 		stars

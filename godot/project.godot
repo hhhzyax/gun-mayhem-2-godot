@@ -12,6 +12,7 @@ run/main_scene="res://scenes/main.tscn"
 
 GameState="*res://scripts/game_state.gd"
 AssetRegistry="*res://scripts/asset_registry.gd"
+SaveService="*res://scripts/save_service.gd"
 AudioService="*res://scripts/audio_service.gd"
 
 [display]

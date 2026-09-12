@@ -6,6 +6,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	SaveService.reset(false)
 	AudioService.sound_enabled = false
 	AudioService.music_enabled = false
 	assert(AssetRegistry.reload_gameplay_config())
@@ -17,6 +18,12 @@ func _run() -> void:
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("audio", {}).size() == 62)
 	assert(AssetRegistry.weapon(1).get("fireSound") == "pistol3.wav")
 	assert(not AudioService.sound_path("explosion1.wav").is_empty())
+	SaveService.record_campaign_win(3)
+	assert(SaveService.unlocked_mission == 4)
+	SaveService.record_challenge_result(2, 12.5, 2)
+	SaveService.record_challenge_result(2, 14.0, 3)
+	assert(SaveService.challenge_best_seconds[1] == 12.5)
+	assert(SaveService.challenge_stars[1] == 3)
 	assert(AssetRegistry.campaign_mission(16).get("opponents", []).size() == 3)
 	assert(AssetRegistry.challenge(6).get("infiniteOffhand") == true)
 	assert(AssetRegistry.map_platforms(1).size() == 6)
@@ -105,5 +112,5 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(one_life_mission.fighters[0].lives == 1)
 	assert(one_life_mission.fighters[1].lives == 5)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned grenade=spawned pickups=crate+powerup")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned grenade=spawned pickups=crate+powerup")
 	get_tree().quit(0)

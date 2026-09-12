@@ -1,0 +1,110 @@
+extends Node
+
+const SAVE_PATH := "user://savegame.json"
+const SCHEMA_VERSION := 1
+
+var persistence_enabled := true
+var music_enabled := true
+var sound_enabled := true
+var unlocked_mission := 1
+var challenge_best_seconds: Array[float] = []
+var challenge_stars: Array[int] = []
+
+
+func _ready() -> void:
+	persistence_enabled = DisplayServer.get_name() != "headless"
+	reset(false)
+	load_data()
+
+
+func reset(write_file := true) -> void:
+	music_enabled = true
+	sound_enabled = true
+	unlocked_mission = 1
+	challenge_best_seconds.assign([-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0])
+	challenge_stars.assign([0, 0, 0, 0, 0, 0, 0])
+	if write_file:
+		save_data()
+
+
+func load_data() -> bool:
+	if not persistence_enabled or not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary:
+		return false
+	var data := parsed as Dictionary
+	if int(data.get("schemaVersion", 0)) != SCHEMA_VERSION:
+		return false
+	music_enabled = bool(data.get("musicEnabled", true))
+	sound_enabled = bool(data.get("soundEnabled", true))
+	unlocked_mission = clampi(int(data.get("unlockedMission", 1)), 1, 16)
+	_copy_float_array(data.get("challengeBestSeconds", []), challenge_best_seconds, -1.0)
+	_copy_int_array(data.get("challengeStars", []), challenge_stars, 0)
+	return true
+
+
+func save_data() -> bool:
+	if not persistence_enabled:
+		return false
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify({
+		"schemaVersion": SCHEMA_VERSION,
+		"musicEnabled": music_enabled,
+		"soundEnabled": sound_enabled,
+		"unlockedMission": unlocked_mission,
+		"challengeBestSeconds": challenge_best_seconds,
+		"challengeStars": challenge_stars
+	}, "\t") + "\n")
+	return true
+
+
+func set_music_enabled(enabled: bool) -> void:
+	music_enabled = enabled
+	save_data()
+
+
+func set_sound_enabled(enabled: bool) -> void:
+	sound_enabled = enabled
+	save_data()
+
+
+func record_campaign_win(mission_id: int) -> void:
+	unlocked_mission = maxi(unlocked_mission, mini(16, mission_id + 1))
+	save_data()
+
+
+func record_challenge_result(challenge_id: int, seconds: float, stars: int) -> void:
+	if challenge_id < 1 or challenge_id > 7:
+		return
+	var index := challenge_id - 1
+	if challenge_best_seconds[index] < 0.0 or seconds < challenge_best_seconds[index]:
+		challenge_best_seconds[index] = seconds
+	challenge_stars[index] = maxi(challenge_stars[index], clampi(stars, 0, 3))
+	save_data()
+
+
+func challenge_summary(challenge_id: int) -> String:
+	if challenge_id < 1 or challenge_id > 7:
+		return ""
+	var index := challenge_id - 1
+	if challenge_best_seconds[index] < 0.0:
+		return "尚无成绩"
+	return "最佳 %.2f 秒 / %d 星" % [challenge_best_seconds[index], challenge_stars[index]]
+
+
+func _copy_float_array(source_value: Variant, target: Array[float], fallback: float) -> void:
+	var source: Array = source_value if source_value is Array else []
+	for index in target.size():
+		target[index] = float(source[index]) if index < source.size() else fallback
+
+
+func _copy_int_array(source_value: Variant, target: Array[int], fallback: int) -> void:
+	var source: Array = source_value if source_value is Array else []
+	for index in target.size():
+		target[index] = int(source[index]) if index < source.size() else fallback
