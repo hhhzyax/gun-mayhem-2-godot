@@ -103,6 +103,8 @@ func equip_weapon(next_weapon_id: int) -> void:
 		push_error("Unknown weapon id: %d" % weapon_id)
 		return
 	ammo = int(weapon.get("magazineSize", 0))
+	if perk_id == 11 and weapon_id < 10:
+		ammo = 9999
 	if perk_id == 7:
 		ammo += ceili(float(ammo) * 0.333)
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:

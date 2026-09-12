@@ -20,6 +20,8 @@ func _run() -> void:
 	assert(AssetRegistry.weapon(9).get("projectileType") == "instagib")
 	assert(AssetRegistry.weapon(55).get("projectileType") == "minigun")
 	assert(AssetRegistry.gameplay_config.get("defaultControls", []).size() == 4)
+	assert(AssetRegistry.gameplay_config.get("perks", []).size() == 13)
+	assert(AssetRegistry.perk(11).get("description") == "无限的手枪弹药，不需要续子弹")
 	assert(InputMap.has_action("p3_fire"))
 	assert(InputMap.has_action("p4_special"))
 	assert(not AudioService.sound_path("explosion1.wav").is_empty())
@@ -29,6 +31,10 @@ func _run() -> void:
 	SaveService.record_challenge_result(2, 14.0, 3)
 	assert(SaveService.challenge_best_seconds[1] == 12.5)
 	assert(SaveService.challenge_stars[1] == 3)
+	SaveService.update_player_profile(0, "测试玩家", 18, 9, 11)
+	GameState.reload_player_profiles()
+	assert(GameState.player_names[0] == "测试玩家")
+	assert(GameState.player_weapons[0] == 9)
 	assert(AssetRegistry.campaign_mission(16).get("opponents", []).size() == 3)
 	assert(AssetRegistry.challenge(6).get("infiniteOffhand") == true)
 	assert(AssetRegistry.map_platforms(1).size() == 6)
@@ -46,6 +52,9 @@ func _run() -> void:
 	assert(battle.platform_nodes.size() == 6)
 	assert(battle.fighters[1].is_ai)
 	var fighter := battle.fighters[0]
+	fighter.perk_id = 11
+	fighter.equip_weapon(1)
+	assert(fighter.ammo == 9999)
 	var ammo_before := fighter.ammo
 	assert(fighter.try_fire())
 	assert(fighter.ammo == ammo_before - 1)
@@ -137,7 +146,7 @@ func _run() -> void:
 	add_child(main)
 	await get_tree().process_frame
 	var navigation := main.get_node("Interface/NavigationPanel/Navigation") as VBoxContainer
-	assert(navigation.get_child_count() == 7)
+	assert(navigation.get_child_count() == 8)
 	var custom_button := navigation.get_child(2) as Button
 	assert(custom_button.text == "自定义游戏")
 	custom_button.pressed.emit()
@@ -147,5 +156,7 @@ func _run() -> void:
 	GameState.configure_custom_battle(1, 1, 10, 3, 4)
 	var local_roster := GameState.battle_roster_entries()
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings ui=keyboard+mouse local_players=1-4 projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
+	assert(local_roster[0].get("name") == "测试玩家")
+	assert(local_roster[0].get("perk") == 11)
+	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
 	get_tree().quit(0)

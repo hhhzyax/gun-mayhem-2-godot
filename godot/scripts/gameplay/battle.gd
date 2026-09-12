@@ -20,7 +20,19 @@ const FIGHTER_COLORS: Array[Color] = [
 	Color(0.45, 0.92, 0.4),
 	Color(0.95, 0.78, 0.25),
 	Color(0.72, 0.46, 0.95),
-	Color(0.3, 0.9, 0.9)
+	Color(0.3, 0.9, 0.9),
+	Color(1.0, 0.55, 0.82),
+	Color(0.72, 0.9, 1.0),
+	Color(0.95, 0.95, 0.95),
+	Color(0.48, 0.48, 0.52),
+	Color(0.62, 0.35, 0.2),
+	Color(0.18, 0.62, 0.34),
+	Color(0.9, 0.24, 0.32),
+	Color(0.2, 0.34, 0.82),
+	Color(1.0, 0.64, 0.2),
+	Color(0.62, 0.22, 0.75),
+	Color(0.12, 0.74, 0.75),
+	Color(0.75, 0.82, 0.28)
 ]
 
 var fighters: Array[ReconstructedFighter] = []

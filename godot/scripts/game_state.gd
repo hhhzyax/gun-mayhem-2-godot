@@ -58,7 +58,10 @@ var game_mode := 1
 var total_lives := 5
 var player_count := 2
 var ai_player_count := 1
-var player_weapons: Array[int] = [1, 2, 1, 1]
+var player_names: Array[String] = ["Player 1", "Player 2", "Player 3", "Player 4"]
+var player_colors: Array[int] = [15, 4, 18, 9]
+var player_weapons: Array[int] = [2, 4, 1, 3]
+var player_perks: Array[int] = [1, 1, 1, 1]
 var mission_number := 0
 var challenge_number := 0
 var battle_roster: Array[Dictionary] = []
@@ -71,6 +74,7 @@ func _ready() -> void:
 
 
 func _install_default_multiplayer_controls() -> void:
+	reload_player_profiles()
 	var layouts: Array = AssetRegistry.gameplay_config.get("defaultControls", [])
 	if layouts.size() != 4:
 		return
@@ -152,10 +156,10 @@ func configure_custom_battle(
 			weapon_id = REVERSE_GUN_GAME_SEQUENCE[0]
 		battle_roster.append({
 			"playerNumber": index + 1,
-			"name": "P%d" % (index + 1),
+			"name": player_names[index],
 			"weaponId": weapon_id,
-			"color": index,
-			"perk": 0,
+			"color": player_colors[index] - 1,
+			"perk": player_perks[index],
 			"team": team,
 			"isAi": index >= player_count - ai_player_count
 		})
@@ -197,10 +201,10 @@ func start_campaign(next_mission: int) -> bool:
 	total_lives = maxi(1, int(mission.get("lives", 5)))
 	battle_roster = [{
 		"playerNumber": 1,
-		"name": "P1",
+		"name": player_names[0],
 		"weaponId": 8 if next_mission == 8 else player_weapons[0],
-		"color": 0,
-		"perk": 0,
+		"color": player_colors[0] - 1,
+		"perk": 0 if next_mission == 16 else player_perks[0],
 		"team": 1,
 		"isAi": false,
 		"lives": 1 if next_mission == 13 else total_lives
@@ -237,9 +241,9 @@ func start_challenge(next_challenge: int) -> bool:
 	ai_player_count = 0
 	battle_roster = [{
 		"playerNumber": 1,
-		"name": "P1",
+		"name": player_names[0],
 		"weaponId": int(challenge.get("weaponId", 8)),
-		"color": 0,
+		"color": player_colors[0] - 1,
 		"perk": 0,
 		"team": 1,
 		"isAi": false
@@ -254,14 +258,23 @@ func battle_roster_entries() -> Array[Dictionary]:
 	for index in player_count:
 		entries.append({
 			"playerNumber": index + 1,
-			"name": "P%d" % (index + 1),
+			"name": player_names[index],
 			"weaponId": player_weapons[index],
-			"color": index,
-			"perk": 0,
+			"color": player_colors[index] - 1,
+			"perk": player_perks[index],
 			"team": index + 1,
 			"isAi": index >= player_count - ai_player_count
 		})
 	return entries
+
+
+func reload_player_profiles() -> void:
+	if not is_instance_valid(SaveService):
+		return
+	player_names.assign(SaveService.player_names)
+	player_colors.assign(SaveService.player_colors)
+	player_weapons.assign(SaveService.player_weapons)
+	player_perks.assign(SaveService.player_perks)
 
 
 func session_label() -> String:

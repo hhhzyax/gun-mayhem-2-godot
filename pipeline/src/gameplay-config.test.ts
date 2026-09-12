@@ -3,11 +3,22 @@ import test from "node:test";
 import {
   parsePhysics,
   parseDefaultControls,
+  parsePerkDefinitions,
   parseWeaponMap,
   parseWeaponScript,
   parseWeaponSounds,
   weaponCategory
 } from "./gameplay-config.js";
+
+test("parsePerkDefinitions keeps display-frame order", () => {
+  assert.deepEqual(parsePerkDefinitions([
+    'stop();\nid = "我不需要特殊技能";',
+    'id = "重量将不影响移动速度";'
+  ]), [
+    { id: 1, description: "我不需要特殊技能" },
+    { id: 2, description: "重量将不影响移动速度" }
+  ]);
+});
 
 test("parseDefaultControls restores all four six-key layouts", () => {
   const source = [

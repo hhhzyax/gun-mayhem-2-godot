@@ -49,6 +49,60 @@
       110
     ]
   ],
+  "perks": [
+    {
+      "id": 1,
+      "description": "我不需要特殊技能"
+    },
+    {
+      "id": 2,
+      "description": "重量将不影响移动速度"
+    },
+    {
+      "id": 3,
+      "description": "三倍的跳跃能力"
+    },
+    {
+      "id": 4,
+      "description": "33%的机会在箱子中获得迷你枪"
+    },
+    {
+      "id": 5,
+      "description": "无后坐力射击"
+    },
+    {
+      "id": 6,
+      "description": "最小的爆炸推力"
+    },
+    {
+      "id": 7,
+      "description": "增加33%的弹药"
+    },
+    {
+      "id": 8,
+      "description": "2个额外的炸弹"
+    },
+    {
+      "id": 9,
+      "description": "随机武器"
+    },
+    {
+      "id": 10,
+      "description": "用鸭子炸弹代替普通的炸药"
+    },
+    {
+      "id": 11,
+      "description": "无限的手枪弹药，不需要续子弹"
+    },
+    {
+      "id": 12,
+      "description": "100%机会获得土匪猎枪"
+    },
+    {
+      "id": 13,
+      "description": "代替普通的扔炸弹，你会爆炸"
+    }
+  ],
   "assets": {
     "player": "res://assets/generated/gameplay/player.png",
     "bullets": {
@@ -2653,6 +2707,8 @@
     "expectedAudioCount": 62,
     "weaponSoundCount": 86,
     "controlBindingCount": 24,
-    "expectedControlBindingCount": 24
+    "expectedControlBindingCount": 24,
+    "perkCount": 13,
+    "expectedPerkCount": 13
   }
 }

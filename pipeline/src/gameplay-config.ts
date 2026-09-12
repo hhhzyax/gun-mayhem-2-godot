@@ -49,6 +49,19 @@ export interface PhysicsConfig {
   jumpPower: number;
 }
 
+export interface PerkDefinition {
+  id: number;
+  description: string;
+}
+
+export function parsePerkDefinitions(sources: string[]): PerkDefinition[] {
+  return sources.map((source, index) => {
+    const match = /(?:^|\n)\s*id\s*=\s*"([^"]+)"\s*;/m.exec(source);
+    if (match === null) throw new Error("Missing perk description " + (index + 1));
+    return { id: index + 1, description: match[1]! };
+  });
+}
+
 export function parseDefaultControls(source: string): number[][] {
   const controls = Array.from({ length: 4 }, () => Array<number>(6).fill(0));
   for (const match of source.matchAll(
@@ -205,6 +218,12 @@ async function main(): Promise<void> {
     resolve(scriptsRoot, "frame_2", "DoAction.as"),
     "utf8"
   );
+  const perks = parsePerkDefinitions(await Promise.all(
+    Array.from({ length: 13 }, (_unused, index) => readFile(
+      resolve(scriptsRoot, "DefineSprite_969", "frame_" + (index + 1), "DoAction.as"),
+      "utf8"
+    ))
+  ));
   const weaponSounds = parseWeaponSounds(bootstrapSource);
   const weaponMap = parseWeaponMap(await readFile(playerScriptPath, "utf8"));
   const directories = await readdir(scriptsRoot, { withFileTypes: true });
@@ -379,6 +398,8 @@ async function main(): Promise<void> {
   const controlBindingCount = defaultControls.flat().length;
   validation.passed = validation.passed && controlBindingCount === 24;
   Object.assign(validation, { controlBindingCount, expectedControlBindingCount: 24 });
+  validation.passed = validation.passed && perks.length === 13;
+  Object.assign(validation, { perkCount: perks.length, expectedPerkCount: 13 });
   const output = {
     schemaVersion: 1,
     source: {
@@ -391,6 +412,7 @@ async function main(): Promise<void> {
     },
     physics: parsePhysics(await readFile(rootGameScriptPath, "utf8")),
     defaultControls,
+    perks,
     assets: runtimeAssets,
     weapons,
     validation

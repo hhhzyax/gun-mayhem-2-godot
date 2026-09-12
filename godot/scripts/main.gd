@@ -24,6 +24,8 @@ var custom_mode_index := 0
 var custom_map_selection := 1
 var custom_human_players := 1
 var custom_total_players := 4
+var profile_player_index := 0
+var armory_weapon_id := 1
 const CUSTOM_MODE_NAMES: Dictionary = {
 	1: "个人自由战",
 	2: "单挑模式",
@@ -94,6 +96,7 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("挑战", _navigate_to.bind(GameState.Screen.CHALLENGES))
 			_add_navigation_button("战役", _navigate_to.bind(GameState.Screen.CAMPAIGN))
 			_add_navigation_button("自定义游戏", _navigate_to.bind(GameState.Screen.CUSTOM_GAME))
+			_add_navigation_button("玩家设置", _navigate_to.bind(GameState.Screen.PLAYER_SETUP))
 			_add_navigation_button("武器库", _navigate_to.bind(GameState.Screen.ARMORY))
 			_add_navigation_button("选项", _navigate_to.bind(GameState.Screen.OPTIONS))
 			_add_navigation_button("制作人员", _navigate_to.bind(GameState.Screen.CREDITS))
@@ -122,6 +125,23 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("音效：%s" % ("开" if SaveService.sound_enabled else "关"), _toggle_sound)
 			_add_navigation_button("重置存档", _reset_save)
 			_add_back_button()
+		GameState.Screen.PLAYER_SETUP:
+			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
+			_add_navigation_button("下一位玩家", _change_profile_player.bind(1))
+			_add_profile_name_editor()
+			_add_navigation_button("上一把默认武器", _change_profile_weapon.bind(-1))
+			_add_navigation_button("下一把默认武器", _change_profile_weapon.bind(1))
+			_add_navigation_button("上一个 Perk", _change_profile_perk.bind(-1))
+			_add_navigation_button("下一个 Perk", _change_profile_perk.bind(1))
+			_add_navigation_button("更换颜色", _cycle_profile_color)
+			_add_back_button()
+		GameState.Screen.ARMORY:
+			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
+			_add_navigation_button("下一位玩家", _change_profile_player.bind(1))
+			_add_navigation_button("上一把武器", _change_armory_weapon.bind(-1))
+			_add_navigation_button("下一把武器", _change_armory_weapon.bind(1))
+			_add_navigation_button("装备给当前玩家", _equip_armory_weapon)
+			_add_back_button()
 		GameState.Screen.GAME:
 			_add_navigation_button("返回主菜单", _navigate_to.bind(GameState.Screen.MAIN_MENU))
 		_:
@@ -136,11 +156,27 @@ func _add_navigation_button(label: String, action: Callable) -> void:
 	navigation.add_child(button)
 
 
+func _add_profile_name_editor() -> void:
+	var editor := LineEdit.new()
+	var editor_player_index := profile_player_index
+	editor.text = SaveService.player_names[profile_player_index]
+	editor.placeholder_text = "输入玩家名称后按 Enter"
+	editor.max_length = 18
+	editor.custom_minimum_size = Vector2(176.0, 42.0)
+	editor.text_submitted.connect(_set_profile_name.bind(editor_player_index))
+	editor.focus_exited.connect(
+		func() -> void: _set_profile_name(editor.text, editor_player_index)
+	)
+	navigation.add_child(editor)
+
+
 func _add_back_button() -> void:
 	_add_navigation_button("返回主菜单", _navigate_to.bind(GameState.Screen.MAIN_MENU))
 
 
 func _navigate_to(screen: int) -> void:
+	if screen == GameState.Screen.ARMORY:
+		armory_weapon_id = SaveService.player_weapons[profile_player_index]
 	GameState.set_screen(screen as GameState.Screen)
 
 
@@ -223,10 +259,72 @@ func _toggle_sound() -> void:
 
 func _reset_save() -> void:
 	SaveService.reset()
+	GameState.reload_player_profiles()
 	AudioService.set_music_enabled(true)
 	AudioService.set_sound_enabled(true)
 	_update_screen_help(GameState.Screen.OPTIONS)
 	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _change_profile_player(direction: int) -> void:
+	profile_player_index = wrapi(profile_player_index + direction, 0, 4)
+	armory_weapon_id = SaveService.player_weapons[profile_player_index]
+	_update_screen_help(GameState.current_screen)
+	_rebuild_navigation(GameState.current_screen)
+
+
+func _set_profile_name(next_name: String, target_player_index: int) -> void:
+	_update_profile(target_player_index, {"name": next_name})
+	if target_player_index == profile_player_index:
+		_update_screen_help(GameState.Screen.PLAYER_SETUP)
+
+
+func _change_profile_weapon(direction: int) -> void:
+	_update_current_profile({
+		"weaponId": wrapi(SaveService.player_weapons[profile_player_index] - 1 + direction, 0, 86) + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _change_profile_perk(direction: int) -> void:
+	_update_current_profile({
+		"perk": wrapi(SaveService.player_perks[profile_player_index] - 1 + direction, 0, 13) + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _cycle_profile_color() -> void:
+	_update_current_profile({
+		"color": SaveService.player_colors[profile_player_index] % 18 + 1
+	})
+	_update_screen_help(GameState.Screen.PLAYER_SETUP)
+
+
+func _change_armory_weapon(direction: int) -> void:
+	armory_weapon_id = wrapi(armory_weapon_id - 1 + direction, 0, 86) + 1
+	_update_screen_help(GameState.Screen.ARMORY)
+
+
+func _equip_armory_weapon() -> void:
+	_update_current_profile({"weaponId": armory_weapon_id})
+	_update_screen_help(GameState.Screen.ARMORY)
+
+
+func _update_current_profile(changes: Dictionary) -> void:
+	_update_profile(profile_player_index, changes)
+
+
+func _update_profile(target_player_index: int, changes: Dictionary) -> void:
+	SaveService.update_player_profile(
+		target_player_index,
+		String(changes.get("name", SaveService.player_names[target_player_index])),
+		int(changes.get("color", SaveService.player_colors[target_player_index])),
+		int(changes.get("weaponId", SaveService.player_weapons[target_player_index])),
+		int(changes.get("perk", SaveService.player_perks[target_player_index]))
+	)
+	GameState.reload_player_profiles()
 
 
 func _update_screen_help(screen: int) -> void:
@@ -257,6 +355,28 @@ func _update_screen_help(screen: int) -> void:
 			custom_map_selection,
 			custom_human_players,
 			custom_total_players
+		]
+	elif screen == GameState.Screen.PLAYER_SETUP:
+		var profile := SaveService.player_profile(profile_player_index)
+		var profile_weapon := AssetRegistry.weapon(int(profile.get("weaponId", 1)))
+		var profile_perk := AssetRegistry.perk(int(profile.get("perk", 1)))
+		status_label.text = "玩家 %d　%s　颜色 %d　武器 %d：%s　Perk %d：%s" % [
+			profile_player_index + 1,
+			profile.get("name", ""),
+			profile.get("color", 1),
+			profile.get("weaponId", 1),
+			profile_weapon.get("displayName", ""),
+			profile.get("perk", 1),
+			profile_perk.get("description", "")
+		]
+	elif screen == GameState.Screen.ARMORY:
+		var armory_weapon := AssetRegistry.weapon(armory_weapon_id)
+		status_label.text = "武器库　玩家 %d：%s　浏览 %d/86：%s　当前装备 %d" % [
+			profile_player_index + 1,
+			SaveService.player_names[profile_player_index],
+			armory_weapon_id,
+			armory_weapon.get("displayName", ""),
+			SaveService.player_weapons[profile_player_index]
 		]
 	elif screen == GameState.Screen.MAIN_MENU:
 		status_label.text = "数字键 1–9 切换场景；3 战役；9 快速对战"

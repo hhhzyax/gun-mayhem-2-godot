@@ -9,6 +9,10 @@ var sound_enabled := true
 var unlocked_mission := 1
 var challenge_best_seconds: Array[float] = []
 var challenge_stars: Array[int] = []
+var player_names: Array[String] = []
+var player_colors: Array[int] = []
+var player_weapons: Array[int] = []
+var player_perks: Array[int] = []
 
 
 func _ready() -> void:
@@ -23,6 +27,10 @@ func reset(write_file := true) -> void:
 	unlocked_mission = 1
 	challenge_best_seconds.assign([-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0])
 	challenge_stars.assign([0, 0, 0, 0, 0, 0, 0])
+	player_names.assign(["Player 1", "Player 2", "Player 3", "Player 4"])
+	player_colors.assign([15, 4, 18, 9])
+	player_weapons.assign([2, 4, 1, 3])
+	player_perks.assign([1, 1, 1, 1])
 	if write_file:
 		save_data()
 
@@ -44,6 +52,21 @@ func load_data() -> bool:
 	unlocked_mission = clampi(int(data.get("unlockedMission", 1)), 1, 16)
 	_copy_float_array(data.get("challengeBestSeconds", []), challenge_best_seconds, -1.0)
 	_copy_int_array(data.get("challengeStars", []), challenge_stars, 0)
+	if data.has("playerNames"):
+		_copy_string_array(data.get("playerNames", []), player_names)
+	if data.has("playerColors"):
+		_copy_int_array(data.get("playerColors", []), player_colors, 1)
+	if data.has("playerWeapons"):
+		_copy_int_array(data.get("playerWeapons", []), player_weapons, 1)
+	if data.has("playerPerks"):
+		_copy_int_array(data.get("playerPerks", []), player_perks, 1)
+	for index in 4:
+		player_names[index] = player_names[index].strip_edges().substr(0, 18)
+		if player_names[index].is_empty():
+			player_names[index] = "Player %d" % (index + 1)
+		player_colors[index] = clampi(player_colors[index], 1, 18)
+		player_weapons[index] = clampi(player_weapons[index], 1, 86)
+		player_perks[index] = clampi(player_perks[index], 1, 13)
 	return true
 
 
@@ -59,7 +82,11 @@ func save_data() -> bool:
 		"soundEnabled": sound_enabled,
 		"unlockedMission": unlocked_mission,
 		"challengeBestSeconds": challenge_best_seconds,
-		"challengeStars": challenge_stars
+		"challengeStars": challenge_stars,
+		"playerNames": player_names,
+		"playerColors": player_colors,
+		"playerWeapons": player_weapons,
+		"playerPerks": player_perks
 	}, "\t") + "\n")
 	return true
 
@@ -98,6 +125,36 @@ func challenge_summary(challenge_id: int) -> String:
 	return "最佳 %.2f 秒 / %d 星" % [challenge_best_seconds[index], challenge_stars[index]]
 
 
+func update_player_profile(
+	player_index: int,
+	player_name: String,
+	color_id: int,
+	weapon_id: int,
+	perk_id: int
+) -> void:
+	if player_index < 0 or player_index >= 4:
+		return
+	var cleaned_name := player_name.strip_edges().substr(0, 18)
+	player_names[player_index] = (
+		cleaned_name if not cleaned_name.is_empty() else "Player %d" % (player_index + 1)
+	)
+	player_colors[player_index] = clampi(color_id, 1, 18)
+	player_weapons[player_index] = clampi(weapon_id, 1, 86)
+	player_perks[player_index] = clampi(perk_id, 1, 13)
+	save_data()
+
+
+func player_profile(player_index: int) -> Dictionary:
+	if player_index < 0 or player_index >= 4:
+		return {}
+	return {
+		"name": player_names[player_index],
+		"color": player_colors[player_index],
+		"weaponId": player_weapons[player_index],
+		"perk": player_perks[player_index]
+	}
+
+
 func _copy_float_array(source_value: Variant, target: Array[float], fallback: float) -> void:
 	var source: Array = source_value if source_value is Array else []
 	for index in target.size():
@@ -108,3 +165,10 @@ func _copy_int_array(source_value: Variant, target: Array[int], fallback: int) -
 	var source: Array = source_value if source_value is Array else []
 	for index in target.size():
 		target[index] = int(source[index]) if index < source.size() else fallback
+
+
+func _copy_string_array(source_value: Variant, target: Array[String]) -> void:
+	var source: Array = source_value if source_value is Array else []
+	for index in target.size():
+		if index < source.size():
+			target[index] = String(source[index])

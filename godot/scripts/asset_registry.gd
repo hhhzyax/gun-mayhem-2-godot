@@ -86,6 +86,13 @@ func physics_config() -> Dictionary:
 	return gameplay_config.get("physics", {})
 
 
+func perk(perk_id: int) -> Dictionary:
+	var perks: Array = gameplay_config.get("perks", [])
+	if perk_id < 1 or perk_id > perks.size():
+		return {}
+	return perks[perk_id - 1]
+
+
 func reload_content_config() -> bool:
 	content_config = {}
 	if not FileAccess.file_exists(CONTENT_CONFIG_PATH):
