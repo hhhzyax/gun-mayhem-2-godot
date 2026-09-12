@@ -56,7 +56,7 @@ func _ready() -> void:
 		var color_index := int(entry.get("color", player_number - 1))
 		_spawn_fighter(
 			player_number,
-			SPAWN_POINTS[clampi(player_number - 1, 0, SPAWN_POINTS.size() - 1)],
+			_random_spawn_point(),
 			FIGHTER_COLORS[wrapi(color_index, 0, FIGHTER_COLORS.size())],
 			int(entry.get("weaponId", 1)),
 			bool(entry.get("isAi", false)),
@@ -348,9 +348,10 @@ func _apply_campaign_modifiers() -> void:
 
 
 func _on_fighter_ringed_out(
-	_victim: ReconstructedFighter,
+	victim: ReconstructedFighter,
 	killer: ReconstructedFighter
 ) -> void:
+	victim.spawn_point = _random_spawn_point()
 	if (
 		GameState.session_kind == GameState.SessionKind.CUSTOM
 		and (GameState.game_mode == 4 or GameState.game_mode == 10)
@@ -417,7 +418,7 @@ func _spawn_survival_wave() -> void:
 		var enemy: Dictionary = enemies[index]
 		_spawn_fighter(
 			10 + index,
-			SPAWN_POINTS[(index + 2) % SPAWN_POINTS.size()],
+			_random_spawn_point(),
 			Color(0.92, 0.2, 0.2),
 			int(enemy.get("weaponId", 1)),
 			true,
@@ -528,6 +529,14 @@ func _set_map(next_map: int) -> void:
 	if map_number <= maps.size():
 		map_visual.texture = load(String(maps[map_number - 1])) as Texture2D
 	_rebuild_map_platforms()
+
+
+func _random_spawn_point() -> Vector2:
+	var area := AssetRegistry.map_spawn_area(map_number)
+	return Vector2(
+		float(area.get("x", 80.0)) + randf() * float(area.get("width", 740.0)),
+		-500.0
+	)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

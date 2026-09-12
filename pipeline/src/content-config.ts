@@ -68,6 +68,8 @@ export interface MapDropArea {
   width: number;
 }
 
+export type MapSpawnArea = MapDropArea;
+
 function balancedBody(source: string, marker: string): string {
   const markerIndex = source.indexOf(marker);
   if (markerIndex < 0) throw new Error("Missing marker: " + marker);
@@ -349,28 +351,55 @@ export function parseMapPlatforms(xml: string): MapPlatformRect[] {
   return rectangles;
 }
 
+function parseMapHorizontalAreas(
+  xml: string,
+  instanceName: string,
+  groundOffsetX = 66,
+  sourceWidth = 499.9,
+  maximumMapId = 21
+): MapDropArea[] {
+  const areas = new Map<number, MapDropArea>();
+  for (const frameMatch of xml.matchAll(
+    /<DOMFrame\b([^>]*)index="(\d+)"([^>]*)>([\s\S]*?)<\/DOMFrame>/g
+  )) {
+    const instance = new RegExp(
+      '<DOMSymbolInstance\\b[^>]*name="' + instanceName + '"[^>]*>[\\s\\S]*?<Matrix\\b([^>]*)\\/>'
+    ).exec(
+      frameMatch[4]!
+    );
+    if (instance === null) continue;
+    const tx = xmlNumberAttribute(instance[1]!, "tx");
+    const scaleX = xmlNumberAttribute(instance[1]!, "a") || 1;
+    const frameAttributes = frameMatch[1]! + frameMatch[3]!;
+    const duration = xmlNumberAttribute(frameAttributes, "duration") || 1;
+    const firstMapId = Number(frameMatch[2]) + 1;
+    for (let offset = 0; offset < duration; offset += 1) {
+      const mapId = firstMapId + offset;
+      if (mapId > maximumMapId) break;
+      areas.set(mapId, {
+        mapId,
+        x: groundOffsetX + tx,
+        width: sourceWidth * Math.abs(scaleX)
+      });
+    }
+  }
+  return [...areas.values()].sort((left, right) => left.mapId - right.mapId);
+}
+
 export function parseMapDropAreas(
   xml: string,
   groundOffsetX = 66,
   sourceWidth = 499.9
 ): MapDropArea[] {
-  const areas: MapDropArea[] = [];
-  for (const frameMatch of xml.matchAll(
-    /<DOMFrame\b[^>]*index="(\d+)"[^>]*>([\s\S]*?)<\/DOMFrame>/g
-  )) {
-    const instance = /<DOMSymbolInstance\b[^>]*name="cratearea"[^>]*>[\s\S]*?<Matrix\b([^>]*)\/>/.exec(
-      frameMatch[2]!
-    );
-    if (instance === null) continue;
-    const tx = xmlNumberAttribute(instance[1]!, "tx");
-    const scaleX = xmlNumberAttribute(instance[1]!, "a") || 1;
-    areas.push({
-      mapId: Number(frameMatch[1]) + 1,
-      x: groundOffsetX + tx,
-      width: sourceWidth * Math.abs(scaleX)
-    });
-  }
-  return areas.sort((left, right) => left.mapId - right.mapId);
+  return parseMapHorizontalAreas(xml, "cratearea", groundOffsetX, sourceWidth);
+}
+
+export function parseMapSpawnAreas(
+  xml: string,
+  groundOffsetX = 66,
+  sourceWidth = 499.9
+): MapSpawnArea[] {
+  return parseMapHorizontalAreas(xml, "spawnarea", groundOffsetX, sourceWidth);
 }
 
 async function main(): Promise<void> {
@@ -443,6 +472,7 @@ async function main(): Promise<void> {
     rectangles: parseMapPlatforms(xml)
   }));
   const mapDropAreas = parseMapDropAreas(mapMasterXml);
+  const mapSpawnAreas = parseMapSpawnAreas(mapMasterXml);
   const modes = [1, 2, 3, 4, 5, 6, 10, 11, 12, 13].map((id) => ({
     id,
     sourceButton: "modebtn" + id
@@ -459,13 +489,17 @@ async function main(): Promise<void> {
       mapPlatforms.length === 21 &&
       mapPlatforms.every((map) => map.rectangles.length > 0) &&
       mapDropAreas.length === 21 &&
+      mapDropAreas.every((area, index) => area.mapId === index + 1) &&
+      mapSpawnAreas.length === 21 &&
+      mapSpawnAreas.every((area, index) => area.mapId === index + 1) &&
       modes.length === 10,
     missionCount: missions.length,
     challengeCount: challenges.length,
     customModeCount: modes.length,
     survivalWaveCount: survivalWaves.length,
     mapPlatformCount: mapPlatforms.length,
-    mapDropAreaCount: mapDropAreas.length
+    mapDropAreaCount: mapDropAreas.length,
+    mapSpawnAreaCount: mapSpawnAreas.length
   };
   const output = {
     schemaVersion: 1,
@@ -474,6 +508,7 @@ async function main(): Promise<void> {
     survivalWaves,
     mapPlatforms,
     mapDropAreas,
+    mapSpawnAreas,
     customModes: modes,
     validation
   };

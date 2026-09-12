@@ -38,6 +38,8 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 
 21 张地图不再共用临时平台：构建管线会把原 XFL 中每张地图的 5–14 个矩形平台从 twip 坐标无损转换为 Godot 碰撞体，并在切换地图时同步重建。
 
+地图时间轴的 `duration` 会被展开后再解析 21 张正式地图（第 22 帧测试图会排除）；武器箱使用逐地图 `cratearea`，角色初生和每次重生使用逐地图 `spawnarea` 的随机 X，并从原版 Y=-500 落入场地。
+
 ## 无界面验证 Godot
 
     .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --quit

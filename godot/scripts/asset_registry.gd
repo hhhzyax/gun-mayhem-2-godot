@@ -139,3 +139,10 @@ func map_drop_area(map_id: int) -> Dictionary:
 	if map_id < 1 or map_id > areas.size():
 		return {"x": 80.0, "width": 740.0}
 	return areas[map_id - 1]
+
+
+func map_spawn_area(map_id: int) -> Dictionary:
+	var areas: Array = content_config.get("mapSpawnAreas", [])
+	if map_id < 1 or map_id > areas.size():
+		return {"x": 80.0, "width": 740.0}
+	return areas[map_id - 1]

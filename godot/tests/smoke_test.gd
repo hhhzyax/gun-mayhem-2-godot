@@ -31,11 +31,15 @@ func _run() -> void:
 	assert(AssetRegistry.map_platforms(1).size() == 6)
 	assert(AssetRegistry.map_platforms(15).size() == 14)
 	assert(AssetRegistry.map_drop_area(1).get("width") > 800.0)
+	assert(AssetRegistry.map_drop_area(13).get("mapId") == 13)
+	assert(AssetRegistry.map_drop_area(13).get("width") == AssetRegistry.map_drop_area(12).get("width"))
+	assert(AssetRegistry.map_spawn_area(21).get("mapId") == 21)
 	var battle_scene := load("res://scenes/gameplay/battle.tscn") as PackedScene
 	var battle := battle_scene.instantiate() as ReconstructedBattle
 	add_child(battle)
 	await get_tree().process_frame
 	assert(battle.fighters.size() == 2)
+	assert(battle.fighters[0].spawn_point.y == -500.0)
 	assert(battle.platform_nodes.size() == 6)
 	assert(battle.fighters[1].is_ai)
 	var fighter := battle.fighters[0]
