@@ -178,6 +178,7 @@ func _on_fighter_fired(
 	weapon: Dictionary
 ) -> void:
 	var pellet_count := int(weapon.get("pelletCount", 1))
+	var projectile_type := String(weapon.get("projectileType", "normal"))
 	for pellet in pellet_count:
 		var angle := 0.0
 		if pellet_count > 1:
@@ -186,17 +187,26 @@ func _on_fighter_fired(
 			)
 		var bullet := BULLET_SCENE.instantiate() as ReconstructedBullet
 		add_child(bullet)
+		var texture_key := projectile_type
+		if texture_key == "pellet":
+			texture_key = "pellet"
+		elif not texture_key in ["instagib", "minigun"]:
+			texture_key = "normal"
 		var texture_path := String(
 			AssetRegistry.gameplay_config.get("assets", {})
 				.get("bullets", {})
-				.get("pellet" if pellet_count > 1 else "normal", "")
+				.get(texture_key, "")
 		)
+		var shot_power := float(weapon.get("firepower", 1.0))
+		if pellet_count == 1:
+			shot_power += float(randi_range(-4, 3))
 		bullet.launch(
 			origin,
 			direction.rotated(angle),
-			float(weapon.get("firepower", 1.0)),
+			shot_power,
 			shooter,
-			texture_path
+			texture_path,
+			projectile_type
 		)
 
 

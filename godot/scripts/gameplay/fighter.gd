@@ -289,6 +289,16 @@ func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter
 		last_hit_timer = 6.0
 
 
+func apply_instagib(source: Node) -> bool:
+	if invulnerability > 0.0 or source == self:
+		return false
+	if source is ReconstructedFighter:
+		last_hit_by = source as ReconstructedFighter
+		last_hit_timer = 6.0
+	ring_out()
+	return true
+
+
 func try_use_offhand() -> bool:
 	if offhand_ammo <= 0:
 		return false

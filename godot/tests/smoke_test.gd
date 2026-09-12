@@ -17,6 +17,8 @@ func _run() -> void:
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("maps", []).size() == 21)
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("audio", {}).size() == 62)
 	assert(AssetRegistry.weapon(1).get("fireSound") == "pistol3.wav")
+	assert(AssetRegistry.weapon(9).get("projectileType") == "instagib")
+	assert(AssetRegistry.weapon(55).get("projectileType") == "minigun")
 	assert(not AudioService.sound_path("explosion1.wav").is_empty())
 	SaveService.record_campaign_win(3)
 	assert(SaveService.unlocked_mission == 4)
@@ -45,6 +47,14 @@ func _run() -> void:
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
 	assert(find_children("*", "ReconstructedGrenade", true, false).size() > 0)
+	var instant_scene := load("res://scenes/gameplay/bullet.tscn") as PackedScene
+	var instant := instant_scene.instantiate() as ReconstructedBullet
+	battle.add_child(instant)
+	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
+	var instant_target := battle.fighters[1]
+	var target_lives := instant_target.lives
+	assert(instant_target.apply_instagib(fighter))
+	assert(instant_target.lives == target_lives - 1)
 	var crate := battle.spawn_crate(fighter.global_position)
 	battle._on_pickup_collected(crate, fighter)
 	assert(fighter.weapon_id >= 10 and fighter.weapon_id <= 86)
@@ -112,5 +122,5 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(one_life_mission.fighters[0].lives == 1)
 	assert(one_life_mission.fighters[1].lives == 5)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 projectile=spawned grenade=spawned pickups=crate+powerup")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 save=progress+settings projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
 	get_tree().quit(0)

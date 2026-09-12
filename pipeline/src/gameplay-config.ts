@@ -38,6 +38,7 @@ export interface WeaponConfig extends WeaponMapEntry {
   weight: number | null;
   pelletCount: number;
   fireSound: string | null;
+  projectileType: "normal" | "pellet" | "instagib" | "minigun";
 }
 
 export interface PhysicsConfig {
@@ -108,6 +109,7 @@ export function parseWeaponScript(
 ): WeaponConfig {
   const nameMatch = /(?:^|\n)\s*Name\s*=\s*"([^"]*)"\s*;/m.exec(source);
   const player = "_parent._parent.";
+  const pelletCount = numberAssignment(source, "shotgun") ?? 1;
   return {
     ...entry,
     spriteCharacterId,
@@ -137,8 +139,16 @@ export function parseWeaponScript(
     idleRotation: numberAssignment(source, "idlerotate", player),
     pushback: numberAssignment(source, "pushback", player),
     weight: numberAssignment(source, "weight", player),
-    pelletCount: numberAssignment(source, "shotgun") ?? 1,
-    fireSound
+    pelletCount,
+    fireSound,
+    projectileType:
+      entry.id === 9
+        ? "instagib"
+        : entry.id === 55
+          ? "minigun"
+          : pelletCount > 1
+            ? "pellet"
+            : "normal"
   };
 }
 

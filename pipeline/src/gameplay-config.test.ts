@@ -23,6 +23,21 @@ test("parseWeaponSounds preserves the original 1-based weapon mapping", () => {
   ]);
 });
 
+test("parseWeaponScript tags the two hard-coded special projectiles", () => {
+  const source = [
+    'Name = "SPECIAL";',
+    "_parent._parent.rof = 2;",
+    "_parent._parent.firepower = 20;",
+    "_parent._parent.recoil = 1;",
+    "_parent._parent.blowback = 1;",
+    "_parent._parent.bullets = 5;",
+    "_parent._parent.idlerotate = 1;",
+    "_parent._parent.pushback = 0;"
+  ].join("\n");
+  assert.equal(parseWeaponScript({ id: 9, symbol: "gun_instagib" }, 1, source).projectileType, "instagib");
+  assert.equal(parseWeaponScript({ id: 55, symbol: "gun_mini" }, 2, source).projectileType, "minigun");
+});
+
 test("parseWeaponMap keeps the original numeric order", () => {
   const source = [
     "case 1:",

@@ -6,6 +6,7 @@ var power := 1.0
 var shooter: Node
 var team := 0
 var lifetime := 2.0
+var projectile_type := "normal"
 
 
 func _ready() -> void:
@@ -20,16 +21,19 @@ func launch(
 	direction: Vector2,
 	next_power: float,
 	next_shooter: Node,
-	texture_path: String
+	texture_path: String,
+	next_projectile_type := "normal"
 ) -> void:
 	global_position = origin
 	power = next_power
 	shooter = next_shooter
-	travel_velocity = direction.normalized() * 980.0
+	projectile_type = next_projectile_type
+	travel_velocity = direction.normalized() * 875.0
 	rotation = direction.angle()
-	var texture := load(texture_path) as Texture2D
-	if texture != null:
-		$Sprite2D.texture = texture
+	if not texture_path.is_empty():
+		var texture := load(texture_path) as Texture2D
+		if texture != null:
+			$Sprite2D.texture = texture
 
 
 func _physics_process(delta: float) -> void:
@@ -44,7 +48,10 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if body.has_method("can_receive_hit_from") and not body.can_receive_hit_from(shooter):
 		return
-	if body.has_method("apply_hit"):
+	if projectile_type == "instagib" and body.has_method("apply_instagib"):
+		if body.apply_instagib(shooter):
+			AudioService.play_random("hit", 2)
+	elif body.has_method("apply_hit"):
 		body.apply_hit(travel_velocity.normalized(), power, shooter)
 		AudioService.play_random("hit", 2)
 	queue_free()
