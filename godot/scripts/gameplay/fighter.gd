@@ -39,6 +39,7 @@ var spawn_point := Vector2.ZERO
 var facing := 1.0
 var ammo := 0
 var fire_cooldown := 0.0
+var reload_time := 0.0
 var invulnerability := 0.0
 var weapon: Dictionary = {}
 var default_weapon_id := 1
@@ -52,9 +53,13 @@ var ai_candidates: Array[ReconstructedFighter] = []
 var last_hit_by: ReconstructedFighter
 var last_hit_timer := 0.0
 var current_level := 1
-var jet_fuel := 100.0
+var jet_fuel := 0.0
 var offhand_ammo := 3
 var remaining_air_jumps := 0
+var jump_latched := false
+var grenade_charging := false
+var grenade_charge_frames := 1.0
+var drop_through_time := 0.0
 var speed_boost_time := 0.0
 var mini_time := 0.0
 var scale_before_mini := Vector2.ONE
@@ -122,7 +127,10 @@ func equip_weapon(next_weapon_id: int) -> void:
 		push_error("Unknown weapon id: %d" % weapon_id)
 		return
 	ammo = int(weapon.get("magazineSize", 0))
+	reload_time = 0.0
 	if perk_id == 11 and weapon_id < 10:
+		ammo = 9999
+	if GameState.session_kind == GameState.SessionKind.CHALLENGE and weapon_id >= 10:
 		ammo = 9999
 	if perk_id == 7:
 		ammo += ceili(float(ammo) * 0.333)
@@ -140,6 +148,14 @@ func _physics_process(delta: float) -> void:
 	if lives <= 0:
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	var was_reloading := reload_time > 0.0
+	reload_time = maxf(0.0, reload_time - delta)
+	if was_reloading and reload_time <= 0.0:
+		_finish_reload()
+	if drop_through_time > 0.0:
+		drop_through_time = maxf(0.0, drop_through_time - delta)
+		if drop_through_time <= 0.0:
+			set_collision_mask_value(1, true)
 	invulnerability = maxf(0.0, invulnerability - delta)
 	last_hit_timer = maxf(0.0, last_hit_timer - delta)
 	speed_boost_time = maxf(0.0, speed_boost_time - delta)
@@ -154,24 +170,30 @@ func _physics_process(delta: float) -> void:
 	var up := "p%d_up" % player_number
 	var fire := "p%d_fire" % player_number
 	var special := "p%d_special" % player_number
+	var down := "p%d_down" % player_number
 	var input_axis := 0.0
 	var wants_jump := false
 	var wants_fire := false
-	var wants_special := false
 	var wants_up_held := false
+	var wants_down := false
 	if is_ai:
 		_update_ai(delta)
 		input_axis = ai_move_axis
 		wants_jump = ai_wants_jump
 		wants_fire = ai_wants_fire
-		wants_special = ai_wants_jump
 		wants_up_held = ai_wants_jump
 	else:
 		input_axis = Input.get_axis(left, right)
 		wants_jump = Input.is_action_just_pressed(up)
 		wants_fire = Input.is_action_pressed(fire)
-		wants_special = Input.is_action_pressed(special)
 		wants_up_held = Input.is_action_pressed(up)
+		wants_down = Input.is_action_just_pressed(down)
+		if Input.is_action_just_pressed(special):
+			begin_offhand_charge()
+		if Input.is_action_just_released(special):
+			release_offhand_charge()
+	if grenade_charging:
+		grenade_charge_frames = minf(14.0, grenade_charge_frames + 17.5 * delta)
 	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
 	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
 	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
@@ -182,6 +204,12 @@ func _physics_process(delta: float) -> void:
 		)
 	)
 	velocity.y += gravity * delta
+	if is_on_floor():
+		remaining_air_jumps = _maximum_air_jumps()
+	if wants_down and is_on_floor() and _can_drop_through():
+		drop_through_time = 0.18
+		set_collision_mask_value(1, false)
+		global_position.y += 5.0
 	if not is_zero_approx(input_axis):
 		facing = signf(input_axis)
 		var weight := float(weapon.get("weight", 1.0))
@@ -196,20 +224,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x *= pow(friction, delta * 35.0)
 	if wants_jump and is_on_floor():
 		velocity.y = -jump_speed
-		remaining_air_jumps = 2 if perk_id == 3 else 0
+		jump_latched = true
 	elif wants_jump and remaining_air_jumps > 0:
 		velocity.y = -jump_speed * 0.82
 		remaining_air_jumps -= 1
-	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
-		if wants_up_held and not is_on_floor() and jet_fuel > 0.0:
-			velocity.y = minf(velocity.y, -330.0)
-			jet_fuel = maxf(0.0, jet_fuel - 42.0 * delta)
-		else:
-			jet_fuel = minf(100.0, jet_fuel + 18.0 * delta)
+		jump_latched = true
+	if not wants_up_held:
+		jump_latched = false
+	_update_jetpack(delta, wants_up_held and not is_on_floor() and remaining_air_jumps <= 0 and not jump_latched)
 	if wants_fire:
 		try_fire()
-	if not is_ai and Input.is_action_just_pressed(special):
-		try_use_offhand()
 	move_and_slide()
 	body_layers.scale.x = 0.8 * facing
 	$GunPivot.scale.x = facing
@@ -263,20 +287,21 @@ func _update_ai(delta: float) -> void:
 
 
 func try_fire() -> bool:
-	if fire_cooldown > 0.0 or weapon.is_empty():
+	if fire_cooldown > 0.0 or reload_time > 0.0 or weapon.is_empty() or weapon_id == 8:
 		return false
 	if ammo <= 0:
-		ammo = int(weapon.get("magazineSize", 0))
-		fire_cooldown = 0.45
-		life_changed.emit(self)
 		return false
-	ammo -= 1
+	var fired_weapon := weapon.duplicate(true)
+	if ammo != 9999:
+		ammo -= 1
 	fire_cooldown = float(weapon.get("rateOfFireFrames", 10)) / 35.0
 	var recoil := 0.0 if perk_id == 5 else float(weapon.get("recoil", 0.0))
 	velocity.x -= facing * recoil * 35.0
 	var muzzle := global_position + Vector2(34.0 * facing, -24.0)
-	fired.emit(self, muzzle, Vector2(facing, 0.0), weapon)
-	AudioService.play_weapon(weapon)
+	fired.emit(self, muzzle, Vector2(facing, 0.0), fired_weapon)
+	AudioService.play_weapon(fired_weapon)
+	if ammo <= 0:
+		_handle_depleted_weapon()
 	life_changed.emit(self)
 	return true
 
@@ -320,7 +345,7 @@ func apply_instagib(source: Node) -> bool:
 	return true
 
 
-func try_use_offhand() -> bool:
+func _offhand_is_available() -> bool:
 	if offhand_ammo <= 0:
 		return false
 	if GameState.session_kind == GameState.SessionKind.CUSTOM:
@@ -328,21 +353,55 @@ func try_use_offhand() -> bool:
 			return false
 		if GameState.game_mode in [4, 10] and not perk_id in [10, 13]:
 			return false
-	var initial_velocity := Vector2(facing * 350.0, -300.0)
-	var fuse := 1.6
-	var power := 45.0
-	var offhand_kind := "grenade"
+	return true
+
+
+func begin_offhand_charge() -> bool:
+	if grenade_charging or not _offhand_is_available():
+		return false
 	if perk_id == 10:
-		offhand_kind = "duck"
-		initial_velocity = Vector2(facing * (70.0 + absf(velocity.x) * 1.8), -175.0)
-		fuse = 80.0 / 35.0
-		power = 56.25
-	elif perk_id == 13:
-		offhand_kind = "self_explosion"
-		initial_velocity = Vector2.ZERO
-		fuse = 0.0
-		power = 72.0
-	if perk_id != 13 and offhand_ammo < 9999:
+		_emit_offhand(Vector2(facing * (70.0 + absf(velocity.x) * 1.8), -175.0), 80.0 / 35.0, 56.25, "duck", true)
+		return true
+	if perk_id == 13:
+		_emit_offhand(Vector2.ZERO, 0.0, 72.0, "self_explosion", false)
+		return true
+	grenade_charging = true
+	grenade_charge_frames = 1.0
+	life_changed.emit(self)
+	return true
+
+
+func release_offhand_charge() -> bool:
+	if not grenade_charging:
+		return false
+	grenade_charging = false
+	var launch_power := clampf(grenade_charge_frames, 1.0, 14.0)
+	_emit_offhand(
+		Vector2(facing * launch_power * 35.0, -launch_power * 35.0),
+		50.0 / 35.0,
+		45.0,
+		"grenade",
+		true
+	)
+	return true
+
+
+func try_use_offhand() -> bool:
+	if not begin_offhand_charge():
+		return false
+	if grenade_charging:
+		return release_offhand_charge()
+	return true
+
+
+func _emit_offhand(
+	initial_velocity: Vector2,
+	fuse: float,
+	power: float,
+	offhand_kind: String,
+	consume_ammo: bool
+) -> void:
+	if consume_ammo and offhand_ammo < 9999:
 		offhand_ammo -= 1
 	offhand_used.emit(
 		self,
@@ -353,12 +412,14 @@ func try_use_offhand() -> bool:
 		offhand_kind
 	)
 	life_changed.emit(self)
-	return true
 
 
 func _apply_perk_loadout() -> void:
 	offhand_ammo = 5 if perk_id == 8 else 3
-	remaining_air_jumps = 2 if perk_id == 3 else 0
+	remaining_air_jumps = _maximum_air_jumps()
+	jet_fuel = 100.0 if (
+		GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11
+	) else 0.0
 	if perk_id == 9 and GameState.session_kind == GameState.SessionKind.CUSTOM and (
 		GameState.game_mode != 2
 		and GameState.game_mode != 4
@@ -415,6 +476,68 @@ func grant_powerup(powerup_id: int) -> void:
 	life_changed.emit(self)
 
 
+func _maximum_air_jumps() -> int:
+	return 2 if perk_id == 3 else 1
+
+
+func _update_jetpack(delta: float, active: bool) -> void:
+	if jet_fuel <= 0.0 and not (
+		GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11
+	):
+		return
+	var frame_delta := delta * 35.0
+	if active and jet_fuel > 0.0:
+		velocity.y += (-525.0 - velocity.y) * (1.0 - pow(0.75, frame_delta))
+		jet_fuel -= 1.5 * frame_delta
+		if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
+			jet_fuel -= 0.5 * frame_delta
+	if jet_fuel > 0.0:
+		jet_fuel -= 0.12 * frame_delta
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11:
+		jet_fuel += 0.24 * frame_delta
+	jet_fuel = clampf(jet_fuel, 0.0, 100.0)
+
+
+func _can_drop_through() -> bool:
+	for crate: Node in get_tree().get_nodes_in_group("weapon_crates"):
+		if is_instance_valid(crate) and global_position.distance_to(
+			(crate as Node2D).global_position
+		) <= 48.0:
+			return false
+	var lowest_y := -INF
+	for platform_value: Variant in AssetRegistry.map_platforms(GameState.map_number):
+		var platform: Dictionary = platform_value
+		lowest_y = maxf(lowest_y, float(platform.get("y", -INF)))
+	return global_position.y < lowest_y - 10.0
+
+
+func wants_crate_pickup() -> bool:
+	return is_ai or Input.is_action_pressed("p%d_down" % player_number)
+
+
+func _handle_depleted_weapon() -> void:
+	if weapon_id < 9:
+		var reload_frames := int(weapon.get("reloadFrames", 0))
+		if reload_frames > 0:
+			reload_time = float(reload_frames) / 35.0
+		return
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode in [4, 10]:
+		return
+	equip_weapon(8 if (
+		GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 2
+	) else default_weapon_id)
+
+
+func _finish_reload() -> void:
+	if ammo > 0 or weapon_id >= 9:
+		return
+	ammo = int(weapon.get("reloadMagazineSize", weapon.get("magazineSize", 0)))
+	if perk_id == 7:
+		ammo += ceili(float(ammo) * 0.333)
+	AudioService.play_key("pistol_slide.wav", -3.0)
+	life_changed.emit(self)
+
+
 func ring_out() -> void:
 	_ring_out(false)
 
@@ -449,6 +572,13 @@ func _reset_for_respawn() -> void:
 	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
 		invulnerability = 140.0 / 35.0
 	offhand_ammo = 5 if perk_id == 8 else 3
+	grenade_charging = false
+	grenade_charge_frames = 1.0
+	jump_latched = false
+	remaining_air_jumps = _maximum_air_jumps()
+	reload_time = 0.0
+	drop_through_time = 0.0
+	set_collision_mask_value(1, true)
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		offhand_ammo = 99999 if GameState.challenge_number in [6, 7] else 0
 	elif GameState.session_kind == GameState.SessionKind.CAMPAIGN and GameState.mission_number == 8:
@@ -481,13 +611,17 @@ func advance_gun_game(sequence: Array[int]) -> bool:
 
 func status_text() -> String:
 	var weapon_name := String(weapon.get("displayName", "?"))
-	var status := "%s 生命:%d  %s  %d/%d" % [
+	var status := "%s 生命:%d  %s  %s/%d" % [
 		display_name if not display_name.is_empty() else "P%d" % player_number,
 		lives,
 		weapon_name,
-		ammo,
+		"∞" if ammo == 9999 else str(ammo),
 		int(weapon.get("magazineSize", 0))
 	]
+	if reload_time > 0.0:
+		status += "  换弹 %.1fs" % reload_time
+	if grenade_charging:
+		status += "  手雷蓄力:%d" % roundi(grenade_charge_frames)
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and (
 		GameState.game_mode == 4 or GameState.game_mode == 10
 	):

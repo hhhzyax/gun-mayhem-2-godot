@@ -19,6 +19,8 @@ func _run() -> void:
 	assert(AssetRegistry.weapon(1).get("fireSound") == "pistol3.wav")
 	assert(AssetRegistry.weapon(9).get("projectileType") == "instagib")
 	assert(AssetRegistry.weapon(55).get("projectileType") == "minigun")
+	assert(AssetRegistry.weapon(1).get("reloadFrames") == 50)
+	assert(AssetRegistry.weapon(5).get("reloadMagazineSize") == 17)
 	assert(AssetRegistry.gameplay_config.get("defaultControls", []).size() == 4)
 	assert(AssetRegistry.gameplay_config.get("perks", []).size() == 13)
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("shirts", []).size() == 27)
@@ -70,6 +72,7 @@ func _run() -> void:
 	assert(battle.fighters.size() == 2)
 	assert(battle.fighters[0].spawn_point.y == -500.0)
 	assert(battle.platform_nodes.size() == 6)
+	assert((battle.platform_nodes[0].get_child(0) as CollisionShape2D).one_way_collision)
 	assert(battle.fighters[1].is_ai)
 	var fighter := battle.fighters[0]
 	assert(fighter.shirt_id == 27 and fighter.hat_id == 48 and fighter.eyes_id == 12)
@@ -79,9 +82,40 @@ func _run() -> void:
 	assert(fighter.ammo == 9999)
 	var ammo_before := fighter.ammo
 	assert(fighter.try_fire())
-	assert(fighter.ammo == ammo_before - 1)
+	assert(fighter.ammo == ammo_before)
+	fighter.perk_id = 1
+	fighter.equip_weapon(1)
+	fighter.ammo = 1
+	fighter.fire_cooldown = 0.0
+	assert(fighter.try_fire())
+	assert(fighter.ammo == 0)
+	assert(is_equal_approx(fighter.reload_time, 50.0 / 35.0))
+	fighter._finish_reload()
+	assert(fighter.ammo == 9)
+	fighter.default_weapon_id = 1
+	fighter.equip_weapon(10)
+	fighter.ammo = 1
+	fighter.fire_cooldown = 0.0
+	assert(fighter.try_fire())
+	assert(fighter.weapon_id == 1)
+	assert(fighter._maximum_air_jumps() == 1)
+	fighter.perk_id = 3
+	assert(fighter._maximum_air_jumps() == 2)
+	fighter.perk_id = 1
+	fighter.jet_fuel = 10.0
+	fighter.velocity = Vector2.ZERO
+	fighter._update_jetpack(1.0 / 35.0, true)
+	assert(fighter.jet_fuel < 10.0 and fighter.velocity.y < 0.0)
+	fighter.offhand_ammo = 3
 	assert(fighter.try_use_offhand())
 	assert(fighter.offhand_ammo == 2)
+	fighter.fire_cooldown = 0.0
+	assert(fighter.begin_offhand_charge())
+	fighter.grenade_charge_frames = 14.0
+	assert(fighter.release_offhand_charge())
+	var charged_grenades := find_children("*", "ReconstructedGrenade", true, false)
+	assert(charged_grenades.size() >= 2)
+	assert(is_equal_approx((charged_grenades[-1] as ReconstructedGrenade).velocity.x, 490.0))
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
 	assert(find_children("*", "ReconstructedGrenade", true, false).size() > 0)
@@ -109,6 +143,9 @@ func _run() -> void:
 	assert(instant_target.apply_instagib(fighter))
 	assert(instant_target.lives == target_lives - 1)
 	var crate := battle.spawn_crate(fighter.global_position)
+	assert(not fighter._can_drop_through())
+	crate._on_body_entered(fighter)
+	assert(not crate.collected_once)
 	battle._on_pickup_collected(crate, fighter)
 	assert(fighter.weapon_id >= 10 and fighter.weapon_id <= 86)
 	var lives_before := fighter.lives
@@ -200,5 +237,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=spawned pickups=crate+powerup")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

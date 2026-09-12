@@ -137,6 +137,8 @@ func _create_platform(center: Vector2, size: Vector2) -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = size
 	shape_node.shape = shape
+	shape_node.one_way_collision = true
+	shape_node.one_way_collision_margin = 6.0
 	body.add_child(shape_node)
 	add_child(body)
 	platform_nodes.append(body)

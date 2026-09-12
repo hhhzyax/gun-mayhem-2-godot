@@ -36,15 +36,24 @@ func launch(
 
 func _physics_process(delta: float) -> void:
 	fuse -= delta
-	if fuse <= 0.0:
+	if grenade_kind == "duck" and fuse <= 0.0:
 		_explode()
 		return
 	velocity.y += 1050.0 * delta
 	var collision := move_and_collide(velocity * delta)
 	if collision != null:
-		velocity = velocity.bounce(collision.get_normal()) * (0.4 if grenade_kind == "duck" else 0.58)
+		velocity = velocity.bounce(collision.get_normal()) * 0.4
 		if absf(velocity.y) < 35.0:
 			velocity.y = 0.0
+	if (
+		grenade_kind == "grenade"
+		and fuse <= 0.0
+		and absf(velocity.x) < 35.0
+		and absf(velocity.y) < 35.0
+	):
+		_explode()
+	elif not Rect2(-500, -500, 1900, 1400).has_point(global_position):
+		queue_free()
 
 
 func _explode() -> void:

@@ -5,10 +5,22 @@ import {
   parseDefaultControls,
   parsePerkDefinitions,
   parseWeaponMap,
+  parseWeaponReload,
   parseWeaponScript,
   parseWeaponSounds,
   weaponCategory
 } from "./gameplay-config.js";
+
+test("parseWeaponReload recovers the pistol timeline reset", () => {
+  assert.deepEqual(parseWeaponReload([
+    { frame: 2, source: "stop();" },
+    { frame: 60, source: "gotoAndPlay(2);\n_parent._parent.bullets = 9;" }
+  ]), {
+    reloadFrames: 50,
+    reloadMagazineSize: 9
+  });
+  assert.equal(parseWeaponReload([{ frame: 8, source: "gotoAndPlay(2);" }]), null);
+});
 
 test("parsePerkDefinitions keeps display-frame order", () => {
   assert.deepEqual(parsePerkDefinitions([

@@ -33,12 +33,36 @@ export interface WeaponConfig extends WeaponMapEntry {
   recoil: number | null;
   blowback: number | null;
   magazineSize: number | null;
+  reloadFrames: number | null;
+  reloadMagazineSize: number | null;
   idleRotation: number | null;
   pushback: number | null;
   weight: number | null;
   pelletCount: number;
   fireSound: string | null;
   projectileType: "normal" | "pellet" | "instagib" | "minigun";
+}
+
+export interface WeaponReloadConfig {
+  reloadFrames: number;
+  reloadMagazineSize: number;
+}
+
+export function parseWeaponReload(
+  frameScripts: Array<{ frame: number; source: string }>
+): WeaponReloadConfig | null {
+  for (const entry of [...frameScripts].sort((left, right) => left.frame - right.frame)) {
+    if (entry.frame < 10 || !entry.source.includes("gotoAndPlay(2)")) continue;
+    const matches = [...entry.source.matchAll(
+      /_parent\._parent\.bullets\s*=\s*(\d+)\s*;/g
+    )];
+    if (matches.length === 0) continue;
+    return {
+      reloadFrames: entry.frame - 10,
+      reloadMagazineSize: Number(matches.at(-1)![1])
+    };
+  }
+  return null;
 }
 
 export interface PhysicsConfig {
@@ -133,7 +157,8 @@ export function parseWeaponScript(
   entry: WeaponMapEntry,
   spriteCharacterId: number,
   source: string,
-  fireSound: string | null = null
+  fireSound: string | null = null,
+  reload: WeaponReloadConfig | null = null
 ): WeaponConfig {
   const nameMatch = /(?:^|\n)\s*Name\s*=\s*"([^"]*)"\s*;/m.exec(source);
   const player = "_parent._parent.";
@@ -164,6 +189,8 @@ export function parseWeaponScript(
     recoil: numberAssignment(source, "recoil", player),
     blowback: numberAssignment(source, "blowback", player),
     magazineSize: numberAssignment(source, "bullets", player),
+    reloadFrames: reload?.reloadFrames ?? null,
+    reloadMagazineSize: reload?.reloadMagazineSize ?? null,
     idleRotation: numberAssignment(source, "idlerotate", player),
     pushback: numberAssignment(source, "pushback", player),
     weight: numberAssignment(source, "weight", player),
@@ -259,11 +286,27 @@ async function main(): Promise<void> {
       resolve(scriptsRoot, symbol.directory, "frame_1", "DoAction.as"),
       "utf8"
     );
+    const frameDirectories = await readdir(
+      resolve(scriptsRoot, symbol.directory),
+      { withFileTypes: true }
+    );
+    const reload = parseWeaponReload(await Promise.all(
+      frameDirectories
+        .filter((directory) => directory.isDirectory() && /^frame_\d+$/.test(directory.name))
+        .map(async (directory) => ({
+          frame: Number(directory.name.slice("frame_".length)),
+          source: await readFile(
+            resolve(scriptsRoot, symbol.directory, directory.name, "DoAction.as"),
+            "utf8"
+          )
+        }))
+    ));
     const weapon = parseWeaponScript(
       entry,
       symbol.characterId,
       source,
-      weaponSounds.get(entry.id) ?? null
+      weaponSounds.get(entry.id) ?? null,
+      reload
     );
     weapons.push(weapon);
     await copyFile(
