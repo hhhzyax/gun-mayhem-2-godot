@@ -19,6 +19,7 @@ const SCREEN_TEXTURES: Dictionary = {
 @onready var navigation: VBoxContainer = $Interface/NavigationPanel/Navigation
 var battle: ReconstructedBattle
 var campaign_selection := 1
+var campaign_coop := false
 var challenge_selection := 1
 var custom_mode_index := 0
 var custom_map_selection := 1
@@ -104,6 +105,11 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("上一关", _change_campaign.bind(-1))
 			_add_navigation_button("开始第 %d 关" % campaign_selection, _start_selected_campaign)
 			_add_navigation_button("下一关", _change_campaign.bind(1))
+			var coop_allowed := bool(AssetRegistry.campaign_mission(campaign_selection).get("coopAllowed", false))
+			_add_navigation_button(
+				"合作玩家：%s" % ("开启" if campaign_coop else ("关闭" if coop_allowed else "本关不可用")),
+				_toggle_campaign_coop
+			)
 			_add_back_button()
 		GameState.Screen.CHALLENGES:
 			_add_navigation_button("上一挑战", _change_challenge.bind(-1))
@@ -183,13 +189,22 @@ func _navigate_to(screen: int) -> void:
 
 func _change_campaign(direction: int) -> void:
 	campaign_selection = wrapi(campaign_selection - 1 + direction, 0, 16) + 1
+	if not AssetRegistry.campaign_mission(campaign_selection).get("coopAllowed", false):
+		campaign_coop = false
 	_update_screen_help(GameState.Screen.CAMPAIGN)
 	_rebuild_navigation(GameState.Screen.CAMPAIGN)
 
 
 func _start_selected_campaign() -> void:
-	if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection):
+	if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection, campaign_coop):
 		GameState.set_screen(GameState.Screen.GAME)
+
+
+func _toggle_campaign_coop() -> void:
+	if AssetRegistry.campaign_mission(campaign_selection).get("coopAllowed", false):
+		campaign_coop = not campaign_coop
+	_update_screen_help(GameState.Screen.CAMPAIGN)
+	_rebuild_navigation(GameState.Screen.CAMPAIGN)
 
 
 func _change_challenge(direction: int) -> void:
@@ -380,8 +395,9 @@ func _update_profile(target_player_index: int, changes: Dictionary) -> void:
 func _update_screen_help(screen: int) -> void:
 	if screen == GameState.Screen.CAMPAIGN:
 		var mission := AssetRegistry.campaign_mission(campaign_selection)
-		status_label.text = "战役 %d/16　←/→选择　Enter开始　%s" % [
+		status_label.text = "战役 %d/16　%s　←/→选择　Enter开始　%s" % [
 			campaign_selection,
+			"双人合作" if campaign_coop else "单人",
 			String(mission.get("briefing", "")).replace("\n", " ")
 		]
 	elif screen == GameState.Screen.CHALLENGES:
@@ -448,7 +464,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_update_screen_help(GameState.Screen.CAMPAIGN)
 			return
 		if event.keycode == KEY_ENTER:
-			if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection):
+			if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection, campaign_coop):
 				GameState.set_screen(GameState.Screen.GAME)
 			return
 	if GameState.current_screen == GameState.Screen.OPTIONS:

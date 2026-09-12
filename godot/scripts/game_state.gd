@@ -64,6 +64,7 @@ var player_weapons: Array[int] = [2, 4, 1, 3]
 var player_perks: Array[int] = [1, 1, 1, 1]
 var mission_number := 0
 var challenge_number := 0
+var campaign_coop_enabled := false
 var battle_roster: Array[Dictionary] = []
 var custom_crates_enabled := true
 var custom_powerups_enabled := true
@@ -189,12 +190,13 @@ func powerups_enabled() -> bool:
 	return custom_powerups_enabled and not game_mode in [2, 4, 5, 10]
 
 
-func start_campaign(next_mission: int) -> bool:
+func start_campaign(next_mission: int, coop_enabled := false) -> bool:
 	var mission := AssetRegistry.campaign_mission(next_mission)
 	if mission.is_empty():
 		return false
 	session_kind = SessionKind.CAMPAIGN
 	mission_number = next_mission
+	campaign_coop_enabled = coop_enabled and bool(mission.get("coopAllowed", false))
 	challenge_number = 0
 	map_number = int(mission.get("mapId", 1))
 	game_mode = 1
@@ -209,6 +211,17 @@ func start_campaign(next_mission: int) -> bool:
 		"isAi": false,
 		"lives": 1 if next_mission == 13 else total_lives
 	}]
+	if campaign_coop_enabled:
+		battle_roster.append({
+			"playerNumber": 2,
+			"name": player_names[1],
+			"weaponId": 8 if next_mission == 8 else player_weapons[1],
+			"color": player_colors[1] - 1,
+			"perk": 0 if next_mission in [8, 13, 16] else player_perks[1],
+			"team": 1,
+			"isAi": false,
+			"lives": 1 if next_mission == 13 else total_lives
+		})
 	var opponents: Array = mission.get("opponents", [])
 	for opponent_value: Variant in opponents:
 		var opponent: Dictionary = opponent_value

@@ -273,7 +273,9 @@ func _apply_explosion(
 
 
 func _update_pickups(delta: float) -> void:
-	pickups = pickups.filter(func(item: ReconstructedPickup) -> bool: return is_instance_valid(item))
+	for index in range(pickups.size() - 1, -1, -1):
+		if not is_instance_valid(pickups[index]):
+			pickups.remove_at(index)
 	if GameState.crates_enabled():
 		crate_time += delta
 		if crate_time >= 350.0 / 35.0:
