@@ -110,6 +110,24 @@ func _run() -> void:
 	fighter.velocity = Vector2.ZERO
 	fighter._update_jetpack(1.0 / 35.0, true)
 	assert(fighter.jet_fuel < 10.0 and fighter.velocity.y < 0.0)
+	var invulnerability_before := fighter.invulnerability
+	fighter.grant_powerup(1)
+	assert(fighter.invisibility_time == 200.0 / 35.0)
+	assert(fighter.invulnerability == invulnerability_before)
+	fighter.grant_powerup(2)
+	assert(fighter.shield_time == 300.0 / 35.0)
+	fighter.velocity = Vector2.ZERO
+	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1])
+	assert(fighter.velocity == Vector2.ZERO)
+	fighter.shield_time = 0.0
+	fighter.invisibility_time = 0.0
+	fighter.modulate.a = 1.0
+	fighter.set_campaign_stealth(true)
+	fighter._update_effect_visuals(1.0 / 35.0)
+	assert(fighter.modulate.a < 1.0)
+	fighter.reveal_from_hit()
+	assert(fighter.stealth_reveal_time == 30.0 / 35.0)
+	fighter.set_campaign_stealth(false)
 	fighter.offhand_ammo = 3
 	assert(fighter.try_use_offhand())
 	assert(fighter.offhand_ammo == 2)
@@ -241,5 +259,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

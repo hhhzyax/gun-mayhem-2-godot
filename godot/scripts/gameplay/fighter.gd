@@ -41,6 +41,10 @@ var ammo := 0
 var fire_cooldown := 0.0
 var reload_time := 0.0
 var invulnerability := 0.0
+var shield_time := 0.0
+var invisibility_time := 0.0
+var stealth_reveal_time := 0.0
+var campaign_stealth := false
 var weapon: Dictionary = {}
 var default_weapon_id := 1
 var physics_config: Dictionary = {}
@@ -160,6 +164,10 @@ func _physics_process(delta: float) -> void:
 		if drop_through_time <= 0.0:
 			set_collision_mask_value(1, true)
 	invulnerability = maxf(0.0, invulnerability - delta)
+	shield_time = maxf(0.0, shield_time - delta)
+	invisibility_time = maxf(0.0, invisibility_time - delta)
+	stealth_reveal_time = maxf(0.0, stealth_reveal_time - delta)
+	_update_effect_visuals(delta)
 	last_hit_timer = maxf(0.0, last_hit_timer - delta)
 	speed_boost_time = maxf(0.0, speed_boost_time - delta)
 	if mini_time > 0.0:
@@ -311,7 +319,10 @@ func try_fire() -> bool:
 
 
 func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
-	if invulnerability > 0.0 or shooter == self:
+	if shooter == self:
+		return
+	reveal_from_hit()
+	if invulnerability > 0.0 or shield_time > 0.0:
 		return
 	if shooter is ReconstructedFighter:
 		last_hit_by = shooter as ReconstructedFighter
@@ -329,9 +340,10 @@ func can_receive_hit_from(shooter_node: Node) -> bool:
 
 
 func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter) -> void:
+	reveal_from_hit()
 	var difference := global_position - origin
 	var distance := maxf(30.0, difference.length())
-	var resistance := 0.35 if perk_id == 6 or invulnerability > 0.0 else 1.0
+	var resistance := 0.2 if perk_id == 6 or shield_time > 0.0 or invulnerability > 0.0 else 1.0
 	velocity += difference.normalized() * power * (220.0 / distance) * resistance
 	velocity.y -= power * (90.0 / distance) * resistance
 	if source != self:
@@ -340,7 +352,10 @@ func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter
 
 
 func apply_instagib(source: Node) -> bool:
-	if invulnerability > 0.0 or source == self:
+	if source == self:
+		return false
+	reveal_from_hit()
+	if invulnerability > 0.0 or shield_time > 0.0:
 		return false
 	if source is ReconstructedFighter:
 		last_hit_by = source as ReconstructedFighter
@@ -500,9 +515,9 @@ func grant_powerup(powerup_id: int) -> void:
 		0:
 			lives += 1
 		1:
-			invulnerability = maxf(invulnerability, 200.0 / 35.0)
+			invisibility_time = maxf(invisibility_time, 200.0 / 35.0)
 		2:
-			invulnerability = maxf(invulnerability, 300.0 / 35.0)
+			shield_time = maxf(shield_time, 300.0 / 35.0)
 		3:
 			jet_fuel = 100.0
 		5:
@@ -513,6 +528,35 @@ func grant_powerup(powerup_id: int) -> void:
 				scale *= 0.5
 			mini_time = 400.0 / 35.0
 	life_changed.emit(self)
+	queue_redraw()
+
+
+func set_campaign_stealth(enabled: bool) -> void:
+	campaign_stealth = enabled
+	stealth_reveal_time = 0.0
+	if not enabled and invisibility_time <= 0.0:
+		modulate.a = 1.0
+
+
+func reveal_from_hit() -> void:
+	if campaign_stealth:
+		stealth_reveal_time = 30.0 / 35.0
+
+
+func _update_effect_visuals(delta: float) -> void:
+	var target_alpha := 1.0
+	if invisibility_time > 0.0 or (campaign_stealth and stealth_reveal_time <= 0.0):
+		target_alpha = 0.0
+	modulate.a = move_toward(modulate.a, target_alpha, 3.5 * delta)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if shield_time <= 0.0:
+		return
+	var center := Vector2(0.0, -29.0)
+	draw_circle(center, 32.0, Color(0.2, 0.72, 1.0, 0.12))
+	draw_arc(center, 34.0, 0.0, TAU, 40, Color(0.45, 0.9, 1.0, 0.9), 3.0)
 
 
 func _maximum_air_jumps() -> int:
@@ -585,8 +629,8 @@ func force_ring_out() -> void:
 	_ring_out(true)
 
 
-func _ring_out(force: bool) -> void:
-	if (invulnerability > 0.0 and not force) or lives <= 0:
+func _ring_out(_force: bool) -> void:
+	if lives <= 0:
 		return
 	var killer := last_hit_by
 	last_hit_by = null
@@ -606,10 +650,15 @@ func _reset_for_respawn() -> void:
 	global_position = spawn_point
 	velocity = Vector2.ZERO
 	invulnerability = 100.0 / 35.0
+	shield_time = 100.0 / 35.0
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		invulnerability = 0.0
+		shield_time = 0.0
 	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
 		invulnerability = 140.0 / 35.0
+		shield_time = 140.0 / 35.0
+	invisibility_time = 0.0
+	stealth_reveal_time = 0.0
 	offhand_ammo = 5 if perk_id == 8 else 3
 	grenade_charging = false
 	grenade_charge_frames = 1.0
@@ -661,6 +710,10 @@ func status_text() -> String:
 		status += "  换弹 %.1fs" % reload_time
 	if grenade_charging:
 		status += "  手雷蓄力:%d" % roundi(grenade_charge_frames)
+	if shield_time > 0.0:
+		status += "  护盾:%.1fs" % shield_time
+	if invisibility_time > 0.0:
+		status += "  隐身:%.1fs" % invisibility_time
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and (
 		GameState.game_mode == 4 or GameState.game_mode == 10
 	):

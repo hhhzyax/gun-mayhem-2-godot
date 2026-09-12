@@ -391,7 +391,7 @@ func _apply_campaign_modifiers() -> void:
 			1.0
 		))
 		if fighter.is_ai and GameState.mission_number == 6:
-			fighter.modulate.a = 0.08
+			fighter.set_campaign_stealth(true)
 		if fighter.is_ai and GameState.mission_number == 11:
 			fighter.scale = Vector2(0.5, 0.5)
 		if fighter.is_ai and GameState.mission_number == 14:
