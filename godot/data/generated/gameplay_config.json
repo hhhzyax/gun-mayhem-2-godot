@@ -183,6 +183,49 @@
         "rightFoot": "res://assets/generated/cosmetics/base/rightFoot.png",
         "hand": "res://assets/generated/cosmetics/base/hand.png"
       },
+      "animations": {
+        "leftFoot": [
+          "res://assets/generated/cosmetics/animations/leftFoot/01.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/02.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/03.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/04.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/05.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/06.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/07.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/08.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/09.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/10.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/11.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/12.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/13.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/14.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/15.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/16.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/17.png",
+          "res://assets/generated/cosmetics/animations/leftFoot/18.png"
+        ],
+        "rightFoot": [
+          "res://assets/generated/cosmetics/animations/rightFoot/01.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/02.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/03.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/04.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/05.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/06.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/07.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/08.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/09.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/10.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/11.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/12.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/13.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/14.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/15.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/16.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/17.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/18.png",
+          "res://assets/generated/cosmetics/animations/rightFoot/19.png"
+        ]
+      },
       "shirts": [
         "res://assets/generated/cosmetics/shirts/01.png",
         "res://assets/generated/cosmetics/shirts/02.png",
@@ -2985,6 +3028,8 @@
     "perkCount": 13,
     "expectedPerkCount": 13,
     "cosmeticFrameCount": 87,
-    "expectedCosmeticFrameCount": 87
+    "expectedCosmeticFrameCount": 87,
+    "characterAnimationFrameCount": 37,
+    "expectedCharacterAnimationFrameCount": 37
   }
 }

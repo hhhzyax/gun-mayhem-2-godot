@@ -386,6 +386,30 @@ async function main(): Promise<void> {
     resolve(spriteRoot, "DefineSprite_" + part.sourceId, "1.png"),
     resolve(baseAssetRoot, part.key + ".png")
   )));
+  const animationDefinitions = [
+    { key: "leftFoot", sourceId: 292, count: 18 },
+    { key: "rightFoot", sourceId: 149, count: 19 }
+  ] as const;
+  const animationAssets: Record<string, string[]> = {};
+  for (const definition of animationDefinitions) {
+    const outputDirectory = resolve(cosmeticRoot, "animations", definition.key);
+    await mkdir(outputDirectory, { recursive: true });
+    animationAssets[definition.key] = Array.from(
+      { length: definition.count },
+      (_unused, index) =>
+        "res://assets/generated/cosmetics/animations/" +
+        definition.key +
+        "/" +
+        String(index + 1).padStart(2, "0") +
+        ".png"
+    );
+    await Promise.all(animationAssets[definition.key]!.map((outputPath, index) =>
+      copyFile(
+        resolve(spriteRoot, "DefineSprite_" + definition.sourceId, (index + 1) + ".png"),
+        resolve(projectRoot, "godot", outputPath.replace("res://", ""))
+      )
+    ));
+  }
   const runtimeAssets = {
     player: "res://assets/generated/gameplay/player.png",
     bullets: {
@@ -402,6 +426,7 @@ async function main(): Promise<void> {
         part.key,
         "res://assets/generated/cosmetics/base/" + part.key + ".png"
       ])),
+      animations: animationAssets,
       ...cosmeticAssets
     },
     maps: Array.from(
@@ -493,6 +518,13 @@ async function main(): Promise<void> {
     .reduce((total, entries) => total + entries.length, 0);
   validation.passed = validation.passed && cosmeticFrameCount === 87;
   Object.assign(validation, { cosmeticFrameCount, expectedCosmeticFrameCount: 87 });
+  const characterAnimationFrameCount = Object.values(animationAssets)
+    .reduce((total, entries) => total + entries.length, 0);
+  validation.passed = validation.passed && characterAnimationFrameCount === 37;
+  Object.assign(validation, {
+    characterAnimationFrameCount,
+    expectedCharacterAnimationFrameCount: 37
+  });
   const output = {
     schemaVersion: 1,
     source: {

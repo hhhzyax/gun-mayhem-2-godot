@@ -26,6 +26,8 @@ func _run() -> void:
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("shirts", []).size() == 27)
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("hats", []).size() == 48)
 	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("eyes", []).size() == 12)
+	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("animations", {}).get("leftFoot", []).size() == 18)
+	assert(AssetRegistry.gameplay_config.get("assets", {}).get("cosmetics", {}).get("animations", {}).get("rightFoot", []).size() == 19)
 	assert(AssetRegistry.perk(11).get("description") == "无限的手枪弹药，不需要续子弹")
 	assert(InputMap.has_action("p3_fire"))
 	assert(InputMap.has_action("p4_special"))
@@ -77,6 +79,8 @@ func _run() -> void:
 	var fighter := battle.fighters[0]
 	assert(fighter.shirt_id == 27 and fighter.hat_id == 48 and fighter.eyes_id == 12)
 	assert(fighter.get_node("BodyLayers/Shirt").texture != null)
+	fighter._set_foot_animation_frame(7)
+	assert(fighter.get_node("BodyLayers/SkinParts/LeftFoot").texture != null)
 	fighter.perk_id = 11
 	fighter.equip_weapon(1)
 	assert(fighter.ammo == 9999)
@@ -237,5 +241,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=3 challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

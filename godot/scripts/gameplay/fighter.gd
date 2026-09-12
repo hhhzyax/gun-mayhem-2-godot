@@ -60,12 +60,15 @@ var jump_latched := false
 var grenade_charging := false
 var grenade_charge_frames := 1.0
 var drop_through_time := 0.0
+var foot_animation_frame := 0.0
 var speed_boost_time := 0.0
 var mini_time := 0.0
 var scale_before_mini := Vector2.ONE
 
 @onready var body_layers: Node2D = $BodyLayers
 @onready var skin_parts: Node2D = $BodyLayers/SkinParts
+@onready var left_foot_sprite: Sprite2D = $BodyLayers/SkinParts/LeftFoot
+@onready var right_foot_sprite: Sprite2D = $BodyLayers/SkinParts/RightFoot
 @onready var shirt_sprite: Sprite2D = $BodyLayers/Shirt
 @onready var eyes_sprite: Sprite2D = $BodyLayers/Eyes
 @onready var hat_sprite: Sprite2D = $BodyLayers/Hat
@@ -237,6 +240,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	body_layers.scale.x = 0.8 * facing
 	$GunPivot.scale.x = facing
+	_update_character_animation(delta)
 
 
 func set_ai_targets(candidates: Array[ReconstructedFighter]) -> void:
@@ -454,6 +458,41 @@ func _set_sprite_texture(sprite: Sprite2D, resource_path: String) -> void:
 	var texture := load(resource_path) as Texture2D
 	if texture != null:
 		sprite.texture = texture
+
+
+func _update_character_animation(delta: float) -> void:
+	var walking := is_on_floor() and absf(velocity.x) > 105.0
+	if walking:
+		foot_animation_frame += delta * 35.0
+	else:
+		foot_animation_frame = 0.0
+	_set_foot_animation_frame(floori(foot_animation_frame))
+	var target_rotation := 0.0
+	var response := 1.5
+	if velocity.y <= -70.0:
+		target_rotation = deg_to_rad(80.0)
+		response = 3.0
+	elif velocity.y >= 70.0:
+		target_rotation = deg_to_rad(-10.0)
+		response = 3.0
+	var blend := 1.0 - pow(1.0 - 1.0 / response, delta * 35.0)
+	left_foot_sprite.rotation = lerp_angle(left_foot_sprite.rotation, target_rotation, blend)
+	right_foot_sprite.rotation = lerp_angle(right_foot_sprite.rotation, target_rotation, blend)
+
+
+func _set_foot_animation_frame(frame_index: int) -> void:
+	var animations: Dictionary = AssetRegistry.gameplay_config.get("assets", {}).get(
+		"cosmetics", {}
+	).get("animations", {})
+	_set_animation_frame(left_foot_sprite, animations.get("leftFoot", []), frame_index)
+	_set_animation_frame(right_foot_sprite, animations.get("rightFoot", []), frame_index)
+
+
+func _set_animation_frame(sprite: Sprite2D, paths_value: Variant, frame_index: int) -> void:
+	var paths: Array = paths_value if paths_value is Array else []
+	if paths.is_empty():
+		return
+	_set_sprite_texture(sprite, String(paths[wrapi(frame_index, 0, paths.size())]))
 
 
 func grant_powerup(powerup_id: int) -> void:
