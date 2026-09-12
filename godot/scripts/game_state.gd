@@ -204,7 +204,7 @@ func start_campaign(next_mission: int) -> bool:
 		"name": player_names[0],
 		"weaponId": 8 if next_mission == 8 else player_weapons[0],
 		"color": player_colors[0] - 1,
-		"perk": 0 if next_mission == 16 else player_perks[0],
+		"perk": 0 if next_mission in [8, 13, 16] else player_perks[0],
 		"team": 1,
 		"isAi": false,
 		"lives": 1 if next_mission == 13 else total_lives

@@ -63,6 +63,21 @@ func _run() -> void:
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
 	assert(find_children("*", "ReconstructedGrenade", true, false).size() > 0)
+	fighter.perk_id = 10
+	fighter.offhand_ammo = 3
+	assert(fighter.try_use_offhand())
+	var duck_grenades := find_children("*", "ReconstructedGrenade", true, false).filter(
+		func(item: ReconstructedGrenade) -> bool: return item.grenade_kind == "duck"
+	)
+	assert(duck_grenades.size() == 1)
+	assert(is_equal_approx(duck_grenades[0].fuse, 80.0 / 35.0))
+	fighter.perk_id = 13
+	fighter.offhand_ammo = 3
+	var self_explosion_lives := fighter.lives
+	assert(fighter.try_use_offhand())
+	assert(fighter.lives == self_explosion_lives - 1)
+	assert(fighter.offhand_ammo == 3)
+	assert(fighter.weapon_id == fighter.default_weapon_id)
 	var instant_scene := load("res://scenes/gameplay/bullet.tscn") as PackedScene
 	var instant := instant_scene.instantiate() as ReconstructedBullet
 	battle.add_child(instant)
@@ -137,6 +152,7 @@ func _run() -> void:
 	add_child(one_life_mission)
 	await get_tree().process_frame
 	assert(one_life_mission.fighters[0].lives == 1)
+	assert(one_life_mission.fighters[0].perk_id == 0)
 	assert(one_life_mission.fighters[1].lives == 5)
 	one_life_mission.queue_free()
 	await get_tree().process_frame

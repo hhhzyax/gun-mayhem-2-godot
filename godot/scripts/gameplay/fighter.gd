@@ -17,7 +17,8 @@ signal offhand_used(
 	origin: Vector2,
 	initial_velocity: Vector2,
 	fuse: float,
-	blast_power: float
+	blast_power: float,
+	offhand_kind: String
 )
 
 @export var player_number := 1
@@ -37,6 +38,7 @@ var ammo := 0
 var fire_cooldown := 0.0
 var invulnerability := 0.0
 var weapon: Dictionary = {}
+var default_weapon_id := 1
 var physics_config: Dictionary = {}
 var ai_target: ReconstructedFighter
 var ai_move_axis := 0.0
@@ -64,6 +66,7 @@ func _ready() -> void:
 	collision_mask = 1
 	spawn_point = global_position
 	physics_config = AssetRegistry.physics_config()
+	default_weapon_id = weapon_id
 	equip_weapon(weapon_id)
 	body_sprite.modulate = tint
 	name_label.text = display_name if not display_name.is_empty() else "P%d" % player_number
@@ -84,6 +87,7 @@ func configure(
 	spawn_point = next_spawn
 	tint = next_tint
 	weapon_id = next_weapon_id
+	default_weapon_id = next_weapon_id
 	is_ai = next_is_ai
 	display_name = next_display_name
 	team_number = next_team_number if next_team_number > 0 else next_player_number
@@ -304,25 +308,34 @@ func apply_instagib(source: Node) -> bool:
 func try_use_offhand() -> bool:
 	if offhand_ammo <= 0:
 		return false
+	if GameState.session_kind == GameState.SessionKind.CUSTOM:
+		if GameState.game_mode == 2:
+			return false
+		if GameState.game_mode in [4, 10] and not perk_id in [10, 13]:
+			return false
 	var initial_velocity := Vector2(facing * 350.0, -300.0)
 	var fuse := 1.6
 	var power := 45.0
+	var offhand_kind := "grenade"
 	if perk_id == 10:
-		initial_velocity = Vector2(facing * 120.0, -80.0)
-		fuse = 3.0
-		power = 58.0
+		offhand_kind = "duck"
+		initial_velocity = Vector2(facing * (70.0 + absf(velocity.x) * 1.8), -175.0)
+		fuse = 80.0 / 35.0
+		power = 56.25
 	elif perk_id == 13:
+		offhand_kind = "self_explosion"
 		initial_velocity = Vector2.ZERO
-		fuse = 0.01
+		fuse = 0.0
 		power = 72.0
-	if offhand_ammo < 9999:
+	if perk_id != 13 and offhand_ammo < 9999:
 		offhand_ammo -= 1
 	offhand_used.emit(
 		self,
 		global_position + Vector2(facing * 24.0, -32.0),
 		initial_velocity,
 		fuse,
-		power
+		power,
+		offhand_kind
 	)
 	life_changed.emit(self)
 	return true
@@ -360,7 +373,15 @@ func grant_powerup(powerup_id: int) -> void:
 
 
 func ring_out() -> void:
-	if invulnerability > 0.0 or lives <= 0:
+	_ring_out(false)
+
+
+func force_ring_out() -> void:
+	_ring_out(true)
+
+
+func _ring_out(force: bool) -> void:
+	if (invulnerability > 0.0 and not force) or lives <= 0:
 		return
 	var killer := last_hit_by
 	last_hit_by = null
@@ -373,9 +394,38 @@ func ring_out() -> void:
 		hide()
 		set_physics_process(false)
 		return
+	_reset_for_respawn()
+
+
+func _reset_for_respawn() -> void:
 	global_position = spawn_point
 	velocity = Vector2.ZERO
-	invulnerability = 1.25
+	invulnerability = 100.0 / 35.0
+	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
+		invulnerability = 0.0
+	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
+		invulnerability = 140.0 / 35.0
+	offhand_ammo = 5 if perk_id == 8 else 3
+	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
+		offhand_ammo = 99999 if GameState.challenge_number in [6, 7] else 0
+	elif GameState.session_kind == GameState.SessionKind.CAMPAIGN and GameState.mission_number == 8:
+		offhand_ammo = 99999
+	jet_fuel = 100.0 if (
+		GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11
+	) else 0.0
+	speed_boost_time = 0.0
+	if mini_time > 0.0:
+		scale = scale_before_mini
+	mini_time = 0.0
+	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 2:
+		equip_weapon(9)
+	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode in [4, 10]:
+		var sequence := GameState.gun_game_sequence()
+		equip_weapon(sequence[clampi(current_level - 1, 0, sequence.size() - 1)])
+	elif perk_id == 9:
+		equip_weapon(randi_range(10, 66))
+	else:
+		equip_weapon(default_weapon_id)
 
 
 func advance_gun_game(sequence: Array[int]) -> bool:
