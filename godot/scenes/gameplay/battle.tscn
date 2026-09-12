@@ -34,3 +34,49 @@ theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
+
+[node name="PauseOverlay" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="Shade" type="ColorRect" parent="PauseOverlay"]
+offset_right = 900.0
+offset_bottom = 600.0
+color = Color(0, 0, 0, 0.62)
+
+[node name="PausePanel" type="PanelContainer" parent="PauseOverlay"]
+offset_left = 300.0
+offset_top = 170.0
+offset_right = 600.0
+offset_bottom = 430.0
+self_modulate = Color(0.08, 0.1, 0.14, 0.96)
+
+[node name="PauseButtons" type="VBoxContainer" parent="PauseOverlay/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="PauseOverlay/PausePanel/PauseButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.12, 1)
+theme_override_font_sizes/font_size = 34
+text = "游戏暂停"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="PauseOverlay/PausePanel/PauseButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Esc / 空格继续"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="PauseOverlay/PausePanel/PauseButtons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "继续"
+
+[node name="Exit" type="Button" parent="PauseOverlay/PausePanel/PauseButtons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "退出对局"

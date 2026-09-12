@@ -54,13 +54,21 @@ var pickups: Array[ReconstructedPickup] = []
 var crate_time := 200.0 / 35.0
 var powerup_time := 0.0
 var powerup_friend_count := 0
+var battle_paused := false
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
+@onready var pause_overlay: CanvasLayer = $PauseOverlay
+@onready var pause_resume_button: Button = $PauseOverlay/PausePanel/PauseButtons/Resume
+@onready var pause_exit_button: Button = $PauseOverlay/PausePanel/PauseButtons/Exit
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_overlay.visible = false
+	pause_resume_button.pressed.connect(_resume_battle)
+	pause_exit_button.pressed.connect(_exit_battle)
 	map_number = GameState.map_number
 	_set_map(map_number)
 	for entry: Dictionary in GameState.battle_roster_entries():
@@ -94,7 +102,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if round_finished:
+	if battle_paused or round_finished:
 		return
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		challenge_elapsed += _delta
@@ -173,6 +181,7 @@ func _spawn_fighter(
 	eyes_id := 1
 ) -> void:
 	var fighter := FIGHTER_SCENE.instantiate() as ReconstructedFighter
+	fighter.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(fighter)
 	fighter.configure(
 		player_number,
@@ -209,6 +218,7 @@ func _on_fighter_fired(
 				-7.0 + 14.0 * float(pellet) / float(pellet_count - 1)
 			)
 		var bullet := BULLET_SCENE.instantiate() as ReconstructedBullet
+		bullet.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(bullet)
 		var texture_key := projectile_type
 		if texture_key == "pellet":
@@ -247,6 +257,7 @@ func _on_fighter_offhand_used(
 		shooter.force_ring_out()
 		return
 	var grenade := GRENADE_SCENE.instantiate() as ReconstructedGrenade
+	grenade.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(grenade)
 	grenade.launch(origin, initial_velocity, shooter, fuse, blast_power, offhand_kind)
 	grenade.exploded.connect(_on_grenade_exploded)
@@ -332,6 +343,7 @@ func spawn_powerup(at_position := Vector2.INF, forced_id := -1) -> Reconstructed
 
 func _spawn_pickup(kind: String, spawn_position: Vector2, powerup_id: int) -> ReconstructedPickup:
 	var pickup := PICKUP_SCENE.instantiate() as ReconstructedPickup
+	pickup.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(pickup)
 	pickup.configure(kind, spawn_position, powerup_id)
 	pickup.collected.connect(_on_pickup_collected)
@@ -510,6 +522,7 @@ func _spawn_next_challenge_wave() -> void:
 	for point_value: Variant in points:
 		var point: Dictionary = point_value
 		var target := CHALLENGE_TARGET_SCENE.instantiate() as ReconstructedChallengeTarget
+		target.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(target)
 		target.configure(
 			Vector2(float(point.get("x", 450.0)), float(point.get("y", 300.0))),
@@ -584,6 +597,52 @@ func _set_map(next_map: int) -> void:
 	if map_number <= maps.size():
 		map_visual.texture = load(String(maps[map_number - 1])) as Texture2D
 	_rebuild_map_platforms()
+
+
+func set_battle_paused(next_paused: bool) -> void:
+	if battle_paused == next_paused:
+		return
+	battle_paused = next_paused
+	pause_overlay.visible = battle_paused
+	get_tree().paused = battle_paused
+	if battle_paused:
+		pause_resume_button.grab_focus()
+
+
+func _resume_battle() -> void:
+	set_battle_paused(false)
+
+
+func _return_screen() -> GameState.Screen:
+	match GameState.session_kind:
+		GameState.SessionKind.CAMPAIGN:
+			return GameState.Screen.CAMPAIGN
+		GameState.SessionKind.CHALLENGE:
+			return GameState.Screen.CHALLENGES
+		_:
+			return GameState.Screen.CUSTOM_GAME
+
+
+func _exit_battle() -> void:
+	set_battle_paused(false)
+	GameState.set_screen(_return_screen())
+
+
+func _exit_tree() -> void:
+	if battle_paused:
+		get_tree().paused = false
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if not event.keycode in [KEY_ESCAPE, KEY_SPACE]:
+		return
+	if GameState.session_kind == GameState.SessionKind.CHALLENGE or round_finished:
+		_exit_battle()
+	else:
+		set_battle_paused(not battle_paused)
+	get_viewport().set_input_as_handled()
 
 
 func _random_spawn_point() -> Vector2:

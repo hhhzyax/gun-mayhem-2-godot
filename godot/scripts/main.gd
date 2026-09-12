@@ -79,7 +79,7 @@ func _on_screen_changed(screen: int) -> void:
 		add_child(battle)
 		status_label.text = (
 			"P1：方向键移动 / Z射击　"
-			+ "P2默认AI　Q/E地图　[/]武器　Esc返回"
+			+ "P2默认AI　Q/E地图　[/]武器　Esc/空格暂停"
 		)
 	else:
 		AudioService.play_music_key("music222.mp3")
