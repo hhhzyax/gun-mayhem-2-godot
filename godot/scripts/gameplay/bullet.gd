@@ -5,7 +5,7 @@ var travel_velocity := Vector2.ZERO
 var power := 1.0
 var shooter: Node
 var team := 0
-var lifetime := 2.0
+var lifetime := -1.0
 var projectile_type := "normal"
 
 
@@ -24,7 +24,7 @@ func launch(
 	texture_path: String,
 	next_projectile_type := "normal",
 	next_speed := 875.0,
-	next_lifetime := 2.0
+	next_lifetime := -1.0
 ) -> void:
 	global_position = origin
 	power = next_power
@@ -41,8 +41,11 @@ func launch(
 
 func _physics_process(delta: float) -> void:
 	global_position += travel_velocity * delta
-	lifetime -= delta
-	if lifetime <= 0.0 or not Rect2(-100, -100, 1100, 800).has_point(global_position):
+	if lifetime >= 0.0:
+		lifetime -= delta
+		if lifetime <= 0.0:
+			queue_free()
+	if global_position.x < -600.0 or global_position.x > 1500.0:
 		queue_free()
 
 

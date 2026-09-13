@@ -327,6 +327,15 @@ func _run() -> void:
 	assert(fighter.offhand_ammo == 3)
 	assert(fighter.weapon_id == fighter.default_weapon_id)
 	var instant_scene := load("res://scenes/gameplay/bullet.tscn") as PackedScene
+	fighter.facing = 1.0
+	fighter.mini_time = 0.0
+	assert(fighter._projectile_origin("normal") - fighter.global_position == Vector2(23.0, -38.0))
+	assert(fighter._projectile_origin("minigun") - fighter.global_position == Vector2(23.0, -25.0))
+	fighter.mini_time = 1.0
+	assert((
+		fighter._projectile_origin("normal") - fighter.global_position
+	).is_equal_approx(Vector2(13.8, -22.8)))
+	fighter.mini_time = 0.0
 	battle._on_fighter_fired(
 		fighter,
 		Vector2(450.0, -300.0),
@@ -360,6 +369,7 @@ func _run() -> void:
 	var instant := instant_scene.instantiate() as ReconstructedBullet
 	battle.add_child(instant)
 	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
+	assert(instant.lifetime < 0.0)
 	var instant_target := battle.fighters[1]
 	instant_target.shield_time = 1.0
 	instant_target.velocity = Vector2.ZERO
@@ -369,6 +379,11 @@ func _run() -> void:
 	assert(instant_target.lives == target_lives)
 	assert(is_equal_approx(instant_target.velocity.x, 875.0))
 	assert(fighter.shots_hit == instagib_hits + 1)
+	var boundary_bullet := instant_scene.instantiate() as ReconstructedBullet
+	battle.add_child(boundary_bullet)
+	boundary_bullet.launch(Vector2(1499.0, -300.0), Vector2.RIGHT, 25.0, fighter, "")
+	boundary_bullet._physics_process(1.0 / 35.0)
+	assert(boundary_bullet.is_queued_for_deletion())
 	instant_target.shield_time = 0.0
 	assert(instant_target.apply_instagib(fighter, Vector2.RIGHT, 25.0))
 	assert(instant_target.lives == target_lives - 1)
@@ -490,5 +505,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

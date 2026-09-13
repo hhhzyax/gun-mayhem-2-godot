@@ -256,7 +256,7 @@ func _on_fighter_fired(
 				7.0 if projectile_type == "minigun" else 3.0
 			)
 		var projectile_speed := 875.0
-		var projectile_lifetime := 2.0
+		var projectile_lifetime := -1.0
 		if projectile_type == "pellet":
 			projectile_speed = float(randi_range(22, 27)) * 35.0
 			projectile_lifetime = (10.0 if shot_power >= 7.0 else 12.0) / 35.0

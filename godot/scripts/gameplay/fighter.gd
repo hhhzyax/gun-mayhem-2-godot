@@ -347,13 +347,29 @@ func try_fire() -> bool:
 	fire_cooldown = float(weapon.get("rateOfFireFrames", 10)) / 35.0
 	var recoil := 0.0 if perk_id == 5 else float(weapon.get("recoil", 0.0))
 	velocity.x -= facing * recoil * 35.0
-	var muzzle := global_position + Vector2(34.0 * facing, -24.0)
+	var projectile_type := String(fired_weapon.get("projectileType", "normal"))
+	var muzzle := _projectile_origin(projectile_type)
 	fired.emit(self, muzzle, Vector2(facing, 0.0), fired_weapon)
 	AudioService.play_weapon(fired_weapon)
 	if ammo <= 0:
 		_handle_depleted_weapon()
 	life_changed.emit(self)
 	return true
+
+
+func _projectile_origin(projectile_type: String) -> Vector2:
+	var height := 25.0 if projectile_type == "minigun" else 38.0
+	var size_multiplier := 1.0
+	if mini_time > 0.0 or (
+		GameState.session_kind == GameState.SessionKind.CAMPAIGN
+		and GameState.mission_number == 11
+		and is_ai
+	):
+		size_multiplier = 0.6
+	return global_position + Vector2(
+		23.0 * facing * size_multiplier,
+		-height * size_multiplier
+	)
 
 
 func apply_hit(
