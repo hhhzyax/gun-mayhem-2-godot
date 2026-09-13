@@ -3,6 +3,13 @@ extends Node2D
 const BATTLE_SCENE := preload("res://scenes/gameplay/battle.tscn")
 const CUSTOM_MAP_TEXTURE := preload("res://assets/generated/screens/custom_map.png")
 const CAMPAIGN_SELECT_TEXTURE := preload("res://assets/generated/screens/campaign_select.png")
+const ARMORY_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/generated/screens/armory_1.png"),
+	preload("res://assets/generated/screens/armory_2.png"),
+	preload("res://assets/generated/screens/armory_3.png"),
+	preload("res://assets/generated/screens/armory_4.png"),
+	preload("res://assets/generated/screens/armory_5.png")
+]
 const SCREEN_TEXTURES: Dictionary = {
 	GameState.Screen.MAIN_MENU: preload("res://assets/generated/main_menu.png"),
 	GameState.Screen.CHALLENGES: preload("res://assets/generated/screens/challenges.png"),
@@ -34,6 +41,7 @@ var custom_lives := 10
 var custom_setup_page := 0
 var profile_player_index := 0
 var armory_weapon_id := 1
+var armory_category := 0
 const CUSTOM_MODE_NAMES: Dictionary = {
 	1: "个人自由战",
 	2: "单挑模式",
@@ -63,6 +71,13 @@ const CHALLENGE_DESCRIPTIONS: Array[String] = [
 	"使用指定狙击枪完成全部目标波次。武器箱和强化已禁用。",
 	"使用无限副手炸药尽快摧毁所有目标。",
 	"尽快触碰并收集所有目标武器箱。"
+]
+const ARMORY_WEAPON_IDS: Array = [
+	[67, 68, 69, 70, 71, 24, 25, 26, 27, 28, 12, 19, 21, 22, 23, 30, 29, 31, 32],
+	[77, 78, 79, 80, 81, 11, 14, 16, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43],
+	[82, 83, 84, 85, 86, 13, 15, 18, 44, 45, 49, 46, 47, 48, 50, 51, 52, 53, 54],
+	[72, 73, 74, 75, 76, 10, 17, 20, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66],
+	[55, 9, 1, 2, 3, 4, 5, 6, 7]
 ]
 
 
@@ -98,6 +113,8 @@ func _on_screen_changed(screen: int) -> void:
 		background.texture = CUSTOM_MAP_TEXTURE
 	elif screen == GameState.Screen.CAMPAIGN and campaign_page == 0:
 		background.texture = CAMPAIGN_SELECT_TEXTURE
+	elif screen == GameState.Screen.ARMORY:
+		background.texture = ARMORY_TEXTURES[armory_category]
 	background.position = Vector2(450.0, 300.0)
 	background.scale = (
 		Vector2(0.6795, 0.6795)
@@ -111,6 +128,7 @@ func _on_screen_changed(screen: int) -> void:
 		GameState.Screen.CHALLENGES,
 		GameState.Screen.CUSTOM_GAME,
 		GameState.Screen.CREDITS,
+		GameState.Screen.ARMORY,
 		GameState.Screen.PLAYER_SETUP,
 		GameState.Screen.GAME
 	]
@@ -162,12 +180,7 @@ func _rebuild_navigation(screen: int) -> void:
 		GameState.Screen.PLAYER_SETUP:
 			_add_player_setup_controls()
 		GameState.Screen.ARMORY:
-			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
-			_add_navigation_button("下一位玩家", _change_profile_player.bind(1))
-			_add_navigation_button("上一把武器", _change_armory_weapon.bind(-1))
-			_add_navigation_button("下一把武器", _change_armory_weapon.bind(1))
-			_add_navigation_button("装备给当前玩家", _equip_armory_weapon)
-			_add_back_button()
+			_add_armory_controls()
 		GameState.Screen.GAME:
 			pass
 		GameState.Screen.CREDITS:
@@ -343,6 +356,50 @@ func _add_challenge_controls() -> void:
 	_add_hotspot(Rect2(614, 537, 265, 40), _navigate_to.bind(GameState.Screen.MAIN_MENU), "回到菜单")
 
 
+func _add_armory_controls() -> void:
+	var category_rectangles: Array[Rect2] = [
+		Rect2(40, 91, 156, 55), Rect2(204, 91, 156, 55),
+		Rect2(367, 91, 157, 55), Rect2(532, 91, 157, 55),
+		Rect2(697, 91, 158, 55)
+	]
+	_add_selection_highlight(category_rectangles[armory_category].grow(2.0))
+	for index in 5:
+		_add_hotspot(category_rectangles[index], _select_armory_category.bind(index), "武器分类 %d" % (index + 1))
+	var ids: Array = ARMORY_WEAPON_IDS[armory_category]
+	for index in ids.size():
+		var rectangle: Rect2
+		if armory_category == 4:
+			var other_centers: Array[int] = [190, 266, 385, 444, 503, 562, 621, 680, 740]
+			rectangle = Rect2(other_centers[index] - 35, 229, 70, 72)
+		else:
+			rectangle = Rect2(76 + (index % 10) * 77, 186 + (index / 10) * 92, 70, 72)
+		var weapon_id := int(ids[index])
+		if weapon_id == armory_weapon_id:
+			_add_selection_highlight(rectangle.grow(2.0))
+		_add_hotspot(rectangle, _select_armory_weapon.bind(weapon_id), "武器 %d" % weapon_id)
+	var weapon := AssetRegistry.weapon(armory_weapon_id)
+	var details := "%s\n伤害 %d　射速 %d 帧　弹匣 %d\n火力 %d　后坐力 %s　重量 %s" % [
+		String(weapon.get("displayName", "")),
+		int(weapon.get("firepower", 0)),
+		int(weapon.get("rateOfFireFrames", 0)),
+		int(weapon.get("magazineSize", 0)),
+		int(weapon.get("blowback", 0)),
+		str(weapon.get("recoil", 0)),
+		str(weapon.get("weight", 0))
+	]
+	_add_solid_label(Rect2(219, 385, 452, 132), details, Color(0.55, 0.55, 0.55), 16)
+	var preview := TextureRect.new()
+	preview.position = Vector2(579, 405)
+	preview.size = Vector2(65, 50)
+	preview.texture = load(String(weapon.get("assetPath", "")))
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(preview)
+	_add_hotspot(Rect2(559, 446, 78, 58), _start_armory_test, "测试武器 %d" % armory_weapon_id)
+	_add_hotspot(Rect2(614, 537, 265, 40), _navigate_to.bind(GameState.Screen.MAIN_MENU), "回到菜单")
+
+
 func _add_solid_label(
 	rectangle: Rect2,
 	text: String,
@@ -490,6 +547,7 @@ func _add_back_button() -> void:
 func _navigate_to(screen: int) -> void:
 	if screen == GameState.Screen.ARMORY:
 		armory_weapon_id = SaveService.player_weapons[profile_player_index]
+		armory_category = _armory_category_for_weapon(armory_weapon_id)
 	GameState.set_screen(screen as GameState.Screen)
 
 
@@ -648,6 +706,35 @@ func _select_challenge(challenge_id: int) -> void:
 	challenge_selection = clampi(challenge_id, 1, 7)
 	_update_screen_help(GameState.Screen.CHALLENGES)
 	_rebuild_navigation(GameState.Screen.CHALLENGES)
+
+
+func _armory_category_for_weapon(weapon_id: int) -> int:
+	for index in ARMORY_WEAPON_IDS.size():
+		if weapon_id in ARMORY_WEAPON_IDS[index]:
+			return index
+	return 4
+
+
+func _select_armory_category(category: int) -> void:
+	armory_category = clampi(category, 0, ARMORY_TEXTURES.size() - 1)
+	var ids: Array = ARMORY_WEAPON_IDS[armory_category]
+	if not armory_weapon_id in ids:
+		armory_weapon_id = int(ids[0])
+	background.texture = ARMORY_TEXTURES[armory_category]
+	_update_screen_help(GameState.Screen.ARMORY)
+	_rebuild_navigation(GameState.Screen.ARMORY)
+
+
+func _select_armory_weapon(weapon_id: int) -> void:
+	if weapon_id in ARMORY_WEAPON_IDS[armory_category]:
+		armory_weapon_id = weapon_id
+		_update_screen_help(GameState.Screen.ARMORY)
+		_rebuild_navigation(GameState.Screen.ARMORY)
+
+
+func _start_armory_test() -> void:
+	GameState.configure_weapon_test(armory_weapon_id)
+	GameState.set_screen(GameState.Screen.GAME)
 
 
 func _start_selected_challenge() -> void:

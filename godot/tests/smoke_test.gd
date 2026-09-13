@@ -561,10 +561,28 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(not navigation_panel.visible)
 	assert(hotspots.get_child_count() == 1)
+	GameState.set_screen(GameState.Screen.ARMORY)
+	await get_tree().process_frame
+	assert(not navigation_panel.visible)
+	main._select_armory_category(4)
+	await get_tree().process_frame
+	assert(main.background.texture.resource_path.ends_with("armory_5.png"))
+	main._select_armory_weapon(55)
+	assert(main.armory_weapon_id == 55)
+	main._start_armory_test()
+	await get_tree().process_frame
+	assert(GameState.session_kind == GameState.SessionKind.WEAPON_TEST)
+	assert(GameState.map_number == 13)
+	assert(GameState.battle_roster_entries()[0].get("weaponId") == 55)
+	assert(not GameState.crates_enabled())
+	assert(not GameState.powerups_enabled())
+	assert(main.battle._return_screen() == GameState.Screen.ARMORY)
+	GameState.set_screen(GameState.Screen.ARMORY)
+	await get_tree().process_frame
 	GameState.configure_custom_battle(1, 1, 10, 3, 4)
 	var local_roster := GameState.battle_roster_entries()
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=original-armory+weapon-test+original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

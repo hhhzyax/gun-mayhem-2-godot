@@ -154,6 +154,34 @@ export function cropRgbaPng(image: RgbaPng, rectangle: CropRectangle): RgbaPng {
   return { width, height, pixels };
 }
 
+export function blitRgbaPng(
+  destination: RgbaPng,
+  source: RgbaPng,
+  sourceRectangle: CropRectangle,
+  targetX: number,
+  targetY: number
+): void {
+  const { x, y, width, height } = sourceRectangle;
+  if (
+    x < 0 || y < 0 || width <= 0 || height <= 0 ||
+    x + width > source.width || y + height > source.height ||
+    targetX < 0 || targetY < 0 ||
+    targetX + width > destination.width || targetY + height > destination.height
+  ) {
+    throw new Error("PNG blit rectangle is outside the source or destination");
+  }
+  for (let row = 0; row < height; row += 1) {
+    const sourceStart = ((y + row) * source.width + x) * 4;
+    const targetStart = ((targetY + row) * destination.width + targetX) * 4;
+    source.pixels.copy(
+      destination.pixels,
+      targetStart,
+      sourceStart,
+      sourceStart + width * 4
+    );
+  }
+}
+
 export function cropPng(input: Uint8Array, rectangle: CropRectangle): Buffer {
   return encodeRgbaPng(cropRgbaPng(decodeRgbaPng(input), rectangle));
 }

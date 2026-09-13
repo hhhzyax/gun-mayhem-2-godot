@@ -16,6 +16,14 @@
       "width": 4096,
       "height": 1425,
       "sha256": "a3901c6880bf3fd2caf573815a080f7e785f8582f860c6b5233a1396e13e9780"
+    },
+    {
+      "id": "armory",
+      "path": "reverse/raw/sprites/DefineSprite_1478/1.png",
+      "symbolId": 1478,
+      "width": 4415,
+      "height": 610,
+      "sha256": "8dbd5afa3e7b38f1f6f9f8c4a872595449c366cf7ea4b0406c32821f868755a3"
     }
   ],
   "pages": [
@@ -68,10 +76,80 @@
       "height": 600,
       "output": "godot/assets/generated/screens/campaign.png",
       "sha256": "37602a32e3a5a52f52508ce17e59f9dfdc335bdaf5cedc3d94bae30cc8020ef4"
+    },
+    {
+      "id": "armory_1",
+      "sourceId": "armory",
+      "x": 2658,
+      "y": 5,
+      "width": 900,
+      "height": 600,
+      "boardSourceX": 5,
+      "boardSourceY": 168,
+      "boardTargetX": 47,
+      "boardTargetY": 163,
+      "output": "godot/assets/generated/screens/armory_1.png",
+      "sha256": "5cef584999c8903511fd41741373941fa4569a3ccd5a3e2eb65126b012e89dab"
+    },
+    {
+      "id": "armory_2",
+      "sourceId": "armory",
+      "x": 2658,
+      "y": 5,
+      "width": 900,
+      "height": 600,
+      "boardSourceX": 905,
+      "boardSourceY": 168,
+      "boardTargetX": 47,
+      "boardTargetY": 163,
+      "output": "godot/assets/generated/screens/armory_2.png",
+      "sha256": "0a82d347fae0f0a57c9ee49ab3159e5681929fa258fb16d1d0f310d68a230e54"
+    },
+    {
+      "id": "armory_3",
+      "sourceId": "armory",
+      "x": 2658,
+      "y": 5,
+      "width": 900,
+      "height": 600,
+      "boardSourceX": 1805,
+      "boardSourceY": 168,
+      "boardTargetX": 47,
+      "boardTargetY": 163,
+      "output": "godot/assets/generated/screens/armory_3.png",
+      "sha256": "8687453f3125b8c1596fd23a8ca5119db0450a3b3e376fb65ce5f98b8d75d353"
+    },
+    {
+      "id": "armory_4",
+      "sourceId": "armory",
+      "x": 2658,
+      "y": 5,
+      "width": 900,
+      "height": 600,
+      "boardSourceX": 2705,
+      "boardSourceY": 168,
+      "boardTargetX": 47,
+      "boardTargetY": 163,
+      "output": "godot/assets/generated/screens/armory_4.png",
+      "sha256": "d29a6e07dc03602e32e1b2b95219474a64a9065a7fe335b318f16e269e1f05ba"
+    },
+    {
+      "id": "armory_5",
+      "sourceId": "armory",
+      "x": 2658,
+      "y": 5,
+      "width": 900,
+      "height": 600,
+      "boardSourceX": 3605,
+      "boardSourceY": 168,
+      "boardTargetX": 47,
+      "boardTargetY": 163,
+      "output": "godot/assets/generated/screens/armory_5.png",
+      "sha256": "fad8aa69a7bf1218d2e4ee3cb6cafb0bf56eab532fc76062833b0cac680c9d29"
     }
   ],
   "validation": {
     "passed": true,
-    "pageCount": 5
+    "pageCount": 10
   }
 }

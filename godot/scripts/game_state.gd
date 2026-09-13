@@ -17,7 +17,8 @@ enum Screen {
 enum SessionKind {
 	CUSTOM,
 	CAMPAIGN,
-	CHALLENGE
+	CHALLENGE,
+	WEAPON_TEST
 }
 
 const SCREEN_NAMES: Dictionary = {
@@ -172,6 +173,45 @@ func configure_custom_battle(
 		})
 
 
+func configure_weapon_test(weapon_id: int) -> void:
+	session_kind = SessionKind.WEAPON_TEST
+	mission_number = 0
+	challenge_number = 0
+	map_number = 13
+	game_mode = 1
+	total_lives = 1000
+	player_count = 2
+	ai_player_count = 1
+	battle_roster = [
+		{
+			"playerNumber": 1,
+			"name": player_names[0],
+			"weaponId": clampi(weapon_id, 1, 86),
+			"color": player_colors[0] - 1,
+			"perk": 0,
+			"shirt": player_shirts[0],
+			"hat": player_hats[0],
+			"eyes": player_eyes[0],
+			"team": 1,
+			"isAi": false,
+			"lives": 1000
+		},
+		{
+			"playerNumber": 2,
+			"name": "Dummy",
+			"weaponId": 2,
+			"color": 11,
+			"perk": 0,
+			"shirt": 1,
+			"hat": 1,
+			"eyes": 7,
+			"team": 2,
+			"isAi": true,
+			"lives": 1000
+		}
+	]
+
+
 func gun_game_sequence() -> Array[int]:
 	if game_mode == 4:
 		return GUN_GAME_SEQUENCE
@@ -181,6 +221,8 @@ func gun_game_sequence() -> Array[int]:
 
 
 func crates_enabled() -> bool:
+	if session_kind == SessionKind.WEAPON_TEST:
+		return false
 	if session_kind == SessionKind.CHALLENGE:
 		return false
 	if session_kind == SessionKind.CAMPAIGN:
@@ -189,6 +231,8 @@ func crates_enabled() -> bool:
 
 
 func powerups_enabled() -> bool:
+	if session_kind == SessionKind.WEAPON_TEST:
+		return false
 	if session_kind == SessionKind.CHALLENGE:
 		return false
 	if session_kind == SessionKind.CAMPAIGN:
@@ -320,5 +364,7 @@ func session_label() -> String:
 			return "战役 %d" % mission_number
 		SessionKind.CHALLENGE:
 			return "挑战 %d" % challenge_number
+		SessionKind.WEAPON_TEST:
+			return "武器测试"
 		_:
 			return "自定义模式 %d" % game_mode

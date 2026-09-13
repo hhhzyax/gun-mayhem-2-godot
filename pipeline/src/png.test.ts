@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cropPng, decodeRgbaPng, encodeRgbaPng } from "./png.js";
+import { blitRgbaPng, cropPng, decodeRgbaPng, encodeRgbaPng } from "./png.js";
 
 test("RGBA PNG round trip and crop preserve exact pixels", () => {
   const pixels = Buffer.from([
@@ -26,6 +26,25 @@ test("PNG crop rejects rectangles outside the source", () => {
   });
   assert.throws(
     () => cropPng(encoded, { x: 1, y: 0, width: 1, height: 1 }),
+    /outside/
+  );
+});
+
+test("RGBA PNG blit copies an exact rectangle", () => {
+  const source = {
+    width: 2,
+    height: 2,
+    pixels: Buffer.from([
+      1, 2, 3, 4, 5, 6, 7, 8,
+      9, 10, 11, 12, 13, 14, 15, 16
+    ])
+  };
+  const destination = { width: 3, height: 2, pixels: Buffer.alloc(24, 255) };
+  blitRgbaPng(destination, source, { x: 1, y: 0, width: 1, height: 2 }, 1, 0);
+  assert.deepEqual([...destination.pixels.subarray(4, 8)], [5, 6, 7, 8]);
+  assert.deepEqual([...destination.pixels.subarray(16, 20)], [13, 14, 15, 16]);
+  assert.throws(
+    () => blitRgbaPng(destination, source, { x: 0, y: 0, width: 2, height: 2 }, 2, 0),
     /outside/
   );
 });

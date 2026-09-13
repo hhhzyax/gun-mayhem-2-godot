@@ -841,6 +841,8 @@ func _return_screen() -> GameState.Screen:
 			return GameState.Screen.CAMPAIGN
 		GameState.SessionKind.CHALLENGE:
 			return GameState.Screen.CHALLENGES
+		GameState.SessionKind.WEAPON_TEST:
+			return GameState.Screen.ARMORY
 		_:
 			return GameState.Screen.CUSTOM_GAME
 
