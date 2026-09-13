@@ -34,6 +34,9 @@ const FIGHTER_COLORS: Array[Color] = [
 	Color(0.12, 0.74, 0.75),
 	Color(0.75, 0.82, 0.28)
 ]
+const CAMERA_START := Vector2(450.0, 300.0)
+const CAMERA_X_BOUNDS := Vector2(-100.0, 1000.0)
+const CAMERA_Y_BOUNDS := Vector2(50.0, 500.0)
 
 var fighters: Array[ReconstructedFighter] = []
 var round_finished := false
@@ -57,6 +60,7 @@ var powerup_friend_count := 0
 var battle_paused := false
 
 @onready var map_visual: Sprite2D = $MapVisual
+@onready var battle_camera: Camera2D = $BattleCamera
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
 @onready var pause_overlay: CanvasLayer = $PauseOverlay
@@ -66,6 +70,7 @@ var battle_paused := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	battle_camera.position = CAMERA_START
 	pause_overlay.visible = false
 	pause_resume_button.pressed.connect(_resume_battle)
 	pause_exit_button.pressed.connect(_exit_battle)
@@ -108,12 +113,9 @@ func _physics_process(_delta: float) -> void:
 		challenge_elapsed += _delta
 		_update_hud()
 	_update_pickups(_delta)
+	_update_battle_camera()
 	for fighter in fighters:
-		if fighter.lives > 0 and (
-			fighter.global_position.y > 650
-			or fighter.global_position.x < -60
-			or fighter.global_position.x > 960
-		):
+		if fighter.lives > 0 and _is_ring_out_position(fighter.global_position):
 			fighter.ring_out()
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		return
@@ -597,6 +599,45 @@ func _set_map(next_map: int) -> void:
 	if map_number <= maps.size():
 		map_visual.texture = load(String(maps[map_number - 1])) as Texture2D
 	_rebuild_map_platforms()
+
+
+func camera_target() -> Vector2:
+	var active_fighters := fighters.filter(
+		func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
+	)
+	if active_fighters.is_empty():
+		return battle_camera.position
+	var left := (active_fighters[0] as ReconstructedFighter).global_position.x
+	var right := left
+	var high := (active_fighters[0] as ReconstructedFighter).global_position.y
+	var low := high
+	for fighter_value: Variant in active_fighters:
+		var fighter := fighter_value as ReconstructedFighter
+		left = minf(left, fighter.global_position.x)
+		right = maxf(right, fighter.global_position.x)
+		high = minf(high, fighter.global_position.y)
+		low = maxf(low, fighter.global_position.y)
+	left = maxf(left, CAMERA_X_BOUNDS.x)
+	right = minf(right, CAMERA_X_BOUNDS.y)
+	high = clampf(high, CAMERA_Y_BOUNDS.x, CAMERA_Y_BOUNDS.y)
+	low = clampf(low, CAMERA_Y_BOUNDS.x, CAMERA_Y_BOUNDS.y)
+	return Vector2((left + right) * 0.5, (high + low) * 0.5 + 20.0)
+
+
+func _update_battle_camera() -> void:
+	var target := camera_target()
+	battle_camera.position = Vector2(
+		roundf(battle_camera.position.x + (target.x - battle_camera.position.x) / 8.0),
+		roundf(battle_camera.position.y + (target.y - battle_camera.position.y) / 8.0)
+	)
+
+
+func _is_ring_out_position(test_position: Vector2) -> bool:
+	return (
+		test_position.y > 1000.0
+		or test_position.x < -600.0
+		or test_position.x > 1500.0
+	)
 
 
 func set_battle_paused(next_paused: bool) -> void:

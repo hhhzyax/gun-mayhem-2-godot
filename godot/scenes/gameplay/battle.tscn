@@ -10,6 +10,10 @@ position = Vector2(450, 300)
 scale = Vector2(0.893744, 0.890208)
 modulate = Color(1, 1, 1, 0.82)
 
+[node name="BattleCamera" type="Camera2D" parent="."]
+position = Vector2(450, 300)
+enabled = true
+
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Hud" type="Label" parent="Interface"]

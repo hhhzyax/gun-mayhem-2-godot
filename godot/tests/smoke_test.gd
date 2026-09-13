@@ -87,6 +87,20 @@ func _run() -> void:
 	assert(not get_tree().paused)
 	assert(not battle.battle_paused)
 	assert(not battle.pause_overlay.visible)
+	var fighter_two := battle.fighters[1]
+	var original_positions := [fighter.global_position, fighter_two.global_position]
+	fighter.global_position = Vector2(100.0, 100.0)
+	fighter_two.global_position = Vector2(200.0, 300.0)
+	assert(battle.camera_target() == Vector2(150.0, 220.0))
+	battle.battle_camera.position = Vector2(450.0, 300.0)
+	battle._update_battle_camera()
+	assert(battle.battle_camera.position == Vector2(413.0, 290.0))
+	assert(not battle._is_ring_out_position(Vector2(-600.0, 1000.0)))
+	assert(battle._is_ring_out_position(Vector2(-601.0, 0.0)))
+	assert(battle._is_ring_out_position(Vector2(1501.0, 0.0)))
+	assert(battle._is_ring_out_position(Vector2(0.0, 1001.0)))
+	fighter.global_position = original_positions[0]
+	fighter_two.global_position = original_positions[1]
 	assert(fighter.shirt_id == 27 and fighter.hat_id == 48 and fighter.eyes_id == 12)
 	assert(fighter.get_node("BodyLayers/Shirt").texture != null)
 	fighter._set_foot_animation_frame(7)
@@ -274,5 +288,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)
