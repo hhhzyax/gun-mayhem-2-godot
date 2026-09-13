@@ -178,7 +178,30 @@ func _run() -> void:
 	assert(fighter._maximum_air_jumps() == 1)
 	fighter.perk_id = 3
 	assert(fighter._maximum_air_jumps() == 2)
+	fighter.remaining_air_jumps = 2
+	fighter.velocity.y = 0.0
+	assert(fighter._perform_jump(false))
+	assert(fighter.remaining_air_jumps == 1)
+	assert(is_equal_approx(fighter.velocity.y, -13.5 * 35.0 * 0.83))
+	fighter.velocity.y = -200.0
+	assert(fighter._perform_jump(false))
+	assert(fighter.remaining_air_jumps == 0)
+	assert(is_equal_approx(fighter.velocity.y, -294.5))
 	fighter.perk_id = 1
+	fighter.velocity = Vector2.ZERO
+	fighter.speed_boost_time = 0.0
+	fighter._apply_horizontal_input(1.0, true, 1.0 / 35.0)
+	fighter._apply_frame_physics(1.0 / 35.0)
+	assert(is_equal_approx(fighter.velocity.x, 22.785))
+	fighter.velocity = Vector2(0.0, 839.0)
+	fighter._apply_frame_physics(1.0 / 35.0)
+	assert(is_equal_approx(fighter.velocity.y, 869.8))
+	fighter.velocity.y = 840.0
+	fighter._apply_frame_physics(1.0 / 35.0)
+	assert(fighter.velocity.y == 840.0)
+	fighter.velocity.y = 1200.0
+	fighter._apply_frame_physics(1.0 / 35.0)
+	assert(fighter.velocity.y == 1050.0)
 	fighter.jet_fuel = 10.0
 	fighter.velocity = Vector2.ZERO
 	fighter._update_jetpack(1.0 / 35.0, true)
@@ -406,5 +429,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

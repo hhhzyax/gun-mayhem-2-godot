@@ -216,46 +216,22 @@ func _physics_process(delta: float) -> void:
 			release_offhand_charge()
 	if grenade_charging:
 		grenade_charge_frames = minf(14.0, grenade_charge_frames + 17.5 * delta)
-	var gravity := float(physics_config.get("gravity", 0.88)) * 1225.0
-	var acceleration := float(physics_config.get("acceleration", 0.7)) * 1225.0
-	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
-	var friction := float(
-		physics_config.get(
-			"groundFriction" if is_on_floor() else "airFriction",
-			0.9
-		)
-	)
-	velocity.y += gravity * delta
-	if is_on_floor():
+	var grounded := is_on_floor()
+	if grounded:
 		remaining_air_jumps = _maximum_air_jumps()
-	if wants_down and is_on_floor() and _can_drop_through():
+	if wants_down and grounded and _can_drop_through():
 		drop_through_time = 0.18
 		set_collision_mask_value(1, false)
 		global_position.y += 5.0
-	if not is_zero_approx(input_axis):
-		facing = signf(input_axis)
-		var weight := float(weapon.get("weight", 1.0))
-		if perk_id == 2:
-			weight = 1.0
-		velocity.x = move_toward(
-			velocity.x,
-			facing * 315.0 * weight * movement_speed_multiplier * (1.5 if speed_boost_time > 0.0 else 1.0),
-			acceleration * delta
-		)
-	else:
-		velocity.x *= pow(friction, delta * 35.0)
-	if wants_jump and is_on_floor():
-		velocity.y = -jump_speed
-		jump_latched = true
-	elif wants_jump and remaining_air_jumps > 0:
-		velocity.y = -jump_speed * 0.82
-		remaining_air_jumps -= 1
-		jump_latched = true
+	_apply_horizontal_input(input_axis, grounded, delta)
+	if wants_jump:
+		_perform_jump(grounded)
 	if not wants_up_held:
 		jump_latched = false
-	_update_jetpack(delta, wants_up_held and not is_on_floor() and remaining_air_jumps <= 0 and not jump_latched)
+	_update_jetpack(delta, wants_up_held and not grounded and remaining_air_jumps <= 0 and not jump_latched)
 	if wants_fire:
 		try_fire()
+	_apply_frame_physics(delta)
 	move_and_slide()
 	if is_on_floor() and absf(velocity.x) < 105.0:
 		_clear_hit_attribution()
@@ -634,6 +610,59 @@ func _draw() -> void:
 
 func _maximum_air_jumps() -> int:
 	return 2 if perk_id == 3 else 1
+
+
+func _perform_jump(grounded: bool) -> bool:
+	var jump_speed := float(physics_config.get("jumpPower", 13.5)) * 35.0
+	if grounded:
+		velocity.y = -jump_speed
+		jump_latched = true
+		return true
+	if remaining_air_jumps <= 0:
+		return false
+	if perk_id == 3 and remaining_air_jumps == 1:
+		if velocity.y < -140.0:
+			velocity.y -= jump_speed * 0.2
+		else:
+			velocity.y = -jump_speed * 0.55
+	else:
+		velocity.y = -jump_speed * 0.83
+	remaining_air_jumps -= 1
+	jump_latched = true
+	return true
+
+
+func _apply_horizontal_input(input_axis: float, grounded: bool, delta: float) -> void:
+	if is_zero_approx(input_axis):
+		return
+	facing = signf(input_axis)
+	var weight := float(weapon.get("weight", 1.0))
+	if perk_id == 2:
+		weight = 1.0
+	var acceleration_per_frame := float(physics_config.get("acceleration", 0.7))
+	if not grounded:
+		acceleration_per_frame /= 1.1
+	var speed_multiplier := 2.0 if speed_boost_time > 0.0 else 1.0
+	velocity.x += (
+		input_axis
+		* acceleration_per_frame
+		* weight
+		* movement_speed_multiplier
+		* speed_multiplier
+		* 1225.0
+		* delta
+	)
+
+
+func _apply_frame_physics(delta: float) -> void:
+	var frame_delta := delta * 35.0
+	var friction := float(physics_config.get("groundFriction", 0.93))
+	velocity.x *= pow(friction, frame_delta)
+	if absf(velocity.x) <= 3.5:
+		velocity.x = 0.0
+	velocity.y = clampf(velocity.y, -1050.0, 1050.0)
+	if velocity.y < 840.0:
+		velocity.y += float(physics_config.get("gravity", 0.88)) * 35.0 * frame_delta
 
 
 func _update_jetpack(delta: float, active: bool) -> void:
