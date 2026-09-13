@@ -148,14 +148,21 @@ func equip_weapon(next_weapon_id: int) -> void:
 		return
 	ammo = int(weapon.get("magazineSize", 0))
 	reload_time = 0.0
-	if perk_id == 11 and weapon_id < 10:
-		ammo = 9999
-	if GameState.session_kind == GameState.SessionKind.CHALLENGE and weapon_id >= 10:
-		ammo = 9999
 	if perk_id == 7:
 		ammo += ceili(float(ammo) * 0.333)
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
 		ammo *= 2
+	if perk_id == 11 and weapon_id < 10:
+		ammo = 9999
+	if GameState.session_kind == GameState.SessionKind.CHALLENGE and weapon_id >= 10:
+		ammo = 9999
+	var initial_wait_frames := 2.0
+	if weapon_id < 10 or (
+		GameState.session_kind == GameState.SessionKind.CUSTOM
+		and GameState.game_mode in [4, 10]
+	):
+		initial_wait_frames = float(weapon.get("rateOfFireFrames", 10)) + 10.0
+	fire_cooldown = initial_wait_frames / 35.0
 	var asset_path := String(weapon.get("assetPath", ""))
 	var texture := load(asset_path) as Texture2D
 	if texture != null:

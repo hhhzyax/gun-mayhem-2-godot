@@ -152,8 +152,10 @@ func _run() -> void:
 	fighter.perk_id = 11
 	fighter.equip_weapon(1)
 	assert(fighter.ammo == 9999)
+	assert(is_equal_approx(fighter.fire_cooldown, 20.0 / 35.0))
 	var ammo_before := fighter.ammo
 	var shots_before := fighter.shots_fired
+	fighter.fire_cooldown = 0.0
 	assert(fighter.try_fire())
 	assert(fighter.ammo == ammo_before)
 	assert(fighter.shots_fired == shots_before + 1)
@@ -162,6 +164,7 @@ func _run() -> void:
 	assert(fighter.shots_hit == hits_before + 1)
 	fighter.perk_id = 1
 	fighter.equip_weapon(1)
+	assert(is_equal_approx(fighter.fire_cooldown, 20.0 / 35.0))
 	fighter.ammo = 1
 	fighter.fire_cooldown = 0.0
 	assert(fighter.try_fire())
@@ -171,10 +174,38 @@ func _run() -> void:
 	assert(fighter.ammo == 9)
 	fighter.default_weapon_id = 1
 	fighter.equip_weapon(10)
+	assert(is_equal_approx(fighter.fire_cooldown, 2.0 / 35.0))
 	fighter.ammo = 1
 	fighter.fire_cooldown = 0.0
 	assert(fighter.try_fire())
 	assert(fighter.weapon_id == 1)
+	assert(is_equal_approx(fighter.fire_cooldown, 20.0 / 35.0))
+	var ammo_mode := GameState.game_mode
+	var ammo_session := GameState.session_kind
+	fighter.perk_id = 7
+	GameState.session_kind = GameState.SessionKind.CUSTOM
+	GameState.game_mode = 5
+	fighter.equip_weapon(1)
+	assert(fighter.ammo == 24)
+	fighter.perk_id = 1
+	GameState.game_mode = 4
+	fighter.equip_weapon(10)
+	assert(is_equal_approx(
+		fighter.fire_cooldown,
+		(float(fighter.weapon.get("rateOfFireFrames", 0)) + 10.0) / 35.0
+	))
+	fighter.perk_id = 11
+	GameState.game_mode = 5
+	fighter.equip_weapon(1)
+	assert(fighter.ammo == 9999)
+	GameState.session_kind = GameState.SessionKind.CHALLENGE
+	GameState.game_mode = 1
+	fighter.equip_weapon(10)
+	assert(fighter.ammo == 9999)
+	GameState.session_kind = ammo_session
+	GameState.game_mode = ammo_mode
+	fighter.perk_id = 1
+	fighter.equip_weapon(1)
 	assert(fighter._maximum_air_jumps() == 1)
 	fighter.perk_id = 3
 	assert(fighter._maximum_air_jumps() == 2)
@@ -429,5 +460,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)
