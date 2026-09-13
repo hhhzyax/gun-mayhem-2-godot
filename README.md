@@ -24,7 +24,7 @@
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
 战役、挑战、自定义模式、21 张地图的平台碰撞与武器箱掉落范围写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和原菜单实际显示的 7 个模式入口完整。
-自定义模式的“模式选择→地图选择→人物建立”三页由 TypeScript 从原 `DefineSprite_1574` 无损裁剪为 900×600 PNG，坐标、源文件哈希和输出哈希记录在 godot/data/generated/ui_assets.json。
+自定义模式的“模式选择→地图选择→人物建立”三页及战役的“16 关选择→任务详情”两页由 TypeScript 从原影片剪辑无损裁剪为 900×600 PNG，坐标、源文件哈希和输出哈希记录在 godot/data/generated/ui_assets.json。
 
 当前 Godot 运行时已经支持 1–4 名战士、AI 队伍、16 关战役配置、允许关卡中的 P1/P2 本地合作、从 XFL 时间轴恢复的 7 个挑战目标波次，以及 ActionScript 中完整的 70 波生存敌人表。进入战役或挑战画面后用左右方向键选择，按 Enter 开始；自定义模式按原版依次经过模式、地图和四人资料页，鼠标点击原画按钮或用方向键与 Enter 均可操作。
 

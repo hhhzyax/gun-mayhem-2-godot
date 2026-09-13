@@ -1,15 +1,27 @@
 {
-  "schemaVersion": 1,
-  "source": {
-    "path": "reverse/raw/sprites/DefineSprite_1574/1.png",
-    "symbolId": 1574,
-    "width": 5046,
-    "height": 1493,
-    "sha256": "df075d6c9bcd731a9fe88b0bfafdadb0831dc0b410503396a29fcc1600f418a9"
-  },
+  "schemaVersion": 2,
+  "sources": [
+    {
+      "id": "custom_setup",
+      "path": "reverse/raw/sprites/DefineSprite_1574/1.png",
+      "symbolId": 1574,
+      "width": 5046,
+      "height": 1493,
+      "sha256": "df075d6c9bcd731a9fe88b0bfafdadb0831dc0b410503396a29fcc1600f418a9"
+    },
+    {
+      "id": "campaign",
+      "path": "reverse/raw/sprites/DefineSprite_1301/1.png",
+      "symbolId": 1301,
+      "width": 4096,
+      "height": 1425,
+      "sha256": "a3901c6880bf3fd2caf573815a080f7e785f8582f860c6b5233a1396e13e9780"
+    }
+  ],
   "pages": [
     {
       "id": "custom_mode",
+      "sourceId": "custom_setup",
       "x": 824,
       "y": 743,
       "width": 900,
@@ -19,6 +31,7 @@
     },
     {
       "id": "custom_map",
+      "sourceId": "custom_setup",
       "x": 1724,
       "y": 743,
       "width": 900,
@@ -28,16 +41,37 @@
     },
     {
       "id": "player_setup",
+      "sourceId": "custom_setup",
       "x": 2624,
       "y": 743,
       "width": 900,
       "height": 600,
       "output": "godot/assets/generated/screens/player_setup.png",
       "sha256": "c5997d219b5366475b72d561d0d8110f6fdb0d4b94f1c575de1d2ffab61e124d"
+    },
+    {
+      "id": "campaign_select",
+      "sourceId": "campaign",
+      "x": 1241,
+      "y": 817,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/campaign_select.png",
+      "sha256": "945ab40b3435526da742626974f843c3f9f12bc2dc21dbbb75018f84e80402b4"
+    },
+    {
+      "id": "campaign_detail",
+      "sourceId": "campaign",
+      "x": 2141,
+      "y": 817,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/campaign.png",
+      "sha256": "37602a32e3a5a52f52508ce17e59f9dfdc335bdaf5cedc3d94bae30cc8020ef4"
     }
   ],
   "validation": {
     "passed": true,
-    "pageCount": 3
+    "pageCount": 5
   }
 }

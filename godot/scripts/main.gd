@@ -2,6 +2,7 @@ extends Node2D
 
 const BATTLE_SCENE := preload("res://scenes/gameplay/battle.tscn")
 const CUSTOM_MAP_TEXTURE := preload("res://assets/generated/screens/custom_map.png")
+const CAMPAIGN_SELECT_TEXTURE := preload("res://assets/generated/screens/campaign_select.png")
 const SCREEN_TEXTURES: Dictionary = {
 	GameState.Screen.MAIN_MENU: preload("res://assets/generated/main_menu.png"),
 	GameState.Screen.CHALLENGES: preload("res://assets/generated/screens/challenges.png"),
@@ -23,6 +24,7 @@ const SCREEN_TEXTURES: Dictionary = {
 var battle: ReconstructedBattle
 var campaign_selection := 1
 var campaign_coop := false
+var campaign_page := 0
 var challenge_selection := 1
 var custom_mode_index := 0
 var custom_map_selection := 1
@@ -41,6 +43,13 @@ const CUSTOM_MODE_NAMES: Dictionary = {
 	10: "反向枪械游戏",
 	11: "喷气背包战"
 }
+const MAP_NAMES: Array[String] = [
+	"Safari Showdown", "Grim City", "Polar Pwnage", "Midnight Wood",
+	"Hovering Houses", "Desert Destruction", "Mushroom Mountain", "Great Wall Brawl",
+	"Solar Shootout", "Underwater Slaughter", "Desert Duel", "No Name",
+	"Jungle", "Ski Lift", "Space Station", "Avalon", "Venice",
+	"Alien Planet", "Sub Base", "Highway", "Castle"
+]
 
 
 func _ready() -> void:
@@ -70,11 +79,11 @@ func _on_screen_changed(screen: int) -> void:
 	if battle != null:
 		battle.queue_free()
 		battle = null
-	background.texture = (
-		CUSTOM_MAP_TEXTURE
-		if screen == GameState.Screen.CUSTOM_GAME and custom_setup_page == 1
-		else SCREEN_TEXTURES.get(screen)
-	)
+	background.texture = SCREEN_TEXTURES.get(screen)
+	if screen == GameState.Screen.CUSTOM_GAME and custom_setup_page == 1:
+		background.texture = CUSTOM_MAP_TEXTURE
+	elif screen == GameState.Screen.CAMPAIGN and campaign_page == 0:
+		background.texture = CAMPAIGN_SELECT_TEXTURE
 	background.position = Vector2(450.0, 300.0)
 	background.scale = (
 		Vector2(0.6795, 0.6795)
@@ -84,6 +93,7 @@ func _on_screen_changed(screen: int) -> void:
 	screen_label.text = "当前迁移场景：%s" % GameState.screen_name(screen)
 	var uses_original_layout := screen in [
 		GameState.Screen.MAIN_MENU,
+		GameState.Screen.CAMPAIGN,
 		GameState.Screen.CUSTOM_GAME,
 		GameState.Screen.PLAYER_SETUP,
 		GameState.Screen.GAME
@@ -117,15 +127,10 @@ func _rebuild_navigation(screen: int) -> void:
 		GameState.Screen.MAIN_MENU:
 			_add_main_menu_hotspots()
 		GameState.Screen.CAMPAIGN:
-			_add_navigation_button("上一关", _change_campaign.bind(-1))
-			_add_navigation_button("开始第 %d 关" % campaign_selection, _start_selected_campaign)
-			_add_navigation_button("下一关", _change_campaign.bind(1))
-			var coop_allowed := bool(AssetRegistry.campaign_mission(campaign_selection).get("coopAllowed", false))
-			_add_navigation_button(
-				"合作玩家：%s" % ("开启" if campaign_coop else ("关闭" if coop_allowed else "本关不可用")),
-				_toggle_campaign_coop
-			)
-			_add_back_button()
+			if campaign_page == 0:
+				_add_campaign_select_controls()
+			else:
+				_add_campaign_detail_controls()
 		GameState.Screen.CHALLENGES:
 			_add_navigation_button("上一挑战", _change_challenge.bind(-1))
 			_add_navigation_button("开始挑战 %d" % challenge_selection, _start_selected_challenge)
@@ -205,12 +210,114 @@ func _add_toggle_badge(position: Vector2, enabled: bool) -> void:
 
 
 func _add_main_menu_hotspots() -> void:
-	_add_hotspot(Rect2(542, 194, 210, 32), _navigate_to.bind(GameState.Screen.CAMPAIGN), "战役")
+	_add_hotspot(Rect2(542, 194, 210, 32), _enter_campaign, "战役")
 	_add_hotspot(Rect2(542, 226, 210, 32), _enter_custom_setup, "自定义模式")
 	_add_hotspot(Rect2(542, 258, 210, 32), _navigate_to.bind(GameState.Screen.CHALLENGES), "挑战")
 	_add_hotspot(Rect2(542, 291, 210, 39), _navigate_to.bind(GameState.Screen.ARMORY), "武器库")
 	_add_hotspot(Rect2(542, 342, 210, 32), _navigate_to.bind(GameState.Screen.OPTIONS), "选项")
 	_add_hotspot(Rect2(542, 374, 210, 32), _navigate_to.bind(GameState.Screen.CREDITS), "制作人员")
+
+
+func _add_campaign_select_controls() -> void:
+	for index in 16:
+		var column := index / 8
+		var row := index % 8
+		var rectangle := Rect2(90 + column * 382, 108 + row * 46, 340, 40)
+		if campaign_selection == index + 1:
+			_add_selection_highlight(rectangle.grow(2.0))
+		if index + 1 <= SaveService.unlocked_mission:
+			_add_hotspot(rectangle, _show_campaign_detail.bind(index + 1), "战役 %d" % (index + 1))
+			var unlocked := Label.new()
+			unlocked.position = Vector2(rectangle.end.x - 38, rectangle.position.y + 5)
+			unlocked.size = Vector2(30, 28)
+			unlocked.text = "✓"
+			unlocked.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			unlocked.add_theme_color_override("font_color", Color(0.1, 0.8, 0.2))
+			unlocked.add_theme_color_override("font_outline_color", Color.BLACK)
+			unlocked.add_theme_constant_override("outline_size", 3)
+			unlocked.add_theme_font_size_override("font_size", 20)
+			hotspots.add_child(unlocked)
+	_add_hotspot(Rect2(315, 530, 265, 43), _back_campaign, "返回主菜单")
+
+
+func _add_campaign_detail_controls() -> void:
+	var mission := AssetRegistry.campaign_mission(campaign_selection)
+	var map_id := int(mission.get("mapId", 1))
+	var preview_background := ColorRect.new()
+	preview_background.position = Vector2(550, 102)
+	preview_background.size = Vector2(279, 162)
+	preview_background.color = Color.BLACK
+	preview_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(preview_background)
+	var preview := TextureRect.new()
+	preview.position = Vector2(554, 105)
+	preview.size = Vector2(271, 156)
+	preview.texture = load("res://assets/generated/maps/%02d.png" % map_id)
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(preview)
+	_add_solid_label(
+		Rect2(577, 284, 279, 47),
+		MAP_NAMES[map_id - 1],
+		Color(0.96, 0.96, 0.96),
+		20
+	)
+	_add_solid_label(
+		Rect2(504, 347, 356, 143),
+		String(mission.get("briefing", "")),
+		Color(0.8, 0.8, 0.8),
+		17
+	)
+	var coop_allowed := bool(mission.get("coopAllowed", false))
+	_add_solid_label(
+		Rect2(263, 103, 194, 394),
+		("合作玩家：%s\n\n点击切换" % ("开启" if campaign_coop else "关闭")) if coop_allowed else "当前任务\n不支持合作",
+		Color(0.82, 0.82, 0.82),
+		18,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		VERTICAL_ALIGNMENT_CENTER
+	)
+	if coop_allowed:
+		_add_hotspot(Rect2(263, 103, 194, 394), _toggle_campaign_coop, "切换战役合作玩家")
+	_add_solid_label(
+		Rect2(43, 103, 194, 394),
+		"玩家 1" + ("\n+ 玩家 2" if campaign_coop else ""),
+		Color(0.97, 0.97, 0.97),
+		20,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		VERTICAL_ALIGNMENT_CENTER
+	)
+	_add_hotspot(Rect2(30, 532, 265, 42), _back_campaign, "返回：战役选择")
+	_add_hotspot(Rect2(550, 528, 320, 46), _start_selected_campaign, "开始战役 %d" % campaign_selection)
+
+
+func _add_solid_label(
+	rectangle: Rect2,
+	text: String,
+	color: Color,
+	font_size: int,
+	horizontal := HORIZONTAL_ALIGNMENT_LEFT,
+	vertical := VERTICAL_ALIGNMENT_TOP
+) -> Label:
+	var panel := ColorRect.new()
+	panel.position = rectangle.position
+	panel.size = rectangle.size
+	panel.color = color
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(panel)
+	var label := Label.new()
+	label.position = rectangle.position + Vector2(10, 6)
+	label.size = rectangle.size - Vector2(20, 12)
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = horizontal
+	label.vertical_alignment = vertical
+	label.add_theme_color_override("font_color", Color(0.08, 0.08, 0.08))
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(label)
+	return label
 
 
 func _add_custom_mode_hotspots() -> void:
@@ -333,6 +440,38 @@ func _navigate_to(screen: int) -> void:
 	if screen == GameState.Screen.ARMORY:
 		armory_weapon_id = SaveService.player_weapons[profile_player_index]
 	GameState.set_screen(screen as GameState.Screen)
+
+
+func _enter_campaign() -> void:
+	var was_campaign := GameState.current_screen == GameState.Screen.CAMPAIGN
+	campaign_page = 0
+	GameState.set_screen(GameState.Screen.CAMPAIGN)
+	if was_campaign:
+		_refresh_campaign()
+
+
+func _show_campaign_detail(mission_id: int) -> void:
+	if mission_id > SaveService.unlocked_mission:
+		return
+	campaign_selection = clampi(mission_id, 1, 16)
+	campaign_coop = campaign_coop and bool(AssetRegistry.campaign_mission(campaign_selection).get("coopAllowed", false))
+	campaign_page = 1
+	_refresh_campaign()
+
+
+func _refresh_campaign() -> void:
+	background.texture = CAMPAIGN_SELECT_TEXTURE if campaign_page == 0 else SCREEN_TEXTURES[GameState.Screen.CAMPAIGN]
+	_update_screen_help(GameState.Screen.CAMPAIGN)
+	_rebuild_navigation(GameState.Screen.CAMPAIGN)
+
+
+func _back_campaign() -> void:
+	AudioService.play_key("btn.wav", -3.0)
+	if campaign_page == 1:
+		campaign_page = 0
+		_refresh_campaign()
+	else:
+		GameState.set_screen(GameState.Screen.MAIN_MENU)
 
 
 func _enter_custom_setup() -> void:
@@ -728,7 +867,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ESCAPE:
-		if GameState.current_screen == GameState.Screen.CUSTOM_GAME:
+		if GameState.current_screen == GameState.Screen.CAMPAIGN:
+			_back_campaign()
+		elif GameState.current_screen == GameState.Screen.CUSTOM_GAME:
 			_back_custom_setup()
 		elif GameState.current_screen == GameState.Screen.PLAYER_SETUP:
 			_back_player_setup()
@@ -745,8 +886,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_update_screen_help(GameState.Screen.CAMPAIGN)
 			return
 		if event.keycode == KEY_ENTER:
-			if campaign_selection <= SaveService.unlocked_mission and GameState.start_campaign(campaign_selection, campaign_coop):
-				GameState.set_screen(GameState.Screen.GAME)
+			if campaign_page == 0:
+				_show_campaign_detail(campaign_selection)
+			else:
+				_start_selected_campaign()
 			return
 	if GameState.current_screen == GameState.Screen.OPTIONS:
 		if event.keycode == KEY_M:

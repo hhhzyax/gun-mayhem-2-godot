@@ -6,14 +6,40 @@ import { cropPng, decodeRgbaPng, type CropRectangle } from "./png.js";
 
 interface UiPage extends CropRectangle {
   id: string;
+  sourceId: string;
   output: string;
 }
 
-const sourceRelative = "reverse/raw/sprites/DefineSprite_1574/1.png";
+interface UiSource {
+  id: string;
+  path: string;
+  symbolId: number;
+  width: number;
+  height: number;
+}
+
+const sources: UiSource[] = [
+  {
+    id: "custom_setup",
+    path: "reverse/raw/sprites/DefineSprite_1574/1.png",
+    symbolId: 1574,
+    width: 5046,
+    height: 1493
+  },
+  {
+    id: "campaign",
+    path: "reverse/raw/sprites/DefineSprite_1301/1.png",
+    symbolId: 1301,
+    width: 4096,
+    height: 1425
+  }
+];
 const pages: UiPage[] = [
-  { id: "custom_mode", x: 824, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/custom_game.png" },
-  { id: "custom_map", x: 1724, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/custom_map.png" },
-  { id: "player_setup", x: 2624, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/player_setup.png" }
+  { id: "custom_mode", sourceId: "custom_setup", x: 824, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/custom_game.png" },
+  { id: "custom_map", sourceId: "custom_setup", x: 1724, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/custom_map.png" },
+  { id: "player_setup", sourceId: "custom_setup", x: 2624, y: 743, width: 900, height: 600, output: "godot/assets/generated/screens/player_setup.png" },
+  { id: "campaign_select", sourceId: "campaign", x: 1241, y: 817, width: 900, height: 600, output: "godot/assets/generated/screens/campaign_select.png" },
+  { id: "campaign_detail", sourceId: "campaign", x: 2141, y: 817, width: 900, height: 600, output: "godot/assets/generated/screens/campaign.png" }
 ];
 
 function sha256(data: Uint8Array): string {
@@ -23,32 +49,33 @@ function sha256(data: Uint8Array): string {
 async function main(): Promise<void> {
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
   const projectRoot = resolve(moduleDirectory, "..", "..");
-  const sourcePath = resolve(projectRoot, sourceRelative);
-  const source = await readFile(sourcePath);
-  const decoded = decodeRgbaPng(source);
-  if (decoded.width !== 5046 || decoded.height !== 1493) {
-    throw new Error(`Unexpected custom menu sprite size: ${decoded.width}x${decoded.height}`);
+  const loadedSources = new Map<string, { definition: UiSource; bytes: Buffer }>();
+  const sourceReport = [];
+  for (const definition of sources) {
+    const bytes = await readFile(resolve(projectRoot, definition.path));
+    const decoded = decodeRgbaPng(bytes);
+    if (decoded.width !== definition.width || decoded.height !== definition.height) {
+      throw new Error(`Unexpected ${definition.id} sprite size: ${decoded.width}x${decoded.height}`);
+    }
+    loadedSources.set(definition.id, { definition, bytes });
+    sourceReport.push({ ...definition, sha256: sha256(bytes) });
   }
   const generated = [];
   for (const page of pages) {
-    const output = cropPng(source, page);
+    const source = loadedSources.get(page.sourceId);
+    if (source === undefined) throw new Error(`Unknown UI source: ${page.sourceId}`);
+    const output = cropPng(source.bytes, page);
     const outputPath = resolve(projectRoot, page.output);
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, output);
     generated.push({ ...page, sha256: sha256(output) });
   }
   const report = {
-    schemaVersion: 1,
-    source: {
-      path: sourceRelative,
-      symbolId: 1574,
-      width: decoded.width,
-      height: decoded.height,
-      sha256: sha256(source)
-    },
+    schemaVersion: 2,
+    sources: sourceReport,
     pages: generated,
     validation: {
-      passed: generated.length === 3 && generated.every((page) => page.width === 900 && page.height === 600),
+      passed: generated.length === pages.length && generated.every((page) => page.width === 900 && page.height === 600),
       pageCount: generated.length
     }
   };
