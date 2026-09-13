@@ -81,6 +81,8 @@ var foot_animation_frame := 0.0
 var speed_boost_time := 0.0
 var mini_time := 0.0
 var scale_before_mini := Vector2.ONE
+var mini_multiplier := 1.0
+var campaign_permanent_mini := false
 
 @onready var body_layers: Node2D = $BodyLayers
 @onready var skin_parts: Node2D = $BodyLayers/SkinParts
@@ -192,10 +194,7 @@ func _physics_process(delta: float) -> void:
 	respawn_age_frames = minf(120.0, respawn_age_frames + delta * 35.0)
 	_update_hit_combo(delta)
 	speed_boost_time = maxf(0.0, speed_boost_time - delta)
-	if mini_time > 0.0:
-		mini_time = maxf(0.0, mini_time - delta)
-		if mini_time <= 0.0:
-			scale = scale_before_mini
+	_update_mini_state(delta)
 	var left := "p%d_left" % player_number
 	var right := "p%d_right" % player_number
 	var up := "p%d_up" % player_number
@@ -359,16 +358,9 @@ func try_fire() -> bool:
 
 func _projectile_origin(projectile_type: String) -> Vector2:
 	var height := 25.0 if projectile_type == "minigun" else 38.0
-	var size_multiplier := 1.0
-	if mini_time > 0.0 or (
-		GameState.session_kind == GameState.SessionKind.CAMPAIGN
-		and GameState.mission_number == 11
-		and is_ai
-	):
-		size_multiplier = 0.6
 	return global_position + Vector2(
-		23.0 * facing * size_multiplier,
-		-height * size_multiplier
+		23.0 * facing * mini_multiplier,
+		-height * mini_multiplier
 	)
 
 
@@ -603,7 +595,6 @@ func grant_powerup(powerup_id: int) -> void:
 		6:
 			if mini_time <= 0.0:
 				scale_before_mini = scale
-				scale *= 0.5
 			mini_time = 400.0 / 35.0
 	life_changed.emit(self)
 	queue_redraw()
@@ -627,6 +618,39 @@ func _update_effect_visuals(delta: float) -> void:
 		target_alpha = 0.0
 	modulate.a = move_toward(modulate.a, target_alpha, 3.5 * delta)
 	queue_redraw()
+
+
+func set_campaign_permanent_mini(enabled: bool) -> void:
+	if enabled and not campaign_permanent_mini:
+		scale_before_mini = scale
+	campaign_permanent_mini = enabled
+	mini_time = 500.0 / 35.0 if enabled else 0.0
+	if not enabled:
+		mini_multiplier = 1.0
+		scale = scale_before_mini
+
+
+func _update_mini_state(delta: float) -> void:
+	var active_this_frame := campaign_permanent_mini or mini_time > 0.0
+	if campaign_permanent_mini:
+		mini_time = 499.0 / 35.0
+	elif active_this_frame:
+		mini_time = maxf(0.0, mini_time - delta)
+	if not active_this_frame:
+		mini_multiplier = 1.0
+		scale = scale_before_mini
+		return
+	var remaining_frames := roundf(mini_time * 35.0)
+	var mini_scale := scale_before_mini * 0.625
+	if remaining_frames > 260.0:
+		mini_multiplier += (0.6 - mini_multiplier) / 6.0
+		scale += (mini_scale - scale) / 3.0
+	elif remaining_frames <= 40.0:
+		mini_multiplier += (1.0 - mini_multiplier) / 6.0
+		scale += (scale_before_mini - scale) / 3.0
+	else:
+		mini_multiplier = 0.6
+		scale = mini_scale
 
 
 func _draw() -> void:
@@ -807,9 +831,9 @@ func _reset_for_respawn() -> void:
 		GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 11
 	) else 0.0
 	speed_boost_time = 0.0
-	if mini_time > 0.0:
-		scale = scale_before_mini
-	mini_time = 0.0
+	scale = scale_before_mini
+	mini_multiplier = 1.0
+	mini_time = 500.0 / 35.0 if campaign_permanent_mini else 0.0
 	if GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 2:
 		equip_weapon(9)
 	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode in [4, 10]:

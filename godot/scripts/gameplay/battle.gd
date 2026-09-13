@@ -425,7 +425,7 @@ func _apply_campaign_modifiers() -> void:
 		if fighter.is_ai and GameState.mission_number == 6:
 			fighter.set_campaign_stealth(true)
 		if fighter.is_ai and GameState.mission_number == 11:
-			fighter.scale = Vector2(0.5, 0.5)
+			fighter.set_campaign_permanent_mini(true)
 		if fighter.is_ai and GameState.mission_number == 14:
 			fighter.movement_speed_multiplier = 2.0
 	if GameState.mission_number == 8 and not fighters.is_empty():

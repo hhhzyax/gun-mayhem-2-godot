@@ -329,13 +329,31 @@ func _run() -> void:
 	var instant_scene := load("res://scenes/gameplay/bullet.tscn") as PackedScene
 	fighter.facing = 1.0
 	fighter.mini_time = 0.0
+	fighter.mini_multiplier = 1.0
 	assert(fighter._projectile_origin("normal") - fighter.global_position == Vector2(23.0, -38.0))
 	assert(fighter._projectile_origin("minigun") - fighter.global_position == Vector2(23.0, -25.0))
-	fighter.mini_time = 1.0
+	fighter.scale = Vector2.ONE
+	fighter.scale_before_mini = Vector2.ONE
+	fighter.grant_powerup(6)
+	fighter._update_mini_state(1.0 / 35.0)
+	assert(is_equal_approx(fighter.mini_time * 35.0, 399.0))
+	assert(is_equal_approx(fighter.mini_multiplier, 1.0 + (0.6 - 1.0) / 6.0))
+	assert(fighter.scale.is_equal_approx(Vector2(0.875, 0.875)))
+	fighter.mini_time = 261.0 / 35.0
+	fighter._update_mini_state(1.0 / 35.0)
+	assert(is_equal_approx(fighter.mini_multiplier, 0.6))
+	assert(fighter.scale.is_equal_approx(Vector2(0.625, 0.625)))
 	assert((
 		fighter._projectile_origin("normal") - fighter.global_position
 	).is_equal_approx(Vector2(13.8, -22.8)))
+	fighter.mini_time = 41.0 / 35.0
+	fighter._update_mini_state(1.0 / 35.0)
+	assert(is_equal_approx(fighter.mini_multiplier, 0.6 + (1.0 - 0.6) / 6.0))
+	assert(fighter.scale.is_equal_approx(Vector2(0.75, 0.75)))
 	fighter.mini_time = 0.0
+	fighter._update_mini_state(1.0 / 35.0)
+	assert(is_equal_approx(fighter.mini_multiplier, 1.0))
+	assert(fighter.scale == Vector2.ONE)
 	battle._on_fighter_fired(
 		fighter,
 		Vector2(450.0, -300.0),
@@ -505,5 +523,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)
