@@ -1,6 +1,7 @@
 extends Node2D
 
 const BATTLE_SCENE := preload("res://scenes/gameplay/battle.tscn")
+const CUSTOM_MAP_TEXTURE := preload("res://assets/generated/screens/custom_map.png")
 const SCREEN_TEXTURES: Dictionary = {
 	GameState.Screen.MAIN_MENU: preload("res://assets/generated/main_menu.png"),
 	GameState.Screen.CHALLENGES: preload("res://assets/generated/screens/challenges.png"),
@@ -16,7 +17,9 @@ const SCREEN_TEXTURES: Dictionary = {
 @onready var background: Sprite2D = $MainMenuBackground
 @onready var status_label: Label = $Interface/Status
 @onready var screen_label: Label = $Interface/ScreenName
+@onready var navigation_panel: PanelContainer = $Interface/NavigationPanel
 @onready var navigation: VBoxContainer = $Interface/NavigationPanel/Navigation
+@onready var hotspots: Control = $Interface/Hotspots
 var battle: ReconstructedBattle
 var campaign_selection := 1
 var campaign_coop := false
@@ -26,6 +29,7 @@ var custom_map_selection := 1
 var custom_human_players := 1
 var custom_total_players := 4
 var custom_lives := 10
+var custom_setup_page := 0
 var profile_player_index := 0
 var armory_weapon_id := 1
 const CUSTOM_MODE_NAMES: Dictionary = {
@@ -54,9 +58,11 @@ func _ready() -> void:
 			scripts.get("fileCount", 0),
 			sprites.get("fileCount", 0)
 		]
-		status_label.text += "　数字键 1–9 切换场景，Esc 返回菜单"
+		status_label.text += "　原版菜单热区已接入"
 	else:
 		status_label.text = AssetRegistry.error_message
+	screen_label.hide()
+	status_label.visible = not AssetRegistry.is_valid
 
 
 func _on_screen_changed(screen: int) -> void:
@@ -64,7 +70,11 @@ func _on_screen_changed(screen: int) -> void:
 	if battle != null:
 		battle.queue_free()
 		battle = null
-	background.texture = SCREEN_TEXTURES.get(screen)
+	background.texture = (
+		CUSTOM_MAP_TEXTURE
+		if screen == GameState.Screen.CUSTOM_GAME and custom_setup_page == 1
+		else SCREEN_TEXTURES.get(screen)
+	)
 	background.position = Vector2(450.0, 300.0)
 	background.scale = (
 		Vector2(0.6795, 0.6795)
@@ -72,6 +82,14 @@ func _on_screen_changed(screen: int) -> void:
 		else Vector2.ONE
 	)
 	screen_label.text = "当前迁移场景：%s" % GameState.screen_name(screen)
+	var uses_original_layout := screen in [
+		GameState.Screen.MAIN_MENU,
+		GameState.Screen.CUSTOM_GAME,
+		GameState.Screen.PLAYER_SETUP,
+		GameState.Screen.GAME
+	]
+	navigation_panel.visible = not uses_original_layout
+	hotspots.visible = uses_original_layout and screen != GameState.Screen.GAME
 	if screen == GameState.Screen.GAME:
 		AudioService.play_music_key("music333.mp3" if randi() % 2 == 0 else "music444.mp3")
 		background.modulate = Color(0.45, 0.45, 0.45, 1.0)
@@ -90,17 +108,14 @@ func _on_screen_changed(screen: int) -> void:
 
 func _rebuild_navigation(screen: int) -> void:
 	for child in navigation.get_children():
+		navigation.remove_child(child)
+		child.queue_free()
+	for child in hotspots.get_children():
+		hotspots.remove_child(child)
 		child.queue_free()
 	match screen:
 		GameState.Screen.MAIN_MENU:
-			_add_navigation_button("挑战", _navigate_to.bind(GameState.Screen.CHALLENGES))
-			_add_navigation_button("战役", _navigate_to.bind(GameState.Screen.CAMPAIGN))
-			_add_navigation_button("自定义游戏", _navigate_to.bind(GameState.Screen.CUSTOM_GAME))
-			_add_navigation_button("玩家设置", _navigate_to.bind(GameState.Screen.PLAYER_SETUP))
-			_add_navigation_button("武器库", _navigate_to.bind(GameState.Screen.ARMORY))
-			_add_navigation_button("选项", _navigate_to.bind(GameState.Screen.OPTIONS))
-			_add_navigation_button("制作人员", _navigate_to.bind(GameState.Screen.CREDITS))
-			_add_navigation_button("快速对战", _start_quick_battle)
+			_add_main_menu_hotspots()
 		GameState.Screen.CAMPAIGN:
 			_add_navigation_button("上一关", _change_campaign.bind(-1))
 			_add_navigation_button("开始第 %d 关" % campaign_selection, _start_selected_campaign)
@@ -117,31 +132,17 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("下一挑战", _change_challenge.bind(1))
 			_add_back_button()
 		GameState.Screen.CUSTOM_GAME:
-			var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
-			_add_navigation_button("模式：%s" % CUSTOM_MODE_NAMES.get(mode_id, "模式"), _change_custom_mode.bind(1))
-			_add_navigation_button("地图：%d" % custom_map_selection, _change_custom_map.bind(1))
-			_add_navigation_button("本地玩家：%d" % custom_human_players, _cycle_human_players)
-			_add_navigation_button("参战人数：%d" % custom_total_players, _cycle_total_players)
-			_add_navigation_button("生命：%d" % custom_lives, _cycle_custom_lives)
-			_add_navigation_button("武器箱：%s" % ("开" if GameState.custom_crates_enabled else "关"), _toggle_custom_crates)
-			_add_navigation_button("强化：%s" % ("开" if GameState.custom_powerups_enabled else "关"), _toggle_custom_powerups)
-			_add_navigation_button("开始游戏", _start_custom_battle)
-			_add_back_button()
+			if custom_setup_page == 0:
+				_add_custom_mode_hotspots()
+			else:
+				_add_custom_map_hotspots()
 		GameState.Screen.OPTIONS:
 			_add_navigation_button("音乐：%s" % ("开" if SaveService.music_enabled else "关"), _toggle_music)
 			_add_navigation_button("音效：%s" % ("开" if SaveService.sound_enabled else "关"), _toggle_sound)
 			_add_navigation_button("重置存档", _reset_save)
 			_add_back_button()
 		GameState.Screen.PLAYER_SETUP:
-			_add_navigation_button("玩家：%d（切换）" % (profile_player_index + 1), _change_profile_player.bind(1))
-			_add_profile_name_editor()
-			_add_navigation_button("默认武器：%d" % SaveService.player_weapons[profile_player_index], _change_profile_weapon.bind(1))
-			_add_navigation_button("Perk：%d" % SaveService.player_perks[profile_player_index], _change_profile_perk.bind(1))
-			_add_navigation_button("更换颜色", _cycle_profile_color)
-			_add_navigation_button("上衣：%d" % SaveService.player_shirts[profile_player_index], _cycle_profile_shirt)
-			_add_navigation_button("帽子：%d" % SaveService.player_hats[profile_player_index], _cycle_profile_hat)
-			_add_navigation_button("眼睛：%d" % SaveService.player_eyes[profile_player_index], _cycle_profile_eyes)
-			_add_back_button()
+			_add_player_setup_controls()
 		GameState.Screen.ARMORY:
 			_add_navigation_button("上一位玩家", _change_profile_player.bind(-1))
 			_add_navigation_button("下一位玩家", _change_profile_player.bind(1))
@@ -150,7 +151,7 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_navigation_button("装备给当前玩家", _equip_armory_weapon)
 			_add_back_button()
 		GameState.Screen.GAME:
-			_add_navigation_button("返回主菜单", _navigate_to.bind(GameState.Screen.MAIN_MENU))
+			pass
 		_:
 			_add_back_button()
 
@@ -161,6 +162,153 @@ func _add_navigation_button(label: String, action: Callable) -> void:
 	button.custom_minimum_size = Vector2(176.0, 42.0)
 	button.pressed.connect(action)
 	navigation.add_child(button)
+
+
+func _add_hotspot(rectangle: Rect2, action: Callable, tooltip: String) -> Button:
+	var button := Button.new()
+	button.position = rectangle.position
+	button.size = rectangle.size
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.tooltip_text = tooltip
+	button.pressed.connect(action)
+	hotspots.add_child(button)
+	return button
+
+
+func _add_selection_highlight(rectangle: Rect2) -> void:
+	var panel := Panel.new()
+	panel.position = rectangle.position
+	panel.size = rectangle.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1.0, 0.9, 0.1, 0.08)
+	style.border_color = Color(1.0, 0.9, 0.1, 0.95)
+	style.set_border_width_all(3)
+	panel.add_theme_stylebox_override("panel", style)
+	hotspots.add_child(panel)
+
+
+func _add_toggle_badge(position: Vector2, enabled: bool) -> void:
+	var badge := Label.new()
+	badge.position = position
+	badge.size = Vector2(42, 32)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.text = "开" if enabled else "关"
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.add_theme_color_override("font_color", Color(0.1, 0.85, 0.2) if enabled else Color(0.95, 0.1, 0.1))
+	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+	badge.add_theme_constant_override("outline_size", 5)
+	badge.add_theme_font_size_override("font_size", 22)
+	hotspots.add_child(badge)
+
+
+func _add_main_menu_hotspots() -> void:
+	_add_hotspot(Rect2(542, 194, 210, 32), _navigate_to.bind(GameState.Screen.CAMPAIGN), "战役")
+	_add_hotspot(Rect2(542, 226, 210, 32), _enter_custom_setup, "自定义模式")
+	_add_hotspot(Rect2(542, 258, 210, 32), _navigate_to.bind(GameState.Screen.CHALLENGES), "挑战")
+	_add_hotspot(Rect2(542, 291, 210, 39), _navigate_to.bind(GameState.Screen.ARMORY), "武器库")
+	_add_hotspot(Rect2(542, 342, 210, 32), _navigate_to.bind(GameState.Screen.OPTIONS), "选项")
+	_add_hotspot(Rect2(542, 374, 210, 32), _navigate_to.bind(GameState.Screen.CREDITS), "制作人员")
+
+
+func _add_custom_mode_hotspots() -> void:
+	var mode_rectangles: Array[Rect2] = [
+		Rect2(42, 153, 350, 40), Rect2(42, 201, 350, 40),
+		Rect2(42, 248, 350, 40), Rect2(42, 295, 350, 40),
+		Rect2(42, 341, 350, 40), Rect2(42, 387, 350, 40),
+		Rect2(42, 435, 350, 40)
+	]
+	_add_selection_highlight(mode_rectangles[custom_mode_index].grow(2.0))
+	for index in mode_rectangles.size():
+		var mode_id: int = GameState.CUSTOM_MODE_IDS[index]
+		_add_hotspot(
+			mode_rectangles[index],
+			_select_custom_mode.bind(index),
+			String(CUSTOM_MODE_NAMES.get(mode_id, "模式"))
+		)
+	_add_hotspot(Rect2(545, 332, 92, 65), _toggle_custom_crates, "切换武器箱")
+	_add_hotspot(Rect2(730, 332, 100, 65), _toggle_custom_powerups, "切换强化")
+	_add_toggle_badge(Vector2(594, 367), GameState.custom_crates_enabled)
+	_add_toggle_badge(Vector2(782, 367), GameState.custom_powerups_enabled)
+	var lives_editor := LineEdit.new()
+	lives_editor.position = Vector2(551, 420)
+	lives_editor.size = Vector2(68, 42)
+	lives_editor.text = str(custom_lives)
+	lives_editor.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lives_editor.max_length = 3
+	lives_editor.text_submitted.connect(_set_custom_lives_text)
+	lives_editor.focus_exited.connect(func() -> void: _set_custom_lives_text(lives_editor.text))
+	hotspots.add_child(lives_editor)
+	_add_hotspot(Rect2(41, 529, 264, 44), _back_custom_setup, "返回主菜单")
+	_add_hotspot(Rect2(558, 529, 320, 44), _continue_custom_setup, "继续：地图选择")
+
+
+func _add_custom_map_hotspots() -> void:
+	var selected_rectangle := Rect2()
+	for index in 9:
+		var rectangle := Rect2(112, 158 + index * 35.5, 155, 31)
+		var map_id := 13 + index
+		if custom_map_selection == map_id:
+			selected_rectangle = rectangle
+		_add_hotspot(rectangle, _select_custom_map.bind(map_id), "地图 %d" % map_id)
+	for index in 12:
+		var rectangle := Rect2(311, 157 + index * 31.9, 165, 28)
+		var map_id := 1 + index
+		if custom_map_selection == map_id:
+			selected_rectangle = rectangle
+		_add_hotspot(rectangle, _select_custom_map.bind(map_id), "地图 %d" % map_id)
+	if selected_rectangle.size != Vector2.ZERO:
+		_add_selection_highlight(selected_rectangle.grow(2.0))
+	_add_hotspot(Rect2(525, 376, 142, 34), _select_random_custom_map.bind(true), "随机新地图")
+	_add_hotspot(Rect2(528, 413, 142, 34), _select_random_custom_map.bind(false), "随机全部地图")
+	_add_hotspot(Rect2(23, 529, 265, 44), _back_custom_setup, "返回：模式选择")
+	_add_hotspot(Rect2(541, 529, 320, 44), _continue_custom_setup, "继续：人物建立")
+
+
+func _add_player_setup_controls() -> void:
+	for index in 4:
+		var profile := SaveService.player_profile(index)
+		var column := VBoxContainer.new()
+		column.position = Vector2(29 + index * 220, 112)
+		column.size = Vector2(181, 378)
+		column.add_theme_constant_override("separation", 4)
+		hotspots.add_child(column)
+		var role_button := Button.new()
+		role_button.text = "玩家 %d · %s" % [index + 1, _player_slot_role(index)]
+		role_button.tooltip_text = "切换本地玩家、电脑或关闭"
+		role_button.pressed.connect(_cycle_player_slot.bind(index))
+		column.add_child(role_button)
+		var name_editor := LineEdit.new()
+		name_editor.text = String(profile.get("name", "Player %d" % (index + 1)))
+		name_editor.max_length = 18
+		name_editor.text_submitted.connect(_set_profile_name.bind(index))
+		name_editor.focus_exited.connect(
+			func() -> void: _set_profile_name(name_editor.text, index)
+		)
+		column.add_child(name_editor)
+		_add_player_value_button(column, "武器 %d" % int(profile.get("weaponId", 1)), index, "weaponId", 86)
+		_add_player_value_button(column, "Perk %d" % int(profile.get("perk", 1)), index, "perk", 13)
+		_add_player_value_button(column, "颜色 %d" % int(profile.get("color", 1)), index, "color", 18)
+		_add_player_value_button(column, "上衣 %d" % int(profile.get("shirt", 1)), index, "shirt", 27)
+		_add_player_value_button(column, "帽子 %d" % int(profile.get("hat", 1)), index, "hat", 48)
+		_add_player_value_button(column, "眼睛 %d" % int(profile.get("eyes", 1)), index, "eyes", 12)
+	_add_hotspot(Rect2(33, 529, 265, 44), _back_player_setup, "返回：地图选择")
+	_add_hotspot(Rect2(551, 529, 320, 44), _start_custom_battle, "开始游戏")
+
+
+func _add_player_value_button(
+	container: VBoxContainer,
+	label: String,
+	target_player_index: int,
+	field: String,
+	max_value: int
+) -> void:
+	var button := Button.new()
+	button.text = label
+	button.pressed.connect(_change_profile_value.bind(target_player_index, field, max_value))
+	container.add_child(button)
 
 
 func _add_profile_name_editor() -> void:
@@ -185,6 +333,99 @@ func _navigate_to(screen: int) -> void:
 	if screen == GameState.Screen.ARMORY:
 		armory_weapon_id = SaveService.player_weapons[profile_player_index]
 	GameState.set_screen(screen as GameState.Screen)
+
+
+func _enter_custom_setup() -> void:
+	var was_custom := GameState.current_screen == GameState.Screen.CUSTOM_GAME
+	custom_setup_page = 0
+	GameState.set_screen(GameState.Screen.CUSTOM_GAME)
+	if was_custom:
+		_refresh_custom_setup()
+
+
+func _refresh_custom_setup() -> void:
+	background.texture = CUSTOM_MAP_TEXTURE if custom_setup_page == 1 else SCREEN_TEXTURES[GameState.Screen.CUSTOM_GAME]
+	_update_screen_help(GameState.Screen.CUSTOM_GAME)
+	_rebuild_navigation(GameState.Screen.CUSTOM_GAME)
+
+
+func _continue_custom_setup() -> void:
+	AudioService.play_key("btn.wav", -3.0)
+	if custom_setup_page == 0:
+		custom_setup_page = 1
+		_refresh_custom_setup()
+	else:
+		GameState.set_screen(GameState.Screen.PLAYER_SETUP)
+
+
+func _back_custom_setup() -> void:
+	AudioService.play_key("btn.wav", -3.0)
+	if custom_setup_page == 1:
+		custom_setup_page = 0
+		_refresh_custom_setup()
+	else:
+		GameState.set_screen(GameState.Screen.MAIN_MENU)
+
+
+func _back_player_setup() -> void:
+	custom_setup_page = 1
+	GameState.set_screen(GameState.Screen.CUSTOM_GAME)
+
+
+func _select_custom_mode(index: int) -> void:
+	custom_mode_index = clampi(index, 0, GameState.CUSTOM_MODE_IDS.size() - 1)
+	_save_custom_settings()
+	_refresh_custom_setup()
+
+
+func _select_custom_map(map_id: int) -> void:
+	custom_map_selection = clampi(map_id, 1, 21)
+	_save_custom_settings()
+	_refresh_custom_setup()
+
+
+func _select_random_custom_map(new_maps_only: bool) -> void:
+	_select_custom_map(randi_range(13, 21) if new_maps_only else randi_range(1, 21))
+
+
+func _set_custom_lives_text(value: String) -> void:
+	custom_lives = clampi(value.to_int(), 1, 999)
+	_save_custom_settings()
+
+
+func _player_slot_role(index: int) -> String:
+	if index < custom_human_players:
+		return "本地"
+	if index < custom_total_players:
+		return "电脑"
+	return "关闭"
+
+
+func _cycle_player_slot(index: int) -> void:
+	if index == 0:
+		return
+	if index >= custom_total_players:
+		custom_total_players = index + 1
+	elif index >= custom_human_players:
+		custom_human_players = index + 1
+	elif index == custom_total_players - 1 and custom_total_players > 2:
+		custom_total_players -= 1
+		custom_human_players = mini(custom_human_players, custom_total_players)
+	elif index == custom_human_players - 1 and custom_human_players > 1:
+		custom_human_players -= 1
+	_save_custom_settings()
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
+
+
+func _change_profile_value(
+	target_player_index: int,
+	field: String,
+	max_value: int
+) -> void:
+	var profile := SaveService.player_profile(target_player_index)
+	var next_value := int(profile.get(field, 1)) % max_value + 1
+	_update_profile(target_player_index, {field: next_value})
+	_rebuild_navigation(GameState.Screen.PLAYER_SETUP)
 
 
 func _change_campaign(direction: int) -> void:
@@ -443,7 +684,8 @@ func _update_screen_help(screen: int) -> void:
 		]
 	elif screen == GameState.Screen.CUSTOM_GAME:
 		var mode_id: int = GameState.CUSTOM_MODE_IDS[custom_mode_index]
-		status_label.text = "自定义　%s（模式 %d）　地图 %d　本地 %d / 总计 %d　生命 %d　箱子%s / 强化%s" % [
+		status_label.text = "自定义 %s　%s（模式 %d）　地图 %d　本地 %d / 总计 %d　生命 %d　箱子%s / 强化%s" % [
+			"模式选择" if custom_setup_page == 0 else "地图选择",
 			CUSTOM_MODE_NAMES.get(mode_id, "模式"),
 			mode_id,
 			custom_map_selection,
@@ -484,6 +726,14 @@ func _update_screen_help(screen: int) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_ESCAPE:
+		if GameState.current_screen == GameState.Screen.CUSTOM_GAME:
+			_back_custom_setup()
+		elif GameState.current_screen == GameState.Screen.PLAYER_SETUP:
+			_back_player_setup()
+		elif GameState.current_screen != GameState.Screen.GAME:
+			GameState.set_screen(GameState.Screen.MAIN_MENU)
 		return
 	if GameState.current_screen == GameState.Screen.CAMPAIGN:
 		if event.keycode == KEY_LEFT:
@@ -529,62 +779,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				GameState.set_screen(GameState.Screen.GAME)
 			return
 	if GameState.current_screen == GameState.Screen.CUSTOM_GAME:
-		if event.keycode == KEY_LEFT:
-			custom_mode_index = wrapi(
-				custom_mode_index - 1,
-				0,
-				GameState.CUSTOM_MODE_IDS.size()
-			)
-			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+		if event.keycode in [KEY_LEFT, KEY_UP]:
+			if custom_setup_page == 0:
+				_change_custom_mode(-1)
+			else:
+				_change_custom_map(-1)
 			return
-		if event.keycode == KEY_RIGHT:
-			custom_mode_index = wrapi(
-				custom_mode_index + 1,
-				0,
-				GameState.CUSTOM_MODE_IDS.size()
-			)
-			_update_screen_help(GameState.Screen.CUSTOM_GAME)
-			return
-		if event.keycode == KEY_UP:
-			custom_map_selection = wrapi(custom_map_selection - 2, 0, 21) + 1
-			_update_screen_help(GameState.Screen.CUSTOM_GAME)
-			return
-		if event.keycode == KEY_DOWN:
-			custom_map_selection = wrapi(custom_map_selection, 0, 21) + 1
-			_update_screen_help(GameState.Screen.CUSTOM_GAME)
+		if event.keycode in [KEY_RIGHT, KEY_DOWN]:
+			if custom_setup_page == 0:
+				_change_custom_mode(1)
+			else:
+				_change_custom_map(1)
 			return
 		if event.keycode == KEY_ENTER:
-			GameState.configure_custom_battle(
-				custom_map_selection,
-				GameState.CUSTOM_MODE_IDS[custom_mode_index],
-				custom_lives,
-				custom_human_players,
-				custom_total_players
-			)
-			GameState.set_screen(GameState.Screen.GAME)
+			_continue_custom_setup()
 			return
-	var target := -1
-	match event.keycode:
-		KEY_1:
-			target = GameState.Screen.MAIN_MENU
-		KEY_2:
-			target = GameState.Screen.CHALLENGES
-		KEY_3:
-			target = GameState.Screen.CAMPAIGN
-		KEY_4:
-			target = GameState.Screen.OPTIONS
-		KEY_5:
-			target = GameState.Screen.CUSTOM_GAME
-		KEY_6:
-			target = GameState.Screen.CREDITS
-		KEY_7:
-			target = GameState.Screen.ARMORY
-		KEY_8:
-			target = GameState.Screen.PLAYER_SETUP
-		KEY_9:
-			GameState.configure_battle(1, 1, 5, 2, 1)
-			target = GameState.Screen.GAME
-		KEY_ESCAPE:
-			target = GameState.Screen.MAIN_MENU
-	if target >= 0:
-		GameState.set_screen(target as GameState.Screen)
+	if GameState.current_screen == GameState.Screen.PLAYER_SETUP and event.keycode == KEY_ENTER:
+		_start_custom_battle()

@@ -47,3 +47,12 @@ self_modulate = Color(0.08, 0.1, 0.14, 0.9)
 [node name="Navigation" type="VBoxContainer" parent="Interface/NavigationPanel"]
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="Hotspots" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

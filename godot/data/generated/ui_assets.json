@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "path": "reverse/raw/sprites/DefineSprite_1574/1.png",
+    "symbolId": 1574,
+    "width": 5046,
+    "height": 1493,
+    "sha256": "df075d6c9bcd731a9fe88b0bfafdadb0831dc0b410503396a29fcc1600f418a9"
+  },
+  "pages": [
+    {
+      "id": "custom_mode",
+      "x": 824,
+      "y": 743,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/custom_game.png",
+      "sha256": "58674e2847af848ea1ae38f5a7721c33af50cf36476b90071ca7f8367f5f9a47"
+    },
+    {
+      "id": "custom_map",
+      "x": 1724,
+      "y": 743,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/custom_map.png",
+      "sha256": "5ea42b57650fffc1e3751ac24830850990c57ed6f5d4e72a73b21fb1ac3fc8e1"
+    },
+    {
+      "id": "player_setup",
+      "x": 2624,
+      "y": 743,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/player_setup.png",
+      "sha256": "c5997d219b5366475b72d561d0d8110f6fdb0d4b94f1c575de1d2ffab61e124d"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "pageCount": 3
+  }
+}

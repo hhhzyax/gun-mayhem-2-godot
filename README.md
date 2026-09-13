@@ -19,12 +19,14 @@
     npm --prefix .\pipeline run inventory
     npm --prefix .\pipeline run extract:gameplay
     npm --prefix .\pipeline run extract:content
+    npm --prefix .\pipeline run extract:ui
 
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
 战役、挑战、自定义模式、21 张地图的平台碰撞与武器箱掉落范围写入 godot/data/generated/content_config.json；提取器要求 16 个战役、7 个挑战和原菜单实际显示的 7 个模式入口完整。
+自定义模式的“模式选择→地图选择→人物建立”三页由 TypeScript 从原 `DefineSprite_1574` 无损裁剪为 900×600 PNG，坐标、源文件哈希和输出哈希记录在 godot/data/generated/ui_assets.json。
 
-当前 Godot 运行时已经支持 1–4 名战士、AI 队伍、16 关战役配置、允许关卡中的 P1/P2 本地合作、从 XFL 时间轴恢复的 7 个挑战目标波次，以及 ActionScript 中完整的 70 波生存敌人表。进入战役或挑战画面后用左右方向键选择，按 Enter 开始；自定义画面用左右选择模式、上下选择地图。数字键 9 启动双人快速对战。
+当前 Godot 运行时已经支持 1–4 名战士、AI 队伍、16 关战役配置、允许关卡中的 P1/P2 本地合作、从 XFL 时间轴恢复的 7 个挑战目标波次，以及 ActionScript 中完整的 70 波生存敌人表。进入战役或挑战画面后用左右方向键选择，按 Enter 开始；自定义模式按原版依次经过模式、地图和四人资料页，鼠标点击原画按钮或用方向键与 Enter 均可操作。
 
 普通 AI 每 40 帧重新比较敌人和场上拾取物的距离，并按原脚本优先追逐生命与喷气燃料，再主动接近并开启武器箱；生存僵尸和强化产生的克隆不会错误继承普通 AI 的拾取策略。
 
@@ -72,11 +74,11 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 
 自动调试默认使用 --headless，不会弹出游戏或编辑器窗口。
 
-当前可在数字键 9 进入可玩竞技场。P1 使用方向键和 Z/X，P2 使用 WASD 和 T/Y。
+从主菜单点击原画中的“自定义模式”，完成模式、地图和人物建立三页后即可进入竞技场。P1 使用方向键和 Z/X，P2 使用 WASD 和 T/Y。
 竞技场按原作 35 FPS 物理节拍运行，武器数值来自去混淆后的 ActionScript。
 默认对手由 AI 控制；Q/E 可轮换 21 张原作地图层，方括号可轮换全部 86 种武器。
 
-所有主要画面都有右侧鼠标按钮导航；键盘数字键、方向键和 Enter 仍作为快捷操作保留。战役、挑战、自定义选择、选项切换和返回主菜单均不再依赖记忆快捷键。
+主菜单及自定义模式三页使用与原 SWF 对齐的鼠标热区，不再由开发者侧栏遮挡原画；方向键、Enter 和 Esc 作为等价键盘操作保留。战役、挑战、选项和武器库目前仍使用右侧功能面板。
 
 普通与战役对局可按 Esc 或空格打开暂停菜单，战斗物理、弹体、掉落和计时会真正冻结；可用同一按键或“继续”恢复，也可退出并返回对应的战役/自定义页面。挑战模式按 Esc 会依照原版直接返回挑战页面。
 
