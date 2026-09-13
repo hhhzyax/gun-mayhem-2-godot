@@ -50,11 +50,16 @@ func _on_body_entered(body: Node) -> void:
 		return
 	var registered_hit := false
 	if projectile_type == "instagib" and body.has_method("apply_instagib"):
-		if body.apply_instagib(shooter):
-			registered_hit = true
-			AudioService.play_random("hit", 2)
+		body.apply_instagib(shooter, travel_velocity.normalized(), power)
+		registered_hit = true
+		AudioService.play_random("hit", 2)
 	elif body.has_method("apply_hit"):
-		body.apply_hit(travel_velocity.normalized(), power, shooter)
+		body.apply_hit(
+			travel_velocity.normalized(),
+			power,
+			shooter,
+			0.3 if projectile_type == "minigun" else 0.33
+		)
 		registered_hit = true
 		AudioService.play_random("hit", 2)
 	if registered_hit and is_instance_valid(shooter):

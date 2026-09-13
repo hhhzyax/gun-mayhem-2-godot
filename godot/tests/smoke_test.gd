@@ -191,8 +191,18 @@ func _run() -> void:
 	assert(fighter.shield_time == 300.0 / 35.0)
 	fighter.velocity = Vector2.ZERO
 	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1])
-	assert(fighter.velocity == Vector2.ZERO)
+	assert(is_equal_approx(fighter.velocity.x, 231.0))
+	assert(fighter.velocity.y == 0.0)
+	assert(fighter.last_hit_by == battle.fighters[1])
+	fighter.velocity = Vector2.ZERO
+	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1], 0.3)
+	assert(is_equal_approx(fighter.velocity.x, 210.0))
 	fighter.shield_time = 0.0
+	fighter.invulnerability = 0.0
+	fighter.velocity = Vector2.ZERO
+	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1])
+	assert(is_equal_approx(fighter.velocity.x, 700.0))
+	assert(fighter.velocity.y == 0.0)
 	fighter.invisibility_time = 0.0
 	fighter.modulate.a = 1.0
 	fighter.set_campaign_stealth(true)
@@ -235,9 +245,16 @@ func _run() -> void:
 	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
 	var instant_target := battle.fighters[1]
 	instant_target.invulnerability = 0.0
-	instant_target.shield_time = 0.0
+	instant_target.shield_time = 1.0
+	instant_target.velocity = Vector2.ZERO
 	var target_lives := instant_target.lives
-	assert(instant_target.apply_instagib(fighter))
+	var instagib_hits := fighter.shots_hit
+	instant._on_body_entered(instant_target)
+	assert(instant_target.lives == target_lives)
+	assert(is_equal_approx(instant_target.velocity.x, 875.0))
+	assert(fighter.shots_hit == instagib_hits + 1)
+	instant_target.shield_time = 0.0
+	assert(instant_target.apply_instagib(fighter, Vector2.RIGHT, 25.0))
 	assert(instant_target.lives == target_lives - 1)
 	var crate := battle.spawn_crate(fighter.global_position)
 	var crates_before := fighter.crates_collected
@@ -357,5 +374,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula projectile_push=horizontal+shield-scaled challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

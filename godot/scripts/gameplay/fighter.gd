@@ -373,17 +373,23 @@ func try_fire() -> bool:
 	return true
 
 
-func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
+func apply_hit(
+	direction: Vector2,
+	power: float,
+	shooter: Node,
+	shield_push_multiplier := 0.33
+) -> void:
 	if shooter == self:
 		return
 	reveal_from_hit()
-	if invulnerability > 0.0 or shield_time > 0.0:
-		return
 	if shooter is ReconstructedFighter:
 		last_hit_by = shooter as ReconstructedFighter
 		last_hit_was_grenade = false
-	velocity += direction.normalized() * power * 14.0 * damage_multiplier
-	velocity.y -= power * 2.5 * damage_multiplier
+	var horizontal_direction := signf(direction.x)
+	var impulse_multiplier := damage_multiplier
+	if invulnerability > 0.0 or shield_time > 0.0:
+		impulse_multiplier = shield_push_multiplier
+	velocity.x += horizontal_direction * power * 35.0 * impulse_multiplier
 
 
 func can_receive_hit_from(shooter_node: Node) -> bool:
@@ -408,15 +414,20 @@ func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter
 		_clear_hit_attribution()
 
 
-func apply_instagib(source: Node) -> bool:
+func apply_instagib(
+	source: Node,
+	direction := Vector2.ZERO,
+	power := 0.0
+) -> bool:
 	if source == self:
 		return false
 	reveal_from_hit()
-	if invulnerability > 0.0 or shield_time > 0.0:
-		return false
 	if source is ReconstructedFighter:
 		last_hit_by = source as ReconstructedFighter
 		last_hit_was_grenade = false
+	velocity.x += signf(direction.x) * power * 35.0 * damage_multiplier
+	if invulnerability > 0.0 or shield_time > 0.0:
+		return false
 	ring_out()
 	return true
 
