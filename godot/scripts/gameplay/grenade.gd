@@ -5,10 +5,8 @@ signal exploded(grenade: ReconstructedGrenade)
 
 var shooter: ReconstructedFighter
 var fuse := 1.6
-var blast_power := 45.0
 var was_exploded := false
 var grenade_kind := "grenade"
-var blast_radius := 200.0
 
 
 func _ready() -> void:
@@ -22,14 +20,12 @@ func launch(
 	initial_velocity: Vector2,
 	next_shooter: ReconstructedFighter,
 	next_fuse: float,
-	next_blast_power: float,
 	next_kind := "grenade"
 ) -> void:
 	global_position = origin
 	velocity = initial_velocity
 	shooter = next_shooter
 	fuse = next_fuse
-	blast_power = next_blast_power
 	grenade_kind = next_kind
 	queue_redraw()
 
@@ -39,10 +35,18 @@ func _physics_process(delta: float) -> void:
 	if grenade_kind == "duck" and fuse <= 0.0:
 		_explode()
 		return
-	velocity.y += 1050.0 * delta
+	if grenade_kind == "duck":
+		if velocity.x > 70.0:
+			velocity.x += (70.0 - velocity.x) / 10.0
+		elif velocity.x < -70.0:
+			velocity.x += (-70.0 - velocity.x) / 10.0
+	velocity.y += (1078.0 if grenade_kind == "duck" else 1225.0) * delta
 	var collision := move_and_collide(velocity * delta)
 	if collision != null:
-		velocity = velocity.bounce(collision.get_normal()) * 0.4
+		if grenade_kind == "duck":
+			velocity.y *= -0.4
+		else:
+			velocity = velocity.bounce(collision.get_normal()) * 0.4
 		if absf(velocity.y) < 35.0:
 			velocity.y = 0.0
 	if (

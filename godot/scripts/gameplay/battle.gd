@@ -266,18 +266,17 @@ func _on_fighter_offhand_used(
 	origin: Vector2,
 	initial_velocity: Vector2,
 	fuse: float,
-	blast_power: float,
 	offhand_kind: String
 ) -> void:
 	if offhand_kind == "self_explosion":
 		AudioService.play_random("explosion", 4)
-		_apply_explosion(origin, blast_power, shooter, 200.0, false)
+		_apply_explosion(origin, shooter, "grenade")
 		shooter.force_ring_out()
 		return
 	var grenade := GRENADE_SCENE.instantiate() as ReconstructedGrenade
 	grenade.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(grenade)
-	grenade.launch(origin, initial_velocity, shooter, fuse, blast_power, offhand_kind)
+	grenade.launch(origin, initial_velocity, shooter, fuse, offhand_kind)
 	grenade.exploded.connect(_on_grenade_exploded)
 	AudioService.play_random("drop", 3)
 
@@ -286,30 +285,19 @@ func _on_grenade_exploded(grenade: ReconstructedGrenade) -> void:
 	AudioService.play_random("explosion", 4)
 	_apply_explosion(
 		grenade.global_position,
-		grenade.blast_power,
 		grenade.shooter,
-		grenade.blast_radius,
-		grenade.grenade_kind == "grenade"
+		grenade.grenade_kind
 	)
 
 
 func _apply_explosion(
 	origin: Vector2,
-	power: float,
 	shooter: ReconstructedFighter,
-	radius: float,
-	reduce_owner_force: bool
+	explosion_kind: String
 ) -> void:
 	for fighter in fighters:
-		if fighter.lives > 0 and fighter.global_position.distance_to(origin) <= radius:
-			var applied_power := power
-			if reduce_owner_force and fighter == shooter:
-				applied_power *= 0.5
-			fighter.apply_explosion(
-				origin,
-				applied_power,
-				shooter
-			)
+		if fighter.lives > 0:
+			fighter.apply_explosion(origin, shooter, explosion_kind)
 
 
 func _update_pickups(delta: float) -> void:

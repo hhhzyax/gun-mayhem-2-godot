@@ -183,10 +183,10 @@ func _run() -> void:
 	fighter.velocity = Vector2.ZERO
 	fighter._update_jetpack(1.0 / 35.0, true)
 	assert(fighter.jet_fuel < 10.0 and fighter.velocity.y < 0.0)
-	var invulnerability_before := fighter.invulnerability
+	var shield_before := fighter.shield_time
 	fighter.grant_powerup(1)
 	assert(fighter.invisibility_time == 200.0 / 35.0)
-	assert(fighter.invulnerability == invulnerability_before)
+	assert(fighter.shield_time == shield_before)
 	fighter.grant_powerup(2)
 	assert(fighter.shield_time == 300.0 / 35.0)
 	fighter.velocity = Vector2.ZERO
@@ -198,11 +198,29 @@ func _run() -> void:
 	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1], 0.3)
 	assert(is_equal_approx(fighter.velocity.x, 210.0))
 	fighter.shield_time = 0.0
-	fighter.invulnerability = 0.0
 	fighter.velocity = Vector2.ZERO
 	fighter.apply_hit(Vector2.RIGHT, 20.0, battle.fighters[1])
 	assert(is_equal_approx(fighter.velocity.x, 700.0))
 	assert(fighter.velocity.y == 0.0)
+	var position_before_explosion := fighter.global_position
+	fighter.global_position = Vector2(100.0, 100.0)
+	fighter.velocity = Vector2.ZERO
+	fighter._clear_hit_attribution()
+	fighter.apply_explosion(Vector2(0.0, 70.0), battle.fighters[1], "grenade")
+	assert(is_equal_approx(fighter.velocity.x, 1750.0))
+	assert(fighter.velocity.y == 0.0)
+	assert(fighter.last_hit_by == battle.fighters[1] and fighter.last_hit_was_grenade)
+	fighter.velocity = Vector2.ZERO
+	fighter.shield_time = 1.0
+	fighter.apply_explosion(Vector2(0.0, 70.0), battle.fighters[1], "grenade")
+	assert(is_equal_approx(fighter.velocity.x, 350.0))
+	fighter.velocity = Vector2.ZERO
+	fighter.shield_time = 0.0
+	fighter._clear_hit_attribution()
+	fighter.apply_explosion(Vector2(0.0, 70.0), battle.fighters[1], "duck")
+	assert(is_equal_approx(fighter.velocity.x, 2187.5))
+	assert(fighter.last_hit_by == null and not fighter.last_hit_was_grenade)
+	fighter.global_position = position_before_explosion
 	fighter.invisibility_time = 0.0
 	fighter.modulate.a = 1.0
 	fighter.set_campaign_stealth(true)
@@ -220,7 +238,13 @@ func _run() -> void:
 	assert(fighter.release_offhand_charge())
 	var charged_grenades := find_children("*", "ReconstructedGrenade", true, false)
 	assert(charged_grenades.size() >= 2)
-	assert(is_equal_approx((charged_grenades[-1] as ReconstructedGrenade).velocity.x, 490.0))
+	var charged_grenade := charged_grenades[-1] as ReconstructedGrenade
+	assert(is_equal_approx(charged_grenade.velocity.x, 490.0))
+	assert(is_equal_approx(charged_grenade.fuse, 51.0 / 35.0))
+	charged_grenade.global_position = Vector2(450.0, -300.0)
+	var charged_vertical_speed := charged_grenade.velocity.y
+	charged_grenade._physics_process(1.0 / 35.0)
+	assert(is_equal_approx(charged_grenade.velocity.y, charged_vertical_speed + 35.0))
 	await get_tree().physics_frame
 	assert(find_children("*", "ReconstructedBullet", true, false).size() > 0)
 	assert(find_children("*", "ReconstructedGrenade", true, false).size() > 0)
@@ -231,7 +255,16 @@ func _run() -> void:
 		func(item: ReconstructedGrenade) -> bool: return item.grenade_kind == "duck"
 	)
 	assert(duck_grenades.size() == 1)
-	assert(is_equal_approx(duck_grenades[0].fuse, 80.0 / 35.0))
+	var duck_grenade := duck_grenades[0] as ReconstructedGrenade
+	assert(is_equal_approx(duck_grenade.fuse, 81.0 / 35.0))
+	duck_grenade.global_position = Vector2(450.0, -300.0)
+	var duck_horizontal_speed := duck_grenade.velocity.x
+	var duck_horizontal_target := 70.0 if duck_horizontal_speed > 0.0 else -70.0
+	duck_grenade._physics_process(1.0 / 35.0)
+	assert(is_equal_approx(
+		duck_grenade.velocity.x,
+		duck_horizontal_speed + (duck_horizontal_target - duck_horizontal_speed) / 10.0
+	))
 	fighter.perk_id = 13
 	fighter.offhand_ammo = 3
 	var self_explosion_lives := fighter.lives
@@ -244,7 +277,6 @@ func _run() -> void:
 	battle.add_child(instant)
 	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
 	var instant_target := battle.fighters[1]
-	instant_target.invulnerability = 0.0
 	instant_target.shield_time = 1.0
 	instant_target.velocity = Vector2.ZERO
 	var target_lives := instant_target.lives
@@ -374,5 +406,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula projectile_push=horizontal+shield-scaled challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

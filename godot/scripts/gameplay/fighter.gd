@@ -17,7 +17,6 @@ signal offhand_used(
 	origin: Vector2,
 	initial_velocity: Vector2,
 	fuse: float,
-	blast_power: float,
 	offhand_kind: String
 )
 
@@ -40,7 +39,6 @@ var facing := 1.0
 var ammo := 0
 var fire_cooldown := 0.0
 var reload_time := 0.0
-var invulnerability := 0.0
 var shield_time := 0.0
 var invisibility_time := 0.0
 var stealth_reveal_time := 0.0
@@ -178,7 +176,6 @@ func _physics_process(delta: float) -> void:
 		drop_through_time = maxf(0.0, drop_through_time - delta)
 		if drop_through_time <= 0.0:
 			set_collision_mask_value(1, true)
-	invulnerability = maxf(0.0, invulnerability - delta)
 	shield_time = maxf(0.0, shield_time - delta)
 	invisibility_time = maxf(0.0, invisibility_time - delta)
 	stealth_reveal_time = maxf(0.0, stealth_reveal_time - delta)
@@ -387,7 +384,7 @@ func apply_hit(
 		last_hit_was_grenade = false
 	var horizontal_direction := signf(direction.x)
 	var impulse_multiplier := damage_multiplier
-	if invulnerability > 0.0 or shield_time > 0.0:
+	if shield_time > 0.0:
 		impulse_multiplier = shield_push_multiplier
 	velocity.x += horizontal_direction * power * 35.0 * impulse_multiplier
 
@@ -400,18 +397,26 @@ func can_receive_hit_from(shooter_node: Node) -> bool:
 	return true
 
 
-func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter) -> void:
-	reveal_from_hit()
-	var difference := global_position - origin
-	var distance := maxf(30.0, difference.length())
-	var resistance := 0.2 if perk_id == 6 or shield_time > 0.0 or invulnerability > 0.0 else 1.0
-	velocity += difference.normalized() * power * (220.0 / distance) * resistance
-	velocity.y -= power * (90.0 / distance) * resistance
-	if source != self:
-		last_hit_by = source
+func apply_explosion(
+	origin: Vector2,
+	source: ReconstructedFighter,
+	explosion_kind := "grenade"
+) -> void:
+	var center := global_position + Vector2(0.0, -30.0)
+	var difference := center - origin
+	var distance := roundf(difference.length())
+	if distance > 200.0:
+		return
+	var direction := difference.normalized() if distance > 0.0 else Vector2.RIGHT
+	var horizontal_divisor := 4.0 if explosion_kind == "duck" else 5.0
+	var vertical_divisor := 8.0 if explosion_kind == "duck" else 10.0
+	var resistance := 0.2 if perk_id == 6 or shield_time > 0.0 else 1.0
+	velocity.x += direction.x * (350.0 - distance) / horizontal_divisor * resistance * 35.0
+	velocity.y += direction.y * (350.0 - distance) / vertical_divisor * resistance * 35.0
+	if explosion_kind != "duck":
+		if source != null and source.player_number >= 1 and source.player_number <= 4:
+			last_hit_by = source
 		last_hit_was_grenade = true
-	else:
-		_clear_hit_attribution()
 
 
 func apply_instagib(
@@ -426,7 +431,7 @@ func apply_instagib(
 		last_hit_by = source as ReconstructedFighter
 		last_hit_was_grenade = false
 	velocity.x += signf(direction.x) * power * 35.0 * damage_multiplier
-	if invulnerability > 0.0 or shield_time > 0.0:
+	if shield_time > 0.0:
 		return false
 	ring_out()
 	return true
@@ -447,10 +452,13 @@ func begin_offhand_charge() -> bool:
 	if grenade_charging or not _offhand_is_available():
 		return false
 	if perk_id == 10:
-		_emit_offhand(Vector2(facing * (70.0 + absf(velocity.x) * 1.8), -175.0), 80.0 / 35.0, 56.25, "duck", true)
+		var duck_speed := facing * (
+			70.0 + absf(velocity.x + facing * 35.0) * 1.8
+		)
+		_emit_offhand(Vector2(duck_speed, -175.0), 81.0 / 35.0, "duck", true)
 		return true
 	if perk_id == 13:
-		_emit_offhand(Vector2.ZERO, 0.0, 72.0, "self_explosion", false)
+		_emit_offhand(Vector2.ZERO, 0.0, "self_explosion", false)
 		return true
 	grenade_charging = true
 	grenade_charge_frames = 1.0
@@ -465,8 +473,7 @@ func release_offhand_charge() -> bool:
 	var launch_power := clampf(grenade_charge_frames, 1.0, 14.0)
 	_emit_offhand(
 		Vector2(facing * launch_power * 35.0, -launch_power * 35.0),
-		50.0 / 35.0,
-		45.0,
+		51.0 / 35.0,
 		"grenade",
 		true
 	)
@@ -484,7 +491,6 @@ func try_use_offhand() -> bool:
 func _emit_offhand(
 	initial_velocity: Vector2,
 	fuse: float,
-	power: float,
 	offhand_kind: String,
 	consume_ammo: bool
 ) -> void:
@@ -495,7 +501,6 @@ func _emit_offhand(
 		global_position + Vector2(facing * 24.0, -32.0),
 		initial_velocity,
 		fuse,
-		power,
 		offhand_kind
 	)
 	life_changed.emit(self)
@@ -721,13 +726,10 @@ func _reset_for_respawn() -> void:
 	velocity = Vector2.ZERO
 	respawn_age_frames = 0.0
 	_clear_hit_attribution()
-	invulnerability = 100.0 / 35.0
 	shield_time = 100.0 / 35.0
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
-		invulnerability = 0.0
 		shield_time = 0.0
 	elif GameState.session_kind == GameState.SessionKind.CUSTOM and GameState.game_mode == 5:
-		invulnerability = 140.0 / 35.0
 		shield_time = 140.0 / 35.0
 	invisibility_time = 0.0
 	stealth_reveal_time = 0.0
