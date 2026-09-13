@@ -105,6 +105,21 @@ func _run() -> void:
 	assert(player_indicator.visible)
 	assert(player_indicator.distance_label.text == "401")
 	assert(player_indicator.position == Vector2(450.0, 300.0))
+	var killer_kills := fighter.kills
+	var victim_deaths := fighter_two.deaths
+	fighter_two.respawn_age_frames = 120.0
+	fighter_two.last_hit_by = fighter
+	fighter_two.last_hit_was_grenade = true
+	assert(battle.kill_feed_text(fighter_two, fighter) == "%s EXPLODED %s" % [fighter.display_name, fighter_two.display_name])
+	fighter_two.ring_out()
+	assert(fighter.kills == killer_kills + 1)
+	assert(fighter_two.deaths == victim_deaths + 1)
+	assert(battle.kill_feed_entries.size() == 1)
+	assert((battle.kill_feed_entries[0].get("label") as Label).text.contains("EXPLODED"))
+	battle._update_kill_feed(10.0 / 35.0)
+	assert((battle.kill_feed_entries[0].get("label") as Label).modulate.a == 1.0)
+	battle._update_kill_feed(110.0 / 35.0)
+	assert(battle.kill_feed_entries.is_empty())
 	assert(not battle._is_ring_out_position(Vector2(-600.0, 1000.0)))
 	assert(battle._is_ring_out_position(Vector2(-601.0, 0.0)))
 	assert(battle._is_ring_out_position(Vector2(1501.0, 0.0)))
@@ -123,8 +138,13 @@ func _run() -> void:
 	fighter.equip_weapon(1)
 	assert(fighter.ammo == 9999)
 	var ammo_before := fighter.ammo
+	var shots_before := fighter.shots_fired
 	assert(fighter.try_fire())
 	assert(fighter.ammo == ammo_before)
+	assert(fighter.shots_fired == shots_before + 1)
+	var hits_before := fighter.shots_hit
+	fighter.register_hit()
+	assert(fighter.shots_hit == hits_before + 1)
 	fighter.perk_id = 1
 	fighter.equip_weapon(1)
 	fighter.ammo = 1
@@ -199,19 +219,25 @@ func _run() -> void:
 	battle.add_child(instant)
 	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
 	var instant_target := battle.fighters[1]
+	instant_target.invulnerability = 0.0
+	instant_target.shield_time = 0.0
 	var target_lives := instant_target.lives
 	assert(instant_target.apply_instagib(fighter))
 	assert(instant_target.lives == target_lives - 1)
 	var crate := battle.spawn_crate(fighter.global_position)
+	var crates_before := fighter.crates_collected
 	assert(not fighter._can_drop_through())
 	crate._on_body_entered(fighter)
 	assert(not crate.collected_once)
 	battle._on_pickup_collected(crate, fighter)
+	assert(fighter.crates_collected == crates_before + 1)
 	assert(fighter.weapon_id >= 10 and fighter.weapon_id <= 86)
 	var lives_before := fighter.lives
+	var powerups_before := fighter.powerups_collected
 	var life_powerup := battle.spawn_powerup(fighter.global_position, 0)
 	battle._on_pickup_collected(life_powerup, fighter)
 	assert(fighter.lives == lives_before + 1)
+	assert(fighter.powerups_collected == powerups_before + 1)
 	battle.queue_free()
 	await get_tree().process_frame
 	assert(GameState.start_campaign(16))
@@ -298,5 +324,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups killfeed=120-frames challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

@@ -59,12 +59,14 @@ var powerup_time := 0.0
 var powerup_friend_count := 0
 var battle_paused := false
 var offscreen_indicators: Dictionary[int, ReconstructedOffscreenIndicator] = {}
+var kill_feed_entries: Array[Dictionary] = []
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var battle_camera: Camera2D = $BattleCamera
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
 @onready var offscreen_indicator_layer: Node2D = $Interface/OffscreenIndicators
+@onready var kill_feed: VBoxContainer = $Interface/KillFeed
 @onready var pause_overlay: CanvasLayer = $PauseOverlay
 @onready var pause_resume_button: Button = $PauseOverlay/PausePanel/PauseButtons/Resume
 @onready var pause_exit_button: Button = $PauseOverlay/PausePanel/PauseButtons/Exit
@@ -111,6 +113,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if battle_paused:
 		return
+	_update_kill_feed(_delta)
 	if round_finished:
 		_hide_offscreen_indicators()
 		return
@@ -362,6 +365,7 @@ func _spawn_pickup(kind: String, spawn_position: Vector2, powerup_id: int) -> Re
 
 func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFighter) -> void:
 	if pickup.pickup_kind == "crate":
+		fighter.register_crate()
 		AudioService.play_key("bolt2.wav", 0.0)
 		var weapon_id := randi_range(10, 86)
 		if GameState.game_mode == 2:
@@ -372,6 +376,7 @@ func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFig
 			weapon_id = 55
 		fighter.equip_weapon(weapon_id)
 	else:
+		fighter.register_powerup()
 		AudioService.play_key("ding.wav", 0.0)
 		if pickup.powerup_id == 4:
 			_spawn_powerup_friend(fighter)
@@ -435,6 +440,64 @@ func _on_fighter_ringed_out(
 		if killer.advance_gun_game(GameState.gun_game_sequence()):
 			round_finished = true
 			announcement.text = "%s 完成全部武器！按 Esc 返回" % killer.display_name
+	_push_kill_feed(kill_feed_text(victim, killer))
+
+
+func kill_feed_text(
+	victim: ReconstructedFighter,
+	killer: ReconstructedFighter
+) -> String:
+	if killer == null:
+		return victim.display_name
+	if victim.respawn_age_frames < 120.0:
+		return "%s CHEAPSHOT'd %s" % [killer.display_name, victim.display_name]
+	if victim.greedy_kill_window:
+		return "%s GREEDYKILLED %s" % [killer.display_name, victim.display_name]
+	if victim.last_hit_was_grenade:
+		return "%s EXPLODED %s" % [killer.display_name, victim.display_name]
+	return "%s KILLED %s" % [killer.display_name, victim.display_name]
+
+
+func _kill_feed_enabled() -> bool:
+	return (
+		GameState.session_kind != GameState.SessionKind.CHALLENGE
+		and not _is_survival_mode()
+	)
+
+
+func _push_kill_feed(message: String) -> void:
+	if not _kill_feed_enabled():
+		return
+	var label := Label.new()
+	label.text = message
+	label.modulate.a = 0.0
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_font_size_override("font_size", 16)
+	kill_feed.add_child(label)
+	kill_feed_entries.append({"label": label, "ageFrames": 0.0})
+
+
+func _update_kill_feed(delta: float) -> void:
+	for index in range(kill_feed_entries.size() - 1, -1, -1):
+		var entry := kill_feed_entries[index]
+		var label := entry.get("label") as Label
+		if not is_instance_valid(label):
+			kill_feed_entries.remove_at(index)
+			continue
+		var age_frames := float(entry.get("ageFrames", 0.0)) + delta * 35.0
+		entry["ageFrames"] = age_frames
+		if age_frames <= 10.0:
+			label.modulate.a = clampf(age_frames / 10.0, 0.0, 1.0)
+		elif age_frames > 110.0:
+			label.modulate.a = clampf((120.0 - age_frames) / 10.0, 0.0, 1.0)
+		else:
+			label.modulate.a = 1.0
+		if age_frames >= 120.0:
+			label.queue_free()
+			kill_feed_entries.remove_at(index)
 
 
 func _is_survival_mode() -> bool:

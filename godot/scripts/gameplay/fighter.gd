@@ -59,7 +59,15 @@ var ai_target_refresh_time := 0.0
 var ai_candidates: Array[ReconstructedFighter] = []
 var seeks_pickups := true
 var last_hit_by: ReconstructedFighter
-var last_hit_timer := 0.0
+var last_hit_was_grenade := false
+var greedy_kill_window := false
+var respawn_age_frames := 0.0
+var kills := 0
+var deaths := 0
+var shots_fired := 0
+var shots_hit := 0
+var crates_collected := 0
+var powerups_collected := 0
 var current_level := 1
 var jet_fuel := 0.0
 var offhand_ammo := 3
@@ -133,6 +141,8 @@ func configure(
 
 func equip_weapon(next_weapon_id: int) -> void:
 	weapon_id = next_weapon_id
+	if weapon_id >= 9:
+		greedy_kill_window = true
 	weapon = AssetRegistry.weapon(weapon_id)
 	if weapon.is_empty():
 		push_error("Unknown weapon id: %d" % weapon_id)
@@ -172,14 +182,12 @@ func _physics_process(delta: float) -> void:
 	invisibility_time = maxf(0.0, invisibility_time - delta)
 	stealth_reveal_time = maxf(0.0, stealth_reveal_time - delta)
 	_update_effect_visuals(delta)
-	last_hit_timer = maxf(0.0, last_hit_timer - delta)
+	respawn_age_frames = minf(120.0, respawn_age_frames + delta * 35.0)
 	speed_boost_time = maxf(0.0, speed_boost_time - delta)
 	if mini_time > 0.0:
 		mini_time = maxf(0.0, mini_time - delta)
 		if mini_time <= 0.0:
 			scale = scale_before_mini
-	if last_hit_timer <= 0.0:
-		last_hit_by = null
 	var left := "p%d_left" % player_number
 	var right := "p%d_right" % player_number
 	var up := "p%d_up" % player_number
@@ -251,6 +259,8 @@ func _physics_process(delta: float) -> void:
 	if wants_fire:
 		try_fire()
 	move_and_slide()
+	if is_on_floor() and absf(velocity.x) < 105.0:
+		_clear_hit_attribution()
 	body_layers.scale.x = 0.8 * facing
 	$GunPivot.scale.x = facing
 	_update_character_animation(delta)
@@ -346,6 +356,8 @@ func try_fire() -> bool:
 	if ammo <= 0:
 		return false
 	var fired_weapon := weapon.duplicate(true)
+	if player_number >= 1 and player_number <= 4:
+		shots_fired += 1
 	if ammo != 9999:
 		ammo -= 1
 	fire_cooldown = float(weapon.get("rateOfFireFrames", 10)) / 35.0
@@ -368,7 +380,7 @@ func apply_hit(direction: Vector2, power: float, shooter: Node) -> void:
 		return
 	if shooter is ReconstructedFighter:
 		last_hit_by = shooter as ReconstructedFighter
-		last_hit_timer = 6.0
+		last_hit_was_grenade = false
 	velocity += direction.normalized() * power * 14.0 * damage_multiplier
 	velocity.y -= power * 2.5 * damage_multiplier
 
@@ -390,7 +402,9 @@ func apply_explosion(origin: Vector2, power: float, source: ReconstructedFighter
 	velocity.y -= power * (90.0 / distance) * resistance
 	if source != self:
 		last_hit_by = source
-		last_hit_timer = 6.0
+		last_hit_was_grenade = true
+	else:
+		_clear_hit_attribution()
 
 
 func apply_instagib(source: Node) -> bool:
@@ -401,7 +415,7 @@ func apply_instagib(source: Node) -> bool:
 		return false
 	if source is ReconstructedFighter:
 		last_hit_by = source as ReconstructedFighter
-		last_hit_timer = 6.0
+		last_hit_was_grenade = false
 	ring_out()
 	return true
 
@@ -675,8 +689,10 @@ func _ring_out(_force: bool) -> void:
 	if lives <= 0:
 		return
 	var killer := last_hit_by
-	last_hit_by = null
-	last_hit_timer = 0.0
+	if player_number >= 1 and player_number <= 4:
+		deaths += 1
+	if killer != null and killer.player_number >= 1 and killer.player_number <= 4:
+		killer.kills += 1
 	lives -= 1
 	AudioService.play_random("die", 4)
 	ringed_out.emit(self, killer)
@@ -691,6 +707,8 @@ func _ring_out(_force: bool) -> void:
 func _reset_for_respawn() -> void:
 	global_position = spawn_point
 	velocity = Vector2.ZERO
+	respawn_age_frames = 0.0
+	_clear_hit_attribution()
 	invulnerability = 100.0 / 35.0
 	shield_time = 100.0 / 35.0
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
@@ -729,6 +747,27 @@ func _reset_for_respawn() -> void:
 		equip_weapon(randi_range(10, 66))
 	else:
 		equip_weapon(default_weapon_id)
+
+
+func register_hit() -> void:
+	if player_number >= 1 and player_number <= 4:
+		shots_hit += 1
+
+
+func register_crate() -> void:
+	if player_number >= 1 and player_number <= 4:
+		crates_collected += 1
+
+
+func register_powerup() -> void:
+	if player_number >= 1 and player_number <= 4:
+		powerups_collected += 1
+
+
+func _clear_hit_attribution() -> void:
+	last_hit_by = null
+	last_hit_was_grenade = false
+	greedy_kill_window = false
 
 
 func advance_gun_game(sequence: Array[int]) -> bool:

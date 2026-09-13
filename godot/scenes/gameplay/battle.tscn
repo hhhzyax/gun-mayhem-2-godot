@@ -41,6 +41,13 @@ horizontal_alignment = 1
 
 [node name="OffscreenIndicators" type="Node2D" parent="Interface"]
 
+[node name="KillFeed" type="VBoxContainer" parent="Interface"]
+offset_left = 18.0
+offset_top = 132.0
+offset_right = 410.0
+offset_bottom = 272.0
+theme_override_constants/separation = 4
+
 [node name="PauseOverlay" type="CanvasLayer" parent="."]
 layer = 50
 

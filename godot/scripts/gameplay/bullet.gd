@@ -48,12 +48,17 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if body.has_method("can_receive_hit_from") and not body.can_receive_hit_from(shooter):
 		return
+	var registered_hit := false
 	if projectile_type == "instagib" and body.has_method("apply_instagib"):
 		if body.apply_instagib(shooter):
+			registered_hit = true
 			AudioService.play_random("hit", 2)
 	elif body.has_method("apply_hit"):
 		body.apply_hit(travel_velocity.normalized(), power, shooter)
+		registered_hit = true
 		AudioService.play_random("hit", 2)
+	if registered_hit and is_instance_valid(shooter):
+		shooter.register_hit()
 	queue_free()
 
 
