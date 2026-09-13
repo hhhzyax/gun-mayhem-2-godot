@@ -58,11 +58,13 @@ var crate_time := 200.0 / 35.0
 var powerup_time := 0.0
 var powerup_friend_count := 0
 var battle_paused := false
+var offscreen_indicators: Dictionary[int, ReconstructedOffscreenIndicator] = {}
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var battle_camera: Camera2D = $BattleCamera
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
+@onready var offscreen_indicator_layer: Node2D = $Interface/OffscreenIndicators
 @onready var pause_overlay: CanvasLayer = $PauseOverlay
 @onready var pause_resume_button: Button = $PauseOverlay/PausePanel/PauseButtons/Resume
 @onready var pause_exit_button: Button = $PauseOverlay/PausePanel/PauseButtons/Exit
@@ -107,13 +109,17 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if battle_paused or round_finished:
+	if battle_paused:
+		return
+	if round_finished:
+		_hide_offscreen_indicators()
 		return
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		challenge_elapsed += _delta
 		_update_hud()
 	_update_pickups(_delta)
 	_update_battle_camera()
+	_update_offscreen_indicators()
 	for fighter in fighters:
 		if fighter.lives > 0 and _is_ring_out_position(fighter.global_position):
 			fighter.ring_out()
@@ -203,6 +209,7 @@ func _spawn_fighter(
 	fighter.ringed_out.connect(_on_fighter_ringed_out)
 	fighter.offhand_used.connect(_on_fighter_offhand_used)
 	fighters.append(fighter)
+	_create_offscreen_indicator(fighter)
 
 
 func _on_fighter_fired(
@@ -630,6 +637,27 @@ func _update_battle_camera() -> void:
 		roundf(battle_camera.position.x + (target.x - battle_camera.position.x) / 8.0),
 		roundf(battle_camera.position.y + (target.y - battle_camera.position.y) / 8.0)
 	)
+
+
+func _create_offscreen_indicator(fighter: ReconstructedFighter) -> void:
+	if fighter.player_number < 1 or fighter.player_number > 4:
+		return
+	if offscreen_indicators.has(fighter.player_number):
+		return
+	var indicator := ReconstructedOffscreenIndicator.new()
+	offscreen_indicator_layer.add_child(indicator)
+	indicator.configure(fighter, fighter.tint)
+	offscreen_indicators[fighter.player_number] = indicator
+
+
+func _update_offscreen_indicators() -> void:
+	for indicator: ReconstructedOffscreenIndicator in offscreen_indicators.values():
+		indicator.update_indicator(battle_camera.position)
+
+
+func _hide_offscreen_indicators() -> void:
+	for indicator: ReconstructedOffscreenIndicator in offscreen_indicators.values():
+		indicator.visible = false
 
 
 func _is_ring_out_position(test_position: Vector2) -> bool:

@@ -95,6 +95,16 @@ func _run() -> void:
 	battle.battle_camera.position = Vector2(450.0, 300.0)
 	battle._update_battle_camera()
 	assert(battle.battle_camera.position == Vector2(413.0, 290.0))
+	assert(battle.offscreen_indicators.size() == 2)
+	var player_indicator := battle.offscreen_indicators[1]
+	fighter.global_position = battle.battle_camera.position
+	player_indicator.update_indicator(battle.battle_camera.position)
+	assert(not player_indicator.visible)
+	fighter.global_position = battle.battle_camera.position + Vector2(-401.0, 0.0)
+	player_indicator.update_indicator(battle.battle_camera.position)
+	assert(player_indicator.visible)
+	assert(player_indicator.distance_label.text == "401")
+	assert(player_indicator.position == Vector2(450.0, 300.0))
 	assert(not battle._is_ring_out_position(Vector2(-600.0, 1000.0)))
 	assert(battle._is_ring_out_position(Vector2(-601.0, 0.0)))
 	assert(battle._is_ring_out_position(Vector2(1501.0, 0.0)))
@@ -288,5 +298,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)
