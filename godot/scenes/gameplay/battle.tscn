@@ -48,6 +48,46 @@ offset_right = 410.0
 offset_bottom = 272.0
 theme_override_constants/separation = 4
 
+[node name="ResultsOverlay" type="CanvasLayer" parent="."]
+layer = 40
+
+[node name="Shade" type="ColorRect" parent="ResultsOverlay"]
+offset_right = 900.0
+offset_bottom = 600.0
+color = Color(0, 0, 0, 0.78)
+
+[node name="ResultsPanel" type="PanelContainer" parent="ResultsOverlay"]
+offset_left = 48.0
+offset_top = 105.0
+offset_right = 852.0
+offset_bottom = 495.0
+self_modulate = Color(0.08, 0.1, 0.14, 0.98)
+
+[node name="ResultsLayout" type="VBoxContainer" parent="ResultsOverlay/ResultsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="ResultsOverlay/ResultsPanel/ResultsLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.12, 1)
+theme_override_font_sizes/font_size = 32
+text = "对局统计"
+horizontal_alignment = 1
+
+[node name="ResultsGrid" type="GridContainer" parent="ResultsOverlay/ResultsPanel/ResultsLayout"]
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 11
+
+[node name="Hint" type="Label" parent="ResultsOverlay/ResultsPanel/ResultsLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "Esc / 空格返回"
+horizontal_alignment = 1
+
 [node name="PauseOverlay" type="CanvasLayer" parent="."]
 layer = 50
 

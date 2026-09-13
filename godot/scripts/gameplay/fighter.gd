@@ -68,6 +68,7 @@ var shots_fired := 0
 var shots_hit := 0
 var crates_collected := 0
 var powerups_collected := 0
+var score_points := 0
 var current_level := 1
 var jet_fuel := 0.0
 var offhand_ammo := 3
@@ -762,6 +763,43 @@ func register_crate() -> void:
 func register_powerup() -> void:
 	if player_number >= 1 and player_number <= 4:
 		powerups_collected += 1
+
+
+func award_score(points: int) -> void:
+	if player_number >= 1 and player_number <= 4:
+		score_points += points
+
+
+func accuracy_percent() -> int:
+	if shots_fired <= 0:
+		return 0
+	return roundi(float(shots_hit) / float(shots_fired) * 100.0)
+
+
+func kill_death_ratio_text() -> String:
+	if deaths <= 0:
+		return str(kills if kills > 0 else 0)
+	return String.num(roundf(float(kills) / float(deaths) * 100.0) / 100.0, 2)
+
+
+func final_score() -> int:
+	return roundi(float(score_points) * float(accuracy_percent()) / 100.0)
+
+
+func statistics_row() -> Dictionary:
+	return {
+		"name": display_name,
+		"kills": kills,
+		"deaths": deaths,
+		"ratio": kill_death_ratio_text(),
+		"shots": shots_fired,
+		"hits": shots_hit,
+		"accuracy": accuracy_percent(),
+		"crates": crates_collected,
+		"powerups": powerups_collected,
+		"pickups": crates_collected + powerups_collected,
+		"score": final_score(),
+	}
 
 
 func _clear_hit_attribution() -> void:

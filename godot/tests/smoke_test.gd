@@ -107,12 +107,27 @@ func _run() -> void:
 	assert(player_indicator.position == Vector2(450.0, 300.0))
 	var killer_kills := fighter.kills
 	var victim_deaths := fighter_two.deaths
+	fighter_two.respawn_age_frames = 119.0
+	assert(battle.kill_score(fighter_two, fighter) == 200)
 	fighter_two.respawn_age_frames = 120.0
+	fighter_two.greedy_kill_window = true
+	assert(battle.kill_score(fighter_two, fighter) == 300)
+	fighter_two.greedy_kill_window = false
 	fighter_two.last_hit_by = fighter
 	fighter_two.last_hit_was_grenade = true
 	assert(battle.kill_feed_text(fighter_two, fighter) == "%s EXPLODED %s" % [fighter.display_name, fighter_two.display_name])
+	assert(battle.kill_score(fighter_two, fighter) == 500)
+	fighter_two.last_hit_was_grenade = false
+	assert(battle.kill_score(fighter_two, fighter) == 100)
+	fighter_two.last_hit_was_grenade = true
+	var score_mode := GameState.game_mode
+	GameState.game_mode = 4
+	assert(battle.kill_score(fighter_two, fighter) == 0)
+	GameState.game_mode = score_mode
+	var score_before := fighter.score_points
 	fighter_two.ring_out()
 	assert(fighter.kills == killer_kills + 1)
+	assert(fighter.score_points == score_before + 500)
 	assert(fighter_two.deaths == victim_deaths + 1)
 	assert(battle.kill_feed_entries.size() == 1)
 	assert((battle.kill_feed_entries[0].get("label") as Label).text.contains("EXPLODED"))
@@ -238,6 +253,24 @@ func _run() -> void:
 	battle._on_pickup_collected(life_powerup, fighter)
 	assert(fighter.lives == lives_before + 1)
 	assert(fighter.powerups_collected == powerups_before + 1)
+	var saved_shots := fighter.shots_fired
+	var saved_hits := fighter.shots_hit
+	var saved_score := fighter.score_points
+	fighter.shots_fired = 3
+	fighter.shots_hit = 1
+	fighter.score_points = 500
+	assert(fighter.accuracy_percent() == 33)
+	assert(fighter.final_score() == 165)
+	var result_row := fighter.statistics_row()
+	assert(result_row.get("pickups") == fighter.crates_collected + fighter.powerups_collected)
+	fighter.shots_fired = saved_shots
+	fighter.shots_hit = saved_hits
+	fighter.score_points = saved_score
+	assert(battle.result_rows().size() == 2)
+	battle.round_finish_age_frames = 119.0
+	battle._update_results(1.0 / 35.0)
+	assert(battle.results_overlay.visible)
+	assert(battle.results_grid.get_child_count() == 33)
 	battle.queue_free()
 	await get_tree().process_frame
 	assert(GameState.start_campaign(16))
@@ -324,5 +357,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups killfeed=120-frames challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

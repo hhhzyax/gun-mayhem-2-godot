@@ -60,6 +60,8 @@ var powerup_friend_count := 0
 var battle_paused := false
 var offscreen_indicators: Dictionary[int, ReconstructedOffscreenIndicator] = {}
 var kill_feed_entries: Array[Dictionary] = []
+var round_finish_age_frames := 0.0
+var results_shown := false
 
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var battle_camera: Camera2D = $BattleCamera
@@ -67,6 +69,8 @@ var kill_feed_entries: Array[Dictionary] = []
 @onready var announcement: Label = $Interface/Announcement
 @onready var offscreen_indicator_layer: Node2D = $Interface/OffscreenIndicators
 @onready var kill_feed: VBoxContainer = $Interface/KillFeed
+@onready var results_overlay: CanvasLayer = $ResultsOverlay
+@onready var results_grid: GridContainer = $ResultsOverlay/ResultsPanel/ResultsLayout/ResultsGrid
 @onready var pause_overlay: CanvasLayer = $PauseOverlay
 @onready var pause_resume_button: Button = $PauseOverlay/PausePanel/PauseButtons/Resume
 @onready var pause_exit_button: Button = $PauseOverlay/PausePanel/PauseButtons/Exit
@@ -75,6 +79,7 @@ var kill_feed_entries: Array[Dictionary] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	battle_camera.position = CAMERA_START
+	results_overlay.visible = false
 	pause_overlay.visible = false
 	pause_resume_button.pressed.connect(_resume_battle)
 	pause_exit_button.pressed.connect(_exit_battle)
@@ -116,6 +121,7 @@ func _physics_process(_delta: float) -> void:
 	_update_kill_feed(_delta)
 	if round_finished:
 		_hide_offscreen_indicators()
+		_update_results(_delta)
 		return
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
 		challenge_elapsed += _delta
@@ -432,6 +438,8 @@ func _on_fighter_ringed_out(
 	killer: ReconstructedFighter
 ) -> void:
 	victim.spawn_point = _random_spawn_point()
+	if killer != null:
+		killer.award_score(kill_score(victim, killer))
 	if (
 		GameState.session_kind == GameState.SessionKind.CUSTOM
 		and (GameState.game_mode == 4 or GameState.game_mode == 10)
@@ -441,6 +449,26 @@ func _on_fighter_ringed_out(
 			round_finished = true
 			announcement.text = "%s 完成全部武器！按 Esc 返回" % killer.display_name
 	_push_kill_feed(kill_feed_text(victim, killer))
+
+
+func kill_score(
+	victim: ReconstructedFighter,
+	killer: ReconstructedFighter
+) -> int:
+	if killer == null:
+		return 0
+	if (
+		GameState.session_kind == GameState.SessionKind.CUSTOM
+		and GameState.game_mode in [4, 10]
+	):
+		return 0
+	if victim.respawn_age_frames < 120.0:
+		return 200
+	if victim.greedy_kill_window:
+		return 300
+	if victim.last_hit_was_grenade:
+		return 500
+	return 100
 
 
 func kill_feed_text(
@@ -498,6 +526,69 @@ func _update_kill_feed(delta: float) -> void:
 		if age_frames >= 120.0:
 			label.queue_free()
 			kill_feed_entries.remove_at(index)
+
+
+func result_rows() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for fighter in fighters:
+		if fighter.player_number >= 1 and fighter.player_number <= 4:
+			rows.append(fighter.statistics_row())
+	return rows
+
+
+func _update_results(delta: float) -> void:
+	if GameState.session_kind != GameState.SessionKind.CUSTOM or results_shown:
+		return
+	round_finish_age_frames += delta * 35.0
+	if round_finish_age_frames >= 120.0:
+		_show_results()
+
+
+func _show_results() -> void:
+	if results_shown:
+		return
+	results_shown = true
+	results_overlay.visible = true
+	hud.visible = false
+	announcement.visible = false
+	kill_feed.visible = false
+	for child in results_grid.get_children():
+		child.queue_free()
+	var headers: PackedStringArray = [
+		"玩家", "击杀", "死亡", "K/D", "开火", "命中",
+		"命中率", "武器箱", "强化", "拾取", "得分",
+	]
+	for header in headers:
+		_add_result_cell(header, true)
+	for row in result_rows():
+		var values: PackedStringArray = [
+			String(row.get("name", "")),
+			str(row.get("kills", 0)),
+			str(row.get("deaths", 0)),
+			String(row.get("ratio", "0")),
+			str(row.get("shots", 0)),
+			str(row.get("hits", 0)),
+			"%d%%" % int(row.get("accuracy", 0)),
+			str(row.get("crates", 0)),
+			str(row.get("powerups", 0)),
+			str(row.get("pickups", 0)),
+			str(row.get("score", 0)),
+		]
+		for value in values:
+			_add_result_cell(value, false)
+
+
+func _add_result_cell(text: String, is_header: bool) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(66.0, 30.0)
+	label.add_theme_font_size_override("font_size", 15 if is_header else 14)
+	label.add_theme_color_override(
+		"font_color",
+		Color(1.0, 0.82, 0.12) if is_header else Color.WHITE
+	)
+	results_grid.add_child(label)
 
 
 func _is_survival_mode() -> bool:
