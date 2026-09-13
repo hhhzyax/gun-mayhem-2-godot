@@ -50,6 +50,20 @@ const MAP_NAMES: Array[String] = [
 	"Jungle", "Ski Lift", "Space Station", "Avalon", "Venice",
 	"Alien Planet", "Sub Base", "Highway", "Castle"
 ]
+const CHALLENGE_NAMES: Array[String] = [
+	"Handgun Training", "SMG Training", "Shotgun Training",
+	"Assault Rifle Training", "Sniper Training", "Dynamite Toss",
+	"Crate Collection"
+]
+const CHALLENGE_DESCRIPTIONS: Array[String] = [
+	"使用指定手枪尽快摧毁所有目标。武器箱和强化已禁用。",
+	"使用指定冲锋枪完成全部目标波次。武器箱和强化已禁用。",
+	"使用指定霰弹枪完成全部目标波次。武器箱和强化已禁用。",
+	"使用指定突击步枪完成全部目标波次。武器箱和强化已禁用。",
+	"使用指定狙击枪完成全部目标波次。武器箱和强化已禁用。",
+	"使用无限副手炸药尽快摧毁所有目标。",
+	"尽快触碰并收集所有目标武器箱。"
+]
 
 
 func _ready() -> void:
@@ -94,7 +108,9 @@ func _on_screen_changed(screen: int) -> void:
 	var uses_original_layout := screen in [
 		GameState.Screen.MAIN_MENU,
 		GameState.Screen.CAMPAIGN,
+		GameState.Screen.CHALLENGES,
 		GameState.Screen.CUSTOM_GAME,
+		GameState.Screen.CREDITS,
 		GameState.Screen.PLAYER_SETUP,
 		GameState.Screen.GAME
 	]
@@ -132,10 +148,7 @@ func _rebuild_navigation(screen: int) -> void:
 			else:
 				_add_campaign_detail_controls()
 		GameState.Screen.CHALLENGES:
-			_add_navigation_button("上一挑战", _change_challenge.bind(-1))
-			_add_navigation_button("开始挑战 %d" % challenge_selection, _start_selected_challenge)
-			_add_navigation_button("下一挑战", _change_challenge.bind(1))
-			_add_back_button()
+			_add_challenge_controls()
 		GameState.Screen.CUSTOM_GAME:
 			if custom_setup_page == 0:
 				_add_custom_mode_hotspots()
@@ -157,6 +170,8 @@ func _rebuild_navigation(screen: int) -> void:
 			_add_back_button()
 		GameState.Screen.GAME:
 			pass
+		GameState.Screen.CREDITS:
+			_add_hotspot(Rect2(614, 538, 265, 39), _navigate_to.bind(GameState.Screen.MAIN_MENU), "回到菜单")
 		_:
 			_add_back_button()
 
@@ -290,6 +305,42 @@ func _add_campaign_detail_controls() -> void:
 	)
 	_add_hotspot(Rect2(30, 532, 265, 42), _back_campaign, "返回：战役选择")
 	_add_hotspot(Rect2(550, 528, 320, 46), _start_selected_campaign, "开始战役 %d" % campaign_selection)
+
+
+func _add_challenge_controls() -> void:
+	for index in 7:
+		var rectangle := Rect2(47, 143 + index * 39, 371, 40)
+		if challenge_selection == index + 1:
+			_add_selection_highlight(rectangle.grow(2.0))
+		_add_hotspot(rectangle, _select_challenge.bind(index + 1), CHALLENGE_NAMES[index])
+	var challenge := AssetRegistry.challenge(challenge_selection)
+	var thresholds: Array = challenge.get("starThresholdSeconds", [0, 0, 0])
+	var weapon_id := int(challenge.get("weaponId", 1))
+	var weapon := AssetRegistry.weapon(weapon_id)
+	var details := (
+		"%s\n\n%s\n\n地图：%s　武器：%s\n%s\n\n★ %.0f 秒　★★ %.0f 秒　★★★ %.0f 秒"
+		% [
+			CHALLENGE_NAMES[challenge_selection - 1],
+			CHALLENGE_DESCRIPTIONS[challenge_selection - 1],
+			MAP_NAMES[int(challenge.get("mapId", 1)) - 1],
+			String(weapon.get("displayName", "")),
+			SaveService.challenge_summary(challenge_selection),
+			float(thresholds[0]),
+			float(thresholds[1]),
+			float(thresholds[2])
+		]
+	)
+	_add_solid_label(Rect2(414, 116, 440, 323), details, Color(1.0, 0.78, 0.38), 17)
+	var weapon_preview := TextureRect.new()
+	weapon_preview.position = Vector2(452, 327)
+	weapon_preview.size = Vector2(145, 76)
+	weapon_preview.texture = load(String(weapon.get("assetPath", "")))
+	weapon_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	weapon_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	weapon_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotspots.add_child(weapon_preview)
+	_add_hotspot(Rect2(477, 444, 319, 48), _start_selected_challenge, "开始挑战 %d" % challenge_selection)
+	_add_hotspot(Rect2(614, 537, 265, 40), _navigate_to.bind(GameState.Screen.MAIN_MENU), "回到菜单")
 
 
 func _add_solid_label(
@@ -589,6 +640,12 @@ func _toggle_campaign_coop() -> void:
 
 func _change_challenge(direction: int) -> void:
 	challenge_selection = wrapi(challenge_selection - 1 + direction, 0, 7) + 1
+	_update_screen_help(GameState.Screen.CHALLENGES)
+	_rebuild_navigation(GameState.Screen.CHALLENGES)
+
+
+func _select_challenge(challenge_id: int) -> void:
+	challenge_selection = clampi(challenge_id, 1, 7)
 	_update_screen_help(GameState.Screen.CHALLENGES)
 	_rebuild_navigation(GameState.Screen.CHALLENGES)
 
