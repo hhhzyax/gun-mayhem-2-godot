@@ -22,13 +22,16 @@ func launch(
 	next_power: float,
 	next_shooter: Node,
 	texture_path: String,
-	next_projectile_type := "normal"
+	next_projectile_type := "normal",
+	next_speed := 875.0,
+	next_lifetime := 2.0
 ) -> void:
 	global_position = origin
 	power = next_power
 	shooter = next_shooter
 	projectile_type = next_projectile_type
-	travel_velocity = direction.normalized() * 875.0
+	travel_velocity = direction.normalized() * next_speed
+	lifetime = next_lifetime
 	rotation = direction.angle()
 	if not texture_path.is_empty():
 		var texture := load(texture_path) as Texture2D
@@ -54,14 +57,15 @@ func _on_body_entered(body: Node) -> void:
 		registered_hit = true
 		AudioService.play_random("hit", 2)
 	elif body.has_method("apply_hit"):
-		body.apply_hit(
+		var combo_count := int(body.apply_hit(
 			travel_velocity.normalized(),
 			power,
 			shooter,
 			0.3 if projectile_type == "minigun" else 0.33
-		)
-		registered_hit = true
-		AudioService.play_random("hit", 2)
+		))
+		registered_hit = projectile_type != "pellet" or combo_count == 1
+		if projectile_type != "pellet" or combo_count == 1:
+			AudioService.play_random("hit", 2)
 	if registered_hit and is_instance_valid(shooter):
 		shooter.register_hit()
 	queue_free()

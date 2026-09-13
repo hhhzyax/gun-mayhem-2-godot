@@ -327,6 +327,36 @@ func _run() -> void:
 	assert(fighter.offhand_ammo == 3)
 	assert(fighter.weapon_id == fighter.default_weapon_id)
 	var instant_scene := load("res://scenes/gameplay/bullet.tscn") as PackedScene
+	battle._on_fighter_fired(
+		fighter,
+		Vector2(450.0, -300.0),
+		Vector2.RIGHT,
+		AssetRegistry.weapon(13)
+	)
+	var pellets := find_children("*", "ReconstructedBullet", true, false).filter(
+		func(item: ReconstructedBullet) -> bool: return item.projectile_type == "pellet"
+	)
+	assert(pellets.size() == 7)
+	assert(is_equal_approx(rad_to_deg((pellets[0] as ReconstructedBullet).rotation), -7.0 / 1.9))
+	assert(is_equal_approx(rad_to_deg((pellets[-1] as ReconstructedBullet).rotation), -7.0 / 1.9 + 12.0))
+	for pellet_value: Variant in pellets:
+		var pellet := pellet_value as ReconstructedBullet
+		assert(pellet.travel_velocity.length() >= 22.0 * 35.0 - 0.01)
+		assert(pellet.travel_velocity.length() <= 27.0 * 35.0 + 0.01)
+		assert(is_equal_approx(pellet.lifetime, 10.0 / 35.0))
+	var pellet_target := battle.fighters[1]
+	pellet_target.shield_time = 0.0
+	pellet_target.velocity = Vector2.ZERO
+	pellet_target.hit_combo_count = 0
+	pellet_target.hit_combo_age_frames = 41.0
+	var pellet_hits := fighter.shots_hit
+	(pellets[0] as ReconstructedBullet)._on_body_entered(pellet_target)
+	assert(fighter.shots_hit == pellet_hits + 1)
+	(pellets[1] as ReconstructedBullet)._on_body_entered(pellet_target)
+	assert(fighter.shots_hit == pellet_hits + 1)
+	pellet_target.hit_combo_age_frames = 40.0
+	pellet_target._update_hit_combo(1.0 / 35.0)
+	assert(pellet_target.hit_combo_count == 0)
 	var instant := instant_scene.instantiate() as ReconstructedBullet
 	battle.add_child(instant)
 	instant.launch(Vector2(450, 100), Vector2.RIGHT, 25.0, fighter, "", "instagib")
@@ -460,5 +490,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

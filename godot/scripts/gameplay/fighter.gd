@@ -60,6 +60,8 @@ var last_hit_by: ReconstructedFighter
 var last_hit_was_grenade := false
 var greedy_kill_window := false
 var respawn_age_frames := 0.0
+var hit_combo_count := 0
+var hit_combo_age_frames := 41.0
 var kills := 0
 var deaths := 0
 var shots_fired := 0
@@ -188,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	stealth_reveal_time = maxf(0.0, stealth_reveal_time - delta)
 	_update_effect_visuals(delta)
 	respawn_age_frames = minf(120.0, respawn_age_frames + delta * 35.0)
+	_update_hit_combo(delta)
 	speed_boost_time = maxf(0.0, speed_boost_time - delta)
 	if mini_time > 0.0:
 		mini_time = maxf(0.0, mini_time - delta)
@@ -358,10 +361,11 @@ func apply_hit(
 	power: float,
 	shooter: Node,
 	shield_push_multiplier := 0.33
-) -> void:
+) -> int:
 	if shooter == self:
-		return
+		return 0
 	reveal_from_hit()
+	var combo_count := _register_hit_combo()
 	if shooter is ReconstructedFighter:
 		last_hit_by = shooter as ReconstructedFighter
 		last_hit_was_grenade = false
@@ -370,6 +374,7 @@ func apply_hit(
 	if shield_time > 0.0:
 		impulse_multiplier = shield_push_multiplier
 	velocity.x += horizontal_direction * power * 35.0 * impulse_multiplier
+	return combo_count
 
 
 func can_receive_hit_from(shooter_node: Node) -> bool:
@@ -410,6 +415,7 @@ func apply_instagib(
 	if source == self:
 		return false
 	reveal_from_hit()
+	_register_hit_combo()
 	if source is ReconstructedFighter:
 		last_hit_by = source as ReconstructedFighter
 		last_hit_was_grenade = false
@@ -855,6 +861,18 @@ func _clear_hit_attribution() -> void:
 	last_hit_by = null
 	last_hit_was_grenade = false
 	greedy_kill_window = false
+
+
+func _register_hit_combo() -> int:
+	hit_combo_count += 1
+	hit_combo_age_frames = 0.0
+	return hit_combo_count
+
+
+func _update_hit_combo(delta: float) -> void:
+	hit_combo_age_frames = minf(41.0, hit_combo_age_frames + delta * 35.0)
+	if hit_combo_age_frames > 40.0:
+		hit_combo_count = 0
 
 
 func advance_gun_game(sequence: Array[int]) -> bool:

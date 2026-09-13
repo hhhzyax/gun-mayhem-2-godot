@@ -232,9 +232,7 @@ func _on_fighter_fired(
 	for pellet in pellet_count:
 		var angle := 0.0
 		if pellet_count > 1:
-			angle = deg_to_rad(
-				-7.0 + 14.0 * float(pellet) / float(pellet_count - 1)
-			)
+			angle = deg_to_rad(-float(pellet_count) / 1.9 + float(pellet) * 2.0)
 		var bullet := BULLET_SCENE.instantiate() as ReconstructedBullet
 		bullet.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(bullet)
@@ -251,13 +249,26 @@ func _on_fighter_fired(
 		var shot_power := float(weapon.get("firepower", 1.0))
 		if pellet_count == 1:
 			shot_power += float(randi_range(-4, 3))
+		var shot_origin := origin
+		if pellet_count == 1:
+			shot_origin.y += randf_range(
+				-7.0 if projectile_type == "minigun" else -3.0,
+				7.0 if projectile_type == "minigun" else 3.0
+			)
+		var projectile_speed := 875.0
+		var projectile_lifetime := 2.0
+		if projectile_type == "pellet":
+			projectile_speed = float(randi_range(22, 27)) * 35.0
+			projectile_lifetime = (10.0 if shot_power >= 7.0 else 12.0) / 35.0
 		bullet.launch(
-			origin,
+			shot_origin,
 			direction.rotated(angle),
 			shot_power,
 			shooter,
 			texture_path,
-			projectile_type
+			projectile_type,
+			projectile_speed,
+			projectile_lifetime
 		)
 
 
