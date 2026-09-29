@@ -412,6 +412,7 @@ async function main(): Promise<void> {
   }
   const runtimeAssets = {
     player: "res://assets/generated/gameplay/player.png",
+    hudCard: "res://assets/generated/gameplay/hud_card_template.png",
     bullets: {
       normal: "res://assets/generated/gameplay/bullet.png",
       pellet: "res://assets/generated/gameplay/bullet_pellet.png",

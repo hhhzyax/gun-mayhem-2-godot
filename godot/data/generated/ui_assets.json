@@ -32,6 +32,14 @@
       "width": 912,
       "height": 612,
       "sha256": "2de0fa25ca408de0a74890a1e4f9d5f2c82c8ba0818288cb368b1ed02075ba24"
+    },
+    {
+      "id": "hud_card",
+      "path": "reverse/raw/sprites/DefineSprite_1975/1.png",
+      "symbolId": 1975,
+      "width": 240,
+      "height": 179,
+      "sha256": "fbe784507d57da1516498b752d2173a6999300a8a0ba8c0cecbafa3a24e3713c"
     }
   ],
   "pages": [
@@ -94,6 +102,16 @@
       "height": 600,
       "output": "godot/assets/generated/screens/options.png",
       "sha256": "4a1be892adb6d02a9f6c388f0eac52559740f831acecdc24aad134bffc654f31"
+    },
+    {
+      "id": "hud_card",
+      "sourceId": "hud_card",
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 179,
+      "output": "godot/assets/generated/gameplay/hud_card_template.png",
+      "sha256": "9d760afe2da5d46196f2b92a4ca61034fa55d99cd3bb92965394058b0ee29a2b"
     },
     {
       "id": "armory_1",
@@ -168,6 +186,6 @@
   ],
   "validation": {
     "passed": true,
-    "pageCount": 11
+    "pageCount": 12
   }
 }

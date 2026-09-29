@@ -60,6 +60,7 @@ var powerup_friend_count := 0
 var battle_paused := false
 var offscreen_indicators: Dictionary[int, ReconstructedOffscreenIndicator] = {}
 var kill_feed_entries: Array[Dictionary] = []
+var hud_cards: Array[Dictionary] = []
 var round_finish_age_frames := 0.0
 var results_shown := false
 
@@ -68,6 +69,7 @@ var results_shown := false
 @onready var map_foreground: Sprite2D = $MapForeground
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var battle_camera: Camera2D = $BattleCamera
+@onready var hud_cards_layer: Control = $Interface/HudCards
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
 @onready var offscreen_indicator_layer: Node2D = $Interface/OffscreenIndicators
@@ -115,12 +117,14 @@ func _ready() -> void:
 		_initialize_challenge()
 	elif _is_survival_mode():
 		_initialize_survival()
+	_build_hud_cards()
 	_update_hud()
 
 
 func _physics_process(_delta: float) -> void:
 	if battle_paused:
 		return
+	_update_hud_cards()
 	_update_kill_feed(_delta)
 	if round_finished:
 		_hide_offscreen_indicators()
@@ -387,13 +391,15 @@ func _on_pickup_collected(pickup: ReconstructedPickup, fighter: ReconstructedFig
 		fighter.register_powerup()
 		AudioService.play_key("ding.wav", 0.0)
 		if pickup.powerup_id == 4:
-			_spawn_powerup_friend(fighter)
+			call_deferred("_spawn_powerup_friend", fighter)
 		else:
 			fighter.grant_powerup(pickup.powerup_id)
 	_update_hud()
 
 
 func _spawn_powerup_friend(owner: ReconstructedFighter) -> void:
+	if not is_instance_valid(owner):
+		return
 	powerup_friend_count += 1
 	_spawn_fighter(
 		20 + powerup_friend_count,
@@ -412,6 +418,8 @@ func _spawn_powerup_friend(owner: ReconstructedFighter) -> void:
 	fighters[-1].seeks_pickups = false
 	for candidate in fighters:
 		candidate.set_ai_targets(fighters)
+
+
 func _on_life_changed(_fighter: ReconstructedFighter) -> void:
 	for fighter in fighters:
 		fighter.set_ai_targets(fighters)
@@ -552,6 +560,7 @@ func _show_results() -> void:
 	results_shown = true
 	results_overlay.visible = true
 	hud.visible = false
+	hud_cards_layer.visible = false
 	announcement.visible = false
 	kill_feed.visible = false
 	for child in results_grid.get_children():
@@ -726,16 +735,9 @@ func _finish_challenge() -> void:
 
 
 func _update_hud() -> void:
-	var lines: PackedStringArray = []
-	for fighter in fighters:
-		lines.append(fighter.status_text())
-	hud.text = "%s　地图 %d/21\n%s" % [
-		GameState.session_label(),
-		map_number,
-		"\n".join(lines)
-	]
+	hud.text = ""
 	if GameState.session_kind == GameState.SessionKind.CHALLENGE:
-		hud.text += "\n用时 %.2f 秒　波次 %d/%d　剩余目标 %d" % [
+		hud.text = "用时 %.2f 秒　波次 %d/%d　剩余目标 %d" % [
 			challenge_elapsed,
 			mini(challenge_wave_index + 1, challenge_waves.size()),
 			challenge_waves.size(),
@@ -745,9 +747,66 @@ func _update_hud() -> void:
 		var survival_detail := "下一波 %.1f 秒" % maxf(0.0, survival_rest_time)
 		if not survival_resting:
 			survival_detail = "敌人 %d" % survival_enemies.filter(
-				func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
-			).size()
-		hud.text += "\n生存波次 %d/70　%s" % [survival_wave, survival_detail]
+			func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
+		).size()
+		hud.text = "生存波次 %d/70　%s" % [survival_wave, survival_detail]
+	hud.visible = not hud.text.is_empty()
+
+
+func _build_hud_cards() -> void:
+	var card_path := String(AssetRegistry.gameplay_config.get("assets", {}).get("hudCard", ""))
+	var card_texture := load(card_path) as Texture2D if not card_path.is_empty() else null
+	if card_texture == null:
+		push_error("Missing original HUD card template")
+		return
+	for fighter in fighters:
+		if fighter.player_number < 1 or fighter.player_number > 4:
+			continue
+		var holder := Control.new()
+		holder.position = Vector2(-20 + (fighter.player_number - 1) * 220, 465)
+		holder.size = Vector2(240, 179)
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud_cards_layer.add_child(holder)
+		var artwork := TextureRect.new()
+		artwork.texture = card_texture
+		artwork.size = Vector2(240, 179)
+		artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(artwork)
+		var player_name := _hud_card_label(holder, Vector2(111, 51), Vector2(112, 20), 13, Color.BLACK)
+		var lives := _hud_card_label(holder, Vector2(111, 94), Vector2(38, 26), 23, Color(0.78, 0.0, 0.0))
+		var ammo := _hud_card_label(holder, Vector2(153, 75), Vector2(40, 27), 21, Color(0.88, 0.5, 0.0))
+		var weapon_name := _hud_card_label(holder, Vector2(154, 100), Vector2(69, 24), 10, Color.BLACK)
+		hud_cards.append({
+			"fighter": fighter,
+			"name": player_name,
+			"lives": lives,
+			"ammo": ammo,
+			"weapon": weapon_name
+		})
+	_update_hud_cards()
+
+
+func _hud_card_label(parent: Control, position: Vector2, size: Vector2, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.position = position
+	label.size = size
+	label.clip_text = true
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+
+func _update_hud_cards() -> void:
+	for card in hud_cards:
+		var fighter := card.get("fighter") as ReconstructedFighter
+		if not is_instance_valid(fighter):
+			continue
+		(card.get("name") as Label).text = fighter.display_name
+		(card.get("lives") as Label).text = str(maxi(0, fighter.lives))
+		(card.get("ammo") as Label).text = "∞" if fighter.ammo >= 9999 else str(fighter.ammo)
+		(card.get("weapon") as Label).text = String(fighter.weapon.get("displayName", ""))
 
 
 

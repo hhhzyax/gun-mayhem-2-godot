@@ -78,6 +78,16 @@ func _run() -> void:
 	add_child(battle)
 	await get_tree().process_frame
 	assert(battle.fighters.size() == 2)
+	assert(battle.hud_cards.size() == 2)
+	assert(not battle.hud.visible)
+	assert((battle.hud_cards[0].get("name") as Label).text == battle.fighters[0].display_name)
+	assert((battle.hud_cards[0].get("lives") as Label).text == "5")
+	assert((battle.hud_cards[0].get("ammo") as Label).text == ("∞" if battle.fighters[0].ammo >= 9999 else str(battle.fighters[0].ammo)))
+	var initial_hud_ammo := battle.fighters[0].ammo
+	battle.fighters[0].ammo = 7
+	battle._update_hud_cards()
+	assert((battle.hud_cards[0].get("ammo") as Label).text == "7")
+	battle.fighters[0].ammo = initial_hud_ammo
 	assert(battle.fighters[0].spawn_point.y == -500.0)
 	assert(battle.platform_nodes.size() == 6)
 	assert(battle.map_scene1.texture.resource_path.ends_with("map_layers/scene1/01.png"))
@@ -431,6 +441,14 @@ func _run() -> void:
 	battle._on_pickup_collected(life_powerup, fighter)
 	assert(fighter.lives == lives_before + 1)
 	assert(fighter.powerups_collected == powerups_before + 1)
+	var clone_powerup := battle.spawn_powerup(Vector2(-500.0, -500.0), 4)
+	var fighters_before_clone := battle.fighters.size()
+	battle._on_pickup_collected(clone_powerup, fighter)
+	assert(battle.fighters.size() == fighters_before_clone)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(battle.fighters.size() == fighters_before_clone + 1)
+	assert(battle.fighters[-1].team_number == fighter.team_number)
 	var saved_shots := fighter.shots_fired
 	var saved_hits := fighter.shots_hit
 	var saved_score := fighter.score_points

@@ -54,6 +54,13 @@ const sources: UiSource[] = [
     symbolId: 1347,
     width: 912,
     height: 612
+  },
+  {
+    id: "hud_card",
+    path: "reverse/raw/sprites/DefineSprite_1975/1.png",
+    symbolId: 1975,
+    width: 240,
+    height: 179
   }
 ];
 const pages: UiPage[] = [
@@ -138,6 +145,35 @@ async function main(): Promise<void> {
     id: "options", sourceId: "options", x: 6, y: 6, width: 900, height: 600,
     output: optionsPath, sha256: sha256(optionsOutput)
   });
+  const hudSource = loadedSources.get("hud_card");
+  if (hudSource === undefined) throw new Error("Missing HUD card source");
+  const hudCard = cropRgbaPng(hudSource.decoded, {
+    x: 0, y: 0, width: 240, height: 179
+  });
+  for (const rectangle of [
+    { x: 111, y: 51, width: 112, height: 20 },
+    { x: 111, y: 94, width: 38, height: 26 },
+    { x: 152, y: 74, width: 40, height: 28 },
+    { x: 153, y: 97, width: 70, height: 29 }
+  ]) {
+    for (let y = rectangle.y; y < rectangle.y + rectangle.height; y += 1) {
+      for (let x = rectangle.x; x < rectangle.x + rectangle.width; x += 1) {
+        const offset = (y * hudCard.width + x) * 4;
+        hudCard.pixels[offset] = 255;
+        hudCard.pixels[offset + 1] = 255;
+        hudCard.pixels[offset + 2] = 255;
+        hudCard.pixels[offset + 3] = 255;
+      }
+    }
+  }
+  const hudOutput = encodeRgbaPng(hudCard);
+  const hudPath = "godot/assets/generated/gameplay/hud_card_template.png";
+  await mkdir(dirname(resolve(projectRoot, hudPath)), { recursive: true });
+  await writeFile(resolve(projectRoot, hudPath), hudOutput);
+  generated.push({
+    id: "hud_card", sourceId: "hud_card", x: 0, y: 0, width: 240, height: 179,
+    output: hudPath, sha256: sha256(hudOutput)
+  });
   const armorySource = loadedSources.get("armory");
   if (armorySource === undefined) throw new Error("Missing armory UI source");
   for (let category = 0; category < 5; category += 1) {
@@ -177,7 +213,11 @@ async function main(): Promise<void> {
     sources: sourceReport,
     pages: generated,
     validation: {
-      passed: generated.length === pages.length + 6 && generated.every((page) => page.width === 900 && page.height === 600),
+      passed: generated.length === pages.length + 7 && generated.every((page) =>
+        page.id === "hud_card"
+          ? page.width === 240 && page.height === 179
+          : page.width === 900 && page.height === 600
+      ),
       pageCount: generated.length
     }
   };
