@@ -42,6 +42,8 @@ var custom_setup_page := 0
 var profile_player_index := 0
 var armory_weapon_id := 1
 var armory_category := 0
+var pending_control_player := -1
+var pending_control_action := -1
 const CUSTOM_MODE_NAMES: Dictionary = {
 	1: "个人自由战",
 	2: "单挑模式",
@@ -83,6 +85,7 @@ const ARMORY_WEAPON_IDS: Array = [
 
 func _ready() -> void:
 	_load_custom_settings()
+	_apply_quality()
 	GameState.screen_changed.connect(_on_screen_changed)
 	_on_screen_changed(GameState.current_screen)
 	if AssetRegistry.is_valid:
@@ -105,6 +108,9 @@ func _ready() -> void:
 
 func _on_screen_changed(screen: int) -> void:
 	AudioService.play_key("btn.wav", -3.0)
+	if screen != GameState.Screen.OPTIONS:
+		pending_control_player = -1
+		pending_control_action = -1
 	if battle != null:
 		battle.queue_free()
 		battle = null
@@ -127,6 +133,7 @@ func _on_screen_changed(screen: int) -> void:
 		GameState.Screen.CAMPAIGN,
 		GameState.Screen.CHALLENGES,
 		GameState.Screen.CUSTOM_GAME,
+		GameState.Screen.OPTIONS,
 		GameState.Screen.CREDITS,
 		GameState.Screen.ARMORY,
 		GameState.Screen.PLAYER_SETUP,
@@ -173,10 +180,7 @@ func _rebuild_navigation(screen: int) -> void:
 			else:
 				_add_custom_map_hotspots()
 		GameState.Screen.OPTIONS:
-			_add_navigation_button("音乐：%s" % ("开" if SaveService.music_enabled else "关"), _toggle_music)
-			_add_navigation_button("音效：%s" % ("开" if SaveService.sound_enabled else "关"), _toggle_sound)
-			_add_navigation_button("重置存档", _reset_save)
-			_add_back_button()
+			_add_options_controls()
 		GameState.Screen.PLAYER_SETUP:
 			_add_player_setup_controls()
 		GameState.Screen.ARMORY:
@@ -235,6 +239,111 @@ func _add_toggle_badge(position: Vector2, enabled: bool) -> void:
 	badge.add_theme_constant_override("outline_size", 5)
 	badge.add_theme_font_size_override("font_size", 22)
 	hotspots.add_child(badge)
+
+
+func _add_options_controls() -> void:
+	const KEY_RECTS: Array[Rect2] = [
+		Rect2(126, 187, 36, 35), Rect2(87, 224, 36, 35),
+		Rect2(126, 224, 36, 35), Rect2(165, 224, 36, 35),
+		Rect2(111, 330, 36, 36), Rect2(150, 330, 36, 36)
+	]
+	for player_index in 4:
+		var title := Label.new()
+		title.position = Vector2(59 + player_index * 208, 115)
+		title.size = Vector2(110, 28)
+		title.text = "玩家%d" % (player_index + 1)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title.add_theme_font_size_override("font_size", 22)
+		title.add_theme_color_override("font_color", Color.WHITE)
+		title.add_theme_color_override("font_outline_color", Color.BLACK)
+		title.add_theme_constant_override("outline_size", 4)
+		hotspots.add_child(title)
+		for action_index in 6:
+			var rectangle: Rect2 = KEY_RECTS[action_index]
+			rectangle.position.x += player_index * 208
+			var button := _add_hotspot(
+				rectangle,
+				_begin_key_assignment.bind(player_index, action_index),
+				"玩家%d %s" % [player_index + 1, GameState.CONTROL_ACTIONS[action_index]]
+			)
+			button.flat = false
+			button.text = _control_key_label(int(SaveService.control_keys[player_index][action_index]))
+			button.add_theme_font_size_override("font_size", 13)
+			button.add_theme_color_override("font_color", Color.BLACK)
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color(0.48, 0.48, 0.48)
+			style.border_color = Color.BLACK
+			style.set_border_width_all(2)
+			style.set_corner_radius_all(4)
+			button.add_theme_stylebox_override("normal", style)
+			button.add_theme_stylebox_override("hover", style)
+	for level in 3:
+		_add_hotspot(Rect2(79 + level * 55, 491, 47, 34), _set_quality.bind(level + 1), "画质")
+	_add_selection_highlight(Rect2(79 + (SaveService.quality_level - 1) * 55, 491, 47, 34))
+	_add_hotspot(Rect2(276, 491, 47, 34), _set_music.bind(true), "音乐开")
+	_add_hotspot(Rect2(332, 491, 47, 34), _set_music.bind(false), "音乐关")
+	_add_hotspot(Rect2(409, 491, 47, 34), _set_sound.bind(true), "音效开")
+	_add_hotspot(Rect2(465, 491, 47, 34), _set_sound.bind(false), "音效关")
+	_add_selection_highlight(Rect2(276 if SaveService.music_enabled else 332, 491, 47, 34))
+	_add_selection_highlight(Rect2(409 if SaveService.sound_enabled else 465, 491, 47, 34))
+	_add_hotspot(Rect2(613, 537, 266, 40), _navigate_to.bind(GameState.Screen.MAIN_MENU), "回到菜单")
+	if pending_control_player >= 0:
+		var overlay := Panel.new()
+		overlay.position = Vector2(299, 218)
+		overlay.size = Vector2(302, 151)
+		var modal_style := StyleBoxFlat.new()
+		modal_style.bg_color = Color.WHITE
+		overlay.add_theme_stylebox_override("panel", modal_style)
+		hotspots.add_child(overlay)
+		var prompt := Label.new()
+		prompt.position = Vector2(20, 50)
+		prompt.size = Vector2(262, 46)
+		prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		prompt.text = "Press a Valid Key to Assign"
+		prompt.add_theme_color_override("font_color", Color.BLACK)
+		prompt.add_theme_font_size_override("font_size", 19)
+		overlay.add_child(prompt)
+
+
+func _begin_key_assignment(player_index: int, action_index: int) -> void:
+	pending_control_player = player_index
+	pending_control_action = action_index
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _control_key_label(keycode: int) -> String:
+	if keycode == KEY_KP_DIVIDE:
+		return "/"
+	if keycode == KEY_KP_MULTIPLY:
+		return "*"
+	if keycode == KEY_KP_SUBTRACT:
+		return "-"
+	if keycode == KEY_KP_PERIOD:
+		return "."
+	var label := OS.get_keycode_string(keycode).replace("Kp ", "")
+	return label.substr(0, 4)
+
+
+func _set_quality(level: int) -> void:
+	SaveService.set_quality_level(level)
+	_apply_quality()
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _apply_quality() -> void:
+	get_viewport().msaa_2d = SaveService.quality_level - 1
+
+
+func _set_music(enabled: bool) -> void:
+	SaveService.set_music_enabled(enabled)
+	AudioService.set_music_enabled(enabled)
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
+func _set_sound(enabled: bool) -> void:
+	SaveService.set_sound_enabled(enabled)
+	AudioService.set_sound_enabled(enabled)
+	_rebuild_navigation(GameState.Screen.OPTIONS)
 
 
 func _add_main_menu_hotspots() -> void:
@@ -848,6 +957,8 @@ func _toggle_sound() -> void:
 
 func _reset_save() -> void:
 	SaveService.reset()
+	GameState.apply_control_bindings()
+	_apply_quality()
 	GameState.reload_player_profiles()
 	AudioService.set_music_enabled(true)
 	AudioService.set_sound_enabled(true)
@@ -961,7 +1072,8 @@ func _update_screen_help(screen: int) -> void:
 			SaveService.challenge_summary(challenge_selection)
 		]
 	elif screen == GameState.Screen.OPTIONS:
-		status_label.text = "选项　M 音乐：%s　S 音效：%s　R 重置存档" % [
+		status_label.text = "选项　画质 %d　音乐：%s　音效：%s" % [
+			SaveService.quality_level,
 			"开" if SaveService.music_enabled else "关",
 			"开" if SaveService.sound_enabled else "关"
 		]
@@ -1007,6 +1119,24 @@ func _update_screen_help(screen: int) -> void:
 		status_label.text = "数字键 1–9 切换场景；3 战役；9 快速对战"
 
 
+func _input(event: InputEvent) -> void:
+	if pending_control_player < 0 or GameState.current_screen != GameState.Screen.OPTIONS:
+		return
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	get_viewport().set_input_as_handled()
+	if event.keycode == KEY_SPACE:
+		return
+	if event.keycode != KEY_ESCAPE:
+		var physical_key: int = (event as InputEventKey).physical_keycode
+		if physical_key != KEY_NONE:
+			SaveService.set_control_key(pending_control_player, pending_control_action, physical_key)
+			GameState.apply_control_bindings()
+	pending_control_player = -1
+	pending_control_action = -1
+	_rebuild_navigation(GameState.Screen.OPTIONS)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -1036,22 +1166,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_start_selected_campaign()
 			return
 	if GameState.current_screen == GameState.Screen.OPTIONS:
-		if event.keycode == KEY_M:
-			SaveService.set_music_enabled(not SaveService.music_enabled)
-			AudioService.set_music_enabled(SaveService.music_enabled)
-			_update_screen_help(GameState.Screen.OPTIONS)
-			return
-		if event.keycode == KEY_S:
-			SaveService.set_sound_enabled(not SaveService.sound_enabled)
-			AudioService.set_sound_enabled(SaveService.sound_enabled)
-			_update_screen_help(GameState.Screen.OPTIONS)
-			return
-		if event.keycode == KEY_R:
-			SaveService.reset()
-			AudioService.set_music_enabled(true)
-			AudioService.set_sound_enabled(true)
-			_update_screen_help(GameState.Screen.OPTIONS)
-			return
+		return
 	if GameState.current_screen == GameState.Screen.CHALLENGES:
 		if event.keycode == KEY_LEFT:
 			challenge_selection = wrapi(challenge_selection - 2, 0, 7) + 1

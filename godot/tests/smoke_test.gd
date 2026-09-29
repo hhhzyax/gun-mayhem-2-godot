@@ -579,10 +579,39 @@ func _run() -> void:
 	assert(main.battle._return_screen() == GameState.Screen.ARMORY)
 	GameState.set_screen(GameState.Screen.ARMORY)
 	await get_tree().process_frame
+	GameState.set_screen(GameState.Screen.OPTIONS)
+	await get_tree().process_frame
+	assert(not navigation_panel.visible)
+	assert(main.background.texture.resource_path.ends_with("options.png"))
+	assert(hotspots.get_children().filter(func(node: Node) -> bool: return node is Button and node.tooltip_text.begins_with("玩家")).size() == 24)
+	main._begin_key_assignment(0, 4)
+	assert(main.pending_control_player == 0 and main.pending_control_action == 4)
+	var invalid_key := InputEventKey.new()
+	invalid_key.keycode = KEY_SPACE
+	invalid_key.physical_keycode = KEY_SPACE
+	invalid_key.pressed = true
+	main._input(invalid_key)
+	assert(main.pending_control_player == 0)
+	var replacement_key := InputEventKey.new()
+	replacement_key.keycode = KEY_V
+	replacement_key.physical_keycode = KEY_V
+	replacement_key.pressed = true
+	main._input(replacement_key)
+	assert(main.pending_control_player == -1)
+	assert(SaveService.control_keys[0][4] == KEY_V)
+	assert((InputMap.action_get_events("p1_fire")[0] as InputEventKey).physical_keycode == KEY_V)
+	main._set_quality(3)
+	assert(SaveService.quality_level == 3)
+	assert(main.get_viewport().msaa_2d == 2)
+	main._set_music(false)
+	main._set_sound(false)
+	assert(not SaveService.music_enabled and not SaveService.sound_enabled)
+	GameState.set_screen(GameState.Screen.ARMORY)
+	await get_tree().process_frame
 	GameState.configure_custom_battle(1, 1, 10, 3, 4)
 	var local_roster := GameState.battle_roster_entries()
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles profiles=4 perks=13 ui=original-armory+weapon-test+original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles+controls+quality profiles=4 perks=13 ui=original-options+original-armory+weapon-test+original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

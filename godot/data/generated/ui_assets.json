@@ -24,6 +24,14 @@
       "width": 4415,
       "height": 610,
       "sha256": "8dbd5afa3e7b38f1f6f9f8c4a872595449c366cf7ea4b0406c32821f868755a3"
+    },
+    {
+      "id": "options",
+      "path": "reverse/raw/sprites/DefineSprite_1347/1.png",
+      "symbolId": 1347,
+      "width": 912,
+      "height": 612,
+      "sha256": "2de0fa25ca408de0a74890a1e4f9d5f2c82c8ba0818288cb368b1ed02075ba24"
     }
   ],
   "pages": [
@@ -76,6 +84,16 @@
       "height": 600,
       "output": "godot/assets/generated/screens/campaign.png",
       "sha256": "37602a32e3a5a52f52508ce17e59f9dfdc335bdaf5cedc3d94bae30cc8020ef4"
+    },
+    {
+      "id": "options",
+      "sourceId": "options",
+      "x": 6,
+      "y": 6,
+      "width": 900,
+      "height": 600,
+      "output": "godot/assets/generated/screens/options.png",
+      "sha256": "4a1be892adb6d02a9f6c388f0eac52559740f831acecdc24aad134bffc654f31"
     },
     {
       "id": "armory_1",
@@ -150,6 +168,6 @@
   ],
   "validation": {
     "passed": true,
-    "pageCount": 10
+    "pageCount": 11
   }
 }

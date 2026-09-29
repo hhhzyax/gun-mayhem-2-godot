@@ -2,10 +2,18 @@ extends Node
 
 const SAVE_PATH := "user://savegame.json"
 const SCHEMA_VERSION := 1
+const DEFAULT_CONTROLS: Array = [
+	[KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_Z, KEY_X],
+	[KEY_W, KEY_A, KEY_S, KEY_D, KEY_T, KEY_Y],
+	[KEY_KP_DIVIDE, KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_MULTIPLY, KEY_KP_SUBTRACT],
+	[KEY_KP_5, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_0, KEY_KP_PERIOD]
+]
 
 var persistence_enabled := true
 var music_enabled := true
 var sound_enabled := true
+var quality_level := 2
+var control_keys: Array = []
 var unlocked_mission := 1
 var challenge_best_seconds: Array[float] = []
 var challenge_stars: Array[int] = []
@@ -34,6 +42,8 @@ func _ready() -> void:
 func reset(write_file := true) -> void:
 	music_enabled = true
 	sound_enabled = true
+	quality_level = 2
+	control_keys = DEFAULT_CONTROLS.duplicate(true)
 	unlocked_mission = 1
 	challenge_best_seconds.assign([-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0])
 	challenge_stars.assign([0, 0, 0, 0, 0, 0, 0])
@@ -69,6 +79,15 @@ func load_data() -> bool:
 		return false
 	music_enabled = bool(data.get("musicEnabled", true))
 	sound_enabled = bool(data.get("soundEnabled", true))
+	quality_level = clampi(int(data.get("qualityLevel", 2)), 1, 3)
+	var saved_controls: Variant = data.get("controlKeys", [])
+	if saved_controls is Array and saved_controls.size() == 4:
+		for player_index in 4:
+			if saved_controls[player_index] is Array and saved_controls[player_index].size() == 6:
+				for action_index in 6:
+					var key := int(saved_controls[player_index][action_index])
+					if key != KEY_NONE:
+						control_keys[player_index][action_index] = key
 	unlocked_mission = clampi(int(data.get("unlockedMission", 1)), 1, 16)
 	_copy_float_array(data.get("challengeBestSeconds", []), challenge_best_seconds, -1.0)
 	_copy_int_array(data.get("challengeStars", []), challenge_stars, 0)
@@ -122,6 +141,8 @@ func save_data() -> bool:
 		"schemaVersion": SCHEMA_VERSION,
 		"musicEnabled": music_enabled,
 		"soundEnabled": sound_enabled,
+		"qualityLevel": quality_level,
+		"controlKeys": control_keys,
 		"unlockedMission": unlocked_mission,
 		"challengeBestSeconds": challenge_best_seconds,
 		"challengeStars": challenge_stars,
@@ -150,6 +171,18 @@ func set_music_enabled(enabled: bool) -> void:
 
 func set_sound_enabled(enabled: bool) -> void:
 	sound_enabled = enabled
+	save_data()
+
+
+func set_quality_level(level: int) -> void:
+	quality_level = clampi(level, 1, 3)
+	save_data()
+
+
+func set_control_key(player_index: int, action_index: int, keycode: int) -> void:
+	if player_index not in range(4) or action_index not in range(6) or keycode == KEY_NONE:
+		return
+	control_keys[player_index][action_index] = keycode
 	save_data()
 
 

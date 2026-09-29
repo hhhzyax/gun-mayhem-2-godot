@@ -80,20 +80,21 @@ func _ready() -> void:
 
 func _install_default_multiplayer_controls() -> void:
 	reload_player_profiles()
-	var layouts: Array = AssetRegistry.gameplay_config.get("defaultControls", [])
-	if layouts.size() != 4:
-		return
+	apply_control_bindings()
+
+
+func apply_control_bindings() -> void:
+	var layouts: Array = SaveService.control_keys
 	for player_index in 4:
 		var layout: Array = layouts[player_index]
-		for action_index in mini(6, layout.size()):
+		for action_index in 6:
 			var action_name := "p%d_%s" % [player_index + 1, CONTROL_ACTIONS[action_index]]
 			if not InputMap.has_action(action_name):
 				InputMap.add_action(action_name)
-			if InputMap.action_get_events(action_name).is_empty():
-				var event := InputEventKey.new()
-				event.physical_keycode = AS_KEYCODE_TO_GODOT.get(int(layout[action_index]), KEY_NONE)
-				if event.physical_keycode != KEY_NONE:
-					InputMap.action_add_event(action_name, event)
+			InputMap.action_erase_events(action_name)
+			var event := InputEventKey.new()
+			event.physical_keycode = int(layout[action_index])
+			InputMap.action_add_event(action_name, event)
 
 
 func set_screen(next_screen: Screen) -> void:
