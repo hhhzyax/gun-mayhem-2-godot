@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blitRgbaPng, cropPng, decodeRgbaPng, encodeRgbaPng } from "./png.js";
+import { blitRgbaPng, compositeRgbaPng, cropPng, decodeRgbaPng, encodeRgbaPng } from "./png.js";
 
 test("RGBA PNG round trip and crop preserve exact pixels", () => {
   const pixels = Buffer.from([
@@ -46,5 +46,16 @@ test("RGBA PNG blit copies an exact rectangle", () => {
   assert.throws(
     () => blitRgbaPng(destination, source, { x: 0, y: 0, width: 2, height: 2 }, 2, 0),
     /outside/
+  );
+});
+
+test("RGBA PNG composite blends layers with straight alpha", () => {
+  const destination = { width: 1, height: 1, pixels: Buffer.from([0, 0, 255, 255]) };
+  const source = { width: 1, height: 1, pixels: Buffer.from([255, 0, 0, 128]) };
+  compositeRgbaPng(destination, source);
+  assert.deepEqual([...destination.pixels], [128, 0, 127, 255]);
+  assert.throws(
+    () => compositeRgbaPng(destination, { width: 2, height: 1, pixels: Buffer.alloc(8) }),
+    /dimensions/
   );
 });

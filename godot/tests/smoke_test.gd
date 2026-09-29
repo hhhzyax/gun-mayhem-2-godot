@@ -11,6 +11,12 @@ func _run() -> void:
 	AudioService.music_enabled = false
 	assert(AssetRegistry.reload_gameplay_config())
 	assert(AssetRegistry.reload_content_config())
+	assert(AssetRegistry.reload_map_assets())
+	assert(AssetRegistry.map_assets.get("maps", []).size() == 63)
+	assert(float(AssetRegistry.map_assets.get("validation", {}).get("firstMapMeanAbsoluteError", 99.0)) < 3.0)
+	for map_id in 21:
+		for layer_name in ["scene1", "scene2", "foreground"]:
+			assert(FileAccess.file_exists(AssetRegistry.map_layer_path(map_id + 1, layer_name)))
 	assert(AssetRegistry.weapon(1).get("symbol") == "gun_m1911")
 	assert(AssetRegistry.weapon(86).get("symbol") == "gun_D5")
 	assert(AssetRegistry.physics_config().get("gravity") == 0.88)
@@ -74,6 +80,10 @@ func _run() -> void:
 	assert(battle.fighters.size() == 2)
 	assert(battle.fighters[0].spawn_point.y == -500.0)
 	assert(battle.platform_nodes.size() == 6)
+	assert(battle.map_scene1.texture.resource_path.ends_with("map_layers/scene1/01.png"))
+	assert(battle.map_scene2.texture.resource_path.ends_with("map_layers/scene2/01.png"))
+	assert(battle.map_foreground.texture.resource_path.ends_with("map_layers/foreground/01.png"))
+	assert(is_equal_approx(battle.map_visual.modulate.a, 0.19921875))
 	assert((battle.platform_nodes[0].get_child(0) as CollisionShape2D).one_way_collision)
 	assert(battle.fighters[1].is_ai)
 	var fighter := battle.fighters[0]
@@ -95,6 +105,8 @@ func _run() -> void:
 	battle.battle_camera.position = Vector2(450.0, 300.0)
 	battle._update_battle_camera()
 	assert(battle.battle_camera.position == Vector2(413.0, 290.0))
+	assert(battle.map_scene1.position.is_equal_approx(Vector2(416.7, 291.0)))
+	assert(battle.map_scene2.position.is_equal_approx(Vector2(431.5, 295.0)))
 	assert(battle.offscreen_indicators.size() == 2)
 	var player_indicator := battle.offscreen_indicators[1]
 	fighter.global_position = battle.battle_camera.position
@@ -613,5 +625,5 @@ func _run() -> void:
 	assert(local_roster.filter(func(entry: Dictionary) -> bool: return not entry.get("isAi", true)).size() == 3)
 	assert(local_roster[0].get("name") == "测试玩家")
 	assert(local_roster[0].get("perk") == 11)
-	print("SMOKE_OK weapons=86 maps=21 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles+controls+quality profiles=4 perks=13 ui=original-options+original-armory+weapon-test+original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
+	print("SMOKE_OK weapons=86 maps=21 map_scene_layers=63 parallax=0.9+0.5+1.0 audio=62 cosmetics=87 character_animation_frames=37 save=progress+settings+profiles+controls+quality profiles=4 perks=13 ui=original-options+original-armory+weapon-test+original-campaign-flow+original-challenge-layout+original-custom-flow+keyboard+mouse+pause local_players=1-4 campaign_coop=2 input=double-jump+triple-jump+drop-through projectile_types=normal+pellet+instagib+minigun effects=invisibility+shield+stealth-reveal+mini-curve missions=16 challenges=7 survival_waves=70 gun_game=upgrade custom_fighters=4 campaign_fighters=4 ai=target+pickup-priority camera=original-bounds+smooth-pan+offscreen-arrows stats=kills+deaths+shots+hits+pickups+score killfeed=120-frames results=original-formula movement=original-accel+friction+gravity projectile_push=horizontal+shield-scaled projectile_origin=original-height+mini-scale projectile_bounds=-600..1500 shotgun=original-spread+speed+lifetime+hit-gate explosion=distance+duck+resistance grenade_motion=original-gravity+fuses fire=original-equip-delay+ammo-order challenge_waves=7 grenade=charged pickups=crate-interact+powerup reload=timeline")
 	get_tree().quit(0)

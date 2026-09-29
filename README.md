@@ -20,6 +20,7 @@
     npm --prefix .\pipeline run extract:gameplay
     npm --prefix .\pipeline run extract:content
     npm --prefix .\pipeline run extract:ui
+    npm --prefix .\pipeline run extract:maps
 
 完整清单写入 reverse/reports/inventory.json，Godot 使用的精简清单写入 godot/data/generated/reconstruction_manifest.json。
 去混淆后的武器与物理参数写入 godot/data/generated/gameplay_config.json；提取器要求 86 个武器编号连续且核心字段完整。
@@ -64,6 +65,8 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 
 21 张地图不再共用临时平台：构建管线会把原 XFL 中每张地图的 5–14 个矩形平台从 twip 坐标无损转换为 Godot 碰撞体，并在切换地图时同步重建。
 
+另外从 `Symbol 1642/1690/1835` 的各 21 帧提取三层完整场景，按原版 0.9/0.5/1.0 视差跟随镜头；第一张地图与原 `mapscene` 导出的像素平均误差为 1.78/255。旧的固定对战截图已停止使用，调试用 Q/E 和方括号换图换枪快捷键也已移除。
+
 地图时间轴的 `duration` 会被展开后再解析 21 张正式地图（第 22 帧测试图会排除）；武器箱使用逐地图 `cratearea`，角色初生和每次重生使用逐地图 `spawnarea` 的随机 X，并从原版 Y=-500 落入场地。
 
 ## 无界面验证 Godot
@@ -76,7 +79,7 @@ TypeScript 会从原版 `gunsound(wepnum)` 自动恢复 86 把武器的开火声
 
 从主菜单点击原画中的“自定义模式”，完成模式、地图和人物建立三页后即可进入竞技场。P1 使用方向键和 Z/X，P2 使用 WASD 和 T/Y。
 竞技场按原作 35 FPS 物理节拍运行，武器数值来自去混淆后的 ActionScript。
-默认对手由 AI 控制；Q/E 可轮换 21 张原作地图层，方括号可轮换全部 86 种武器。
+默认对手由 AI 控制。地图由对局设置或关卡决定，武器通过武器库装备或在战斗中拾取。
 
 主菜单、自定义模式三页、战役双页、挑战、武器库、选项和制作人员页使用与原 SWF 对齐的鼠标热区，不再由开发者侧栏遮挡原画；方向键、Enter 和 Esc 作为等价键盘操作保留。武器库的五块原始分类板及 85 个可选武器编号由 XFL 矩阵恢复，“武器测试”会在无箱子、无强化的测试对局中装备所选武器，退出后返回武器库。选项页可设置三档画质、音乐和音效，并逐一重绑四名玩家的六个动作键；设置写入本地存档并立即作用于输入映射。分配按键时空格无效，Esc 可取消。
 

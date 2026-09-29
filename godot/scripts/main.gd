@@ -18,8 +18,7 @@ const SCREEN_TEXTURES: Dictionary = {
 	GameState.Screen.CUSTOM_GAME: preload("res://assets/generated/screens/custom_game.png"),
 	GameState.Screen.CREDITS: preload("res://assets/generated/screens/credits.png"),
 	GameState.Screen.ARMORY: preload("res://assets/generated/screens/armory.png"),
-	GameState.Screen.PLAYER_SETUP: preload("res://assets/generated/screens/player_setup.png"),
-	GameState.Screen.GAME: preload("res://assets/generated/screens/game.png")
+	GameState.Screen.PLAYER_SETUP: preload("res://assets/generated/screens/player_setup.png")
 }
 
 @onready var background: Sprite2D = $MainMenuBackground
@@ -143,13 +142,11 @@ func _on_screen_changed(screen: int) -> void:
 	hotspots.visible = uses_original_layout and screen != GameState.Screen.GAME
 	if screen == GameState.Screen.GAME:
 		AudioService.play_music_key("music333.mp3" if randi() % 2 == 0 else "music444.mp3")
-		background.modulate = Color(0.45, 0.45, 0.45, 1.0)
+		background.texture = null
+		background.modulate = Color.WHITE
 		battle = BATTLE_SCENE.instantiate() as ReconstructedBattle
 		add_child(battle)
-		status_label.text = (
-			"P1：方向键移动 / Z射击　"
-			+ "P2默认AI　Q/E地图　[/]武器　Esc/空格暂停"
-		)
+		status_label.text = "Esc/空格暂停"
 	else:
 		AudioService.play_music_key("music222.mp3")
 		background.modulate = Color.WHITE

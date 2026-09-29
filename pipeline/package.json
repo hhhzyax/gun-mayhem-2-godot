@@ -9,7 +9,8 @@
     "extract:gameplay": "npm run build --silent && node dist/gameplay-config.js",
     "extract:content": "npm run build --silent && node dist/content-config.js",
     "extract:ui": "npm run build --silent && node dist/ui-assets.js",
-    "extract": "npm run inventory && npm run extract:gameplay && npm run extract:content && npm run extract:ui",
+    "extract:maps": "npm run build --silent && node dist/map-assets.js",
+    "extract": "npm run inventory && npm run extract:gameplay && npm run extract:content && npm run extract:ui && npm run extract:maps",
     "test": "npm run build --silent && node --test dist/inventory.test.js dist/gameplay-config.test.js dist/content-config.test.js dist/png.test.js"
   },
   "devDependencies": {

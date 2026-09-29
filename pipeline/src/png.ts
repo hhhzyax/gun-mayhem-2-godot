@@ -182,6 +182,26 @@ export function blitRgbaPng(
   }
 }
 
+export function compositeRgbaPng(destination: RgbaPng, source: RgbaPng): void {
+  if (destination.width !== source.width || destination.height !== source.height) {
+    throw new Error("PNG composite dimensions do not match");
+  }
+  for (let offset = 0; offset < destination.pixels.length; offset += 4) {
+    const sourceAlpha = source.pixels[offset + 3]! / 255;
+    if (sourceAlpha === 0) continue;
+    const destinationAlpha = destination.pixels[offset + 3]! / 255;
+    const outputAlpha = sourceAlpha + destinationAlpha * (1 - sourceAlpha);
+    for (let channel = 0; channel < 3; channel += 1) {
+      destination.pixels[offset + channel] = Math.round(
+        (source.pixels[offset + channel]! * sourceAlpha +
+          destination.pixels[offset + channel]! * destinationAlpha * (1 - sourceAlpha)) /
+          outputAlpha
+      );
+    }
+    destination.pixels[offset + 3] = Math.round(outputAlpha * 255);
+  }
+}
+
 export function cropPng(input: Uint8Array, rectangle: CropRectangle): Buffer {
   return encodeRgbaPng(cropRgbaPng(decodeRgbaPng(input), rectangle));
 }

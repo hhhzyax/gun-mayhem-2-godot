@@ -3,10 +3,12 @@ extends Node
 const MANIFEST_PATH := "res://data/generated/reconstruction_manifest.json"
 const GAMEPLAY_CONFIG_PATH := "res://data/generated/gameplay_config.json"
 const CONTENT_CONFIG_PATH := "res://data/generated/content_config.json"
+const MAP_ASSETS_PATH := "res://data/generated/map_assets.json"
 
 var manifest: Dictionary = {}
 var gameplay_config: Dictionary = {}
 var content_config: Dictionary = {}
+var map_assets: Dictionary = {}
 var is_valid := false
 var error_message := ""
 
@@ -15,6 +17,7 @@ func _ready() -> void:
 	reload_manifest()
 	reload_gameplay_config()
 	reload_content_config()
+	reload_map_assets()
 
 
 func reload_manifest() -> bool:
@@ -91,6 +94,34 @@ func perk(perk_id: int) -> Dictionary:
 	if perk_id < 1 or perk_id > perks.size():
 		return {}
 	return perks[perk_id - 1]
+
+
+func reload_map_assets() -> bool:
+	map_assets = {}
+	if not FileAccess.file_exists(MAP_ASSETS_PATH):
+		push_error("Missing map assets: %s" % MAP_ASSETS_PATH)
+		return false
+	var file := FileAccess.open(MAP_ASSETS_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Unable to open map assets")
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Dictionary or parsed.get("validation", {}).get("passed") != true:
+		push_error("Map assets failed extraction validation")
+		return false
+	map_assets = parsed
+	return true
+
+
+func map_layer_path(map_id: int, layer_name: String) -> String:
+	for entry_value: Variant in map_assets.get("maps", []):
+		var entry: Dictionary = entry_value
+		if int(entry.get("mapId", 0)) == map_id and String(entry.get("layer", "")) == layer_name:
+			var relative_path := String(entry.get("outputPath", ""))
+			if relative_path.begins_with("godot/"):
+				return "res://" + relative_path.trim_prefix("godot/")
+	push_error("Missing map layer %d/%s" % [map_id, layer_name])
+	return ""
 
 
 func reload_content_config() -> bool:

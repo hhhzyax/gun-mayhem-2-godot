@@ -1,0 +1,927 @@
+{
+  "schemaVersion": 1,
+  "parentSymbolId": 1836,
+  "stageWidth": 900,
+  "stageHeight": 600,
+  "marginX": 300,
+  "marginY": 200,
+  "layers": [
+    {
+      "name": "scene1",
+      "symbolId": 1642,
+      "sourceWidth": 1810,
+      "sourceHeight": 1147,
+      "stageX": 458,
+      "stageY": 293,
+      "parallax": 0.9
+    },
+    {
+      "name": "scene2",
+      "symbolId": 1690,
+      "sourceWidth": 2127,
+      "sourceHeight": 1284,
+      "stageX": 597,
+      "stageY": 280,
+      "parallax": 0.5
+    },
+    {
+      "name": "foreground",
+      "symbolId": 1835,
+      "sourceWidth": 2382,
+      "sourceHeight": 1606,
+      "stageX": 742,
+      "stageY": 257,
+      "parallax": 1
+    }
+  ],
+  "maps": [
+    {
+      "mapId": 1,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/1.png",
+      "sourceSha256": "a971256d0703f5c48261778bf3d85af9ef28f446fd9e55088d004060a0f87aaa",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/01.png",
+      "outputSha256": "eae2e4ae19d8f3ee195a0b06cae131f40151ef66060172b917d5c75c8d11e895"
+    },
+    {
+      "mapId": 1,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/1.png",
+      "sourceSha256": "2a77e9bb1f344bb3db6885f0ef703ce16b566e60f632903dfc475fb31fb62a3f",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/01.png",
+      "outputSha256": "096dc171089bbb9b953c527972afb3142f1b1b0d61794f105c4fe6e0d0b0dfd4"
+    },
+    {
+      "mapId": 1,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/1.png",
+      "sourceSha256": "b6d3cb49d80f14375b1ec76661b43ae2244a0a5f15594ac67fdaa040d850d2af",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/01.png",
+      "outputSha256": "01a2aba78042a242793e416240185611cd54e6661c0668583f6eb4b3935912a3"
+    },
+    {
+      "mapId": 2,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/2.png",
+      "sourceSha256": "7fea69558a2a87d70d86e76c0c9f7f1813e5a823d123975553308e96e7b58b7c",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/02.png",
+      "outputSha256": "1cda61f9aa562fe17fce75a0185ddeac5059160bffdeb6c8288c27e7a5bf7887"
+    },
+    {
+      "mapId": 2,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/2.png",
+      "sourceSha256": "0a7ca71b9bffe5e6884e980f864b1db484a75cffa9892ba837ea25fa7cb3a8a8",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/02.png",
+      "outputSha256": "9baaff732e30aaf0fccd68e53a79870cbcaf56e09ebc00b1837088809387064f"
+    },
+    {
+      "mapId": 2,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/2.png",
+      "sourceSha256": "bfd963682ff5ce928584714b651d8b0dd82b590df4a7b6429d9423c89fa789d9",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/02.png",
+      "outputSha256": "4903efc8ae7cf7746dba3d79bee3604a59f8862d201c121255126cb471324310"
+    },
+    {
+      "mapId": 3,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/3.png",
+      "sourceSha256": "379e2eb3f0fac229e6b6e460493f9900566afb7c2d3e0b1722fcd9ea9c39a57f",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/03.png",
+      "outputSha256": "c502260ddbdb96489e079a1e67cc23434648750b14c9eebfe6ce87640360b311"
+    },
+    {
+      "mapId": 3,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/3.png",
+      "sourceSha256": "199a70a77d9777fb6631b3140b1423190a1105a1a28ca0bfa48b6e0ec8be397a",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/03.png",
+      "outputSha256": "761829fe57c51bcdf053f10d573de2c182dbc1fd9742c466e71743246570483f"
+    },
+    {
+      "mapId": 3,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/3.png",
+      "sourceSha256": "13d62b6c45ea61c2800d5b25eb50108a4a69e1c909baf6e5049646347a404396",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/03.png",
+      "outputSha256": "837871ef487950b3a299c38f939245c5be2253771b03dae2979848597d007cd9"
+    },
+    {
+      "mapId": 4,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/4.png",
+      "sourceSha256": "6edae27fc5158dd607d88e3ba4030324daf1292327dea8ac8a2282def76567d4",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/04.png",
+      "outputSha256": "bfa5d259dd3c9ba10c2646891afbc9dbb9efe98ad835292e745e7e55e42fc5d2"
+    },
+    {
+      "mapId": 4,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/4.png",
+      "sourceSha256": "f9699861cd0c137600d57fe533a24c2f7556bfdb568abd77e5010a76eabbe733",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/04.png",
+      "outputSha256": "1f45149aefb891edfc90e6d8f4a68751fcb879dd8973f2ca62b1fecd4624e87f"
+    },
+    {
+      "mapId": 4,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/4.png",
+      "sourceSha256": "4966f96a979958299eaae9b8e315434bc2fe47b2a4c0d122412a4d49402bf643",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/04.png",
+      "outputSha256": "709674a70a9fdd64378f1254c4147abf2a15c53534428d836d9ce9364553e7c6"
+    },
+    {
+      "mapId": 5,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/5.png",
+      "sourceSha256": "fe4b064a20c5884ac26b840fbd2812db471b523a751cb8710cee61cced58af50",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/05.png",
+      "outputSha256": "5d12b370e868264e0d355c1cd01c447197d929d4b19a71697ee84d315f81ecf5"
+    },
+    {
+      "mapId": 5,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/5.png",
+      "sourceSha256": "ade250978153cfa4ef13696fd81fb20ba2157826f4451abf0ee5e4237194f73f",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/05.png",
+      "outputSha256": "11b55d4f64d413612e3f870b2533dc032b68b0d5c692dab08c5f25dc80affa2b"
+    },
+    {
+      "mapId": 5,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/5.png",
+      "sourceSha256": "c3d7d944ec22d16e73cf100c1137a8f392678857f92fb26f1888ced6f7245d4e",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/05.png",
+      "outputSha256": "fecdcd0ecbbca8049997e4ef9be835f786861fbb395307ef5d2a175941be2a35"
+    },
+    {
+      "mapId": 6,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/6.png",
+      "sourceSha256": "cd24bcb0b9caf0dfc7f5d563146616611c2b86aa3ccbf0f825a05868e53c7ea7",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/06.png",
+      "outputSha256": "1d6c6ae2bafa3e4fd2863aabd28b5319d6f1cf68abd0942bff7d704c0fd34405"
+    },
+    {
+      "mapId": 6,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/6.png",
+      "sourceSha256": "dbe8f6bc65e9257fc0143908417249d03d1bf1dbdd32a9b2cf666c704e341438",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/06.png",
+      "outputSha256": "f30b6472d935cee373f4dc7cc3bfabb845542271e9889a0305f483ed0150c3a2"
+    },
+    {
+      "mapId": 6,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/6.png",
+      "sourceSha256": "b2b3779b55ac47bcaa5be79b496dbd4a64d1dd536a692b7ecd0b68086334d994",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/06.png",
+      "outputSha256": "95ba7130f22dddb3a84102e6e1a8c5808d1fa2d22088469e78f691dfc45cee4a"
+    },
+    {
+      "mapId": 7,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/7.png",
+      "sourceSha256": "ce9038f0b548553b7f41ab85e79939ec5c832aaeea9852d90904f2c455236c4c",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/07.png",
+      "outputSha256": "095945a841f34cec4783829900d658f361e8345be746060a5de80f367bff334b"
+    },
+    {
+      "mapId": 7,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/7.png",
+      "sourceSha256": "c225a786915be86669aaaac0aea9ea50674f2d1ea39b4cccec6cae10558139d0",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/07.png",
+      "outputSha256": "519f607fe13ed8ef39a45d2952e1b96519045423f3e576cd9d1fd607eefdb47d"
+    },
+    {
+      "mapId": 7,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/7.png",
+      "sourceSha256": "3a08f37fdd40be96be358f0d8a3cf4d8618549ab5159da3737ae16c0cbb5dfd0",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/07.png",
+      "outputSha256": "fd9d5a2345af9e439c63ee6eed07e5a6bb9c618251bfc87785c06341acb54377"
+    },
+    {
+      "mapId": 8,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/8.png",
+      "sourceSha256": "269d80cbee68c5e1b8e1d1b8d9699ee9ea970f6c2db7fe618b2ad9924ff1bda4",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/08.png",
+      "outputSha256": "81bcb272498d613ac59421e86a8270ff55ae76d0ae0ee882a80dedbcb194c0de"
+    },
+    {
+      "mapId": 8,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/8.png",
+      "sourceSha256": "55d99b23a9e377c54357908c8a3f3a5fd21b125c2b76db4d11ca7d60efaab037",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/08.png",
+      "outputSha256": "966b9fdbdfc83b2f0108d7c90d336d5e5c9533080076a3fea76ea26066413806"
+    },
+    {
+      "mapId": 8,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/8.png",
+      "sourceSha256": "95e4342d75b4648c3699928a6a8ad63b0b02d2a37b1b65bbc319ef1bbfb4e366",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/08.png",
+      "outputSha256": "339fa628ad5e243fcc5a5204968958f2b566660c1b9710cfc01a6bd0e16549f9"
+    },
+    {
+      "mapId": 9,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/9.png",
+      "sourceSha256": "e60002457aa8b64cc613f159d68363e5e9383e09f0147dc0db7d4790ebfac309",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/09.png",
+      "outputSha256": "73f9713bd732e8ab9dff2fbab5f3721ef2c185c909294ee2a1d1c136d02c5233"
+    },
+    {
+      "mapId": 9,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/9.png",
+      "sourceSha256": "3f8b9e87cd32b3d567201ec01a4e67bbf13e7d4e6db8d465b8d9e6d3c26973b4",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/09.png",
+      "outputSha256": "2cc480881372f29c4f938157861a711dce4ee32239e05e2bd7a2f2d5c3862185"
+    },
+    {
+      "mapId": 9,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/9.png",
+      "sourceSha256": "37b7a4bd1c1c693f640879ac9897166874f63b584365d9eb7ffe88fbb8a0f5b5",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/09.png",
+      "outputSha256": "1e5e2c140f2e867017fe558e2bead035908151fe5bc44096ebf9c058a9889415"
+    },
+    {
+      "mapId": 10,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/10.png",
+      "sourceSha256": "2b4c1720566fed6682c3211c824bcb70575539b44a77fd7a49fce91e46e009e1",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/10.png",
+      "outputSha256": "aaf9adb3c57598248a2d9b62a28685e80d1b28787778e2a2bb26de2a57c79488"
+    },
+    {
+      "mapId": 10,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/10.png",
+      "sourceSha256": "c280e057aa79ce0c3047d525f97122569b81f036a6bae3f78981c9208b657fce",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/10.png",
+      "outputSha256": "6664a387a41ab33ab375251755c65b926f13102982ed324d3d890eac0d6d7dee"
+    },
+    {
+      "mapId": 10,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/10.png",
+      "sourceSha256": "e895e46e45acc6ec46b882ab7d9a6371cd62334a6fd52302faaa3dd6af785e68",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/10.png",
+      "outputSha256": "328aa6c96c0e9680103cd9f9328942355f49e8f24e3d1ae1aed6d67502a39487"
+    },
+    {
+      "mapId": 11,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/11.png",
+      "sourceSha256": "feb00af2f13b993f0cd2e0331e90224cbf7df84dff2fda38af470879a3dce01b",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/11.png",
+      "outputSha256": "02a3b9667a6546a452753080672ff9acb7898dab1156474d69619655903f65ce"
+    },
+    {
+      "mapId": 11,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/11.png",
+      "sourceSha256": "eb1988cf4b261c46d57b2e03b68d84551014dd928f79acab336857af72ef6af3",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/11.png",
+      "outputSha256": "581cc69e11fb5530bc84b4ed5127cd673847d34e33b97ed65f86e82e4eedafbc"
+    },
+    {
+      "mapId": 11,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/11.png",
+      "sourceSha256": "d5863edafbc61c3b654cc563bb3fccfc356337869550fdff43f6740576dcad03",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/11.png",
+      "outputSha256": "58533725468a5c80d0d12274201df7bf4752de0ce82a87f7592c7a5bf60185e0"
+    },
+    {
+      "mapId": 12,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/12.png",
+      "sourceSha256": "bb696aec358219b50d1bd3392e924ca61a1b9cb836112d2e8fdeede150a0b30a",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/12.png",
+      "outputSha256": "b7b6e76f5ccc48decd3091664bf38e747afa4f5eef86e118ccc9cc2a8b712c79"
+    },
+    {
+      "mapId": 12,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/12.png",
+      "sourceSha256": "194bef9f391073b17e4e66fce55830b9707cc88539674053d7fcb3705a36c61b",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/12.png",
+      "outputSha256": "4330ce86b2aa0fc6f715bd44159a5998ff0699ae9f1fb4696849a10a48aae589"
+    },
+    {
+      "mapId": 12,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/12.png",
+      "sourceSha256": "06f1e3a21692d17857577179b80da7893670a2524d663b5c2d8f84cfe33ff173",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/12.png",
+      "outputSha256": "8df6224dd7593869672a0ba9eaaebff69f92a8b792e6bf9d1e9af03873b44379"
+    },
+    {
+      "mapId": 13,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/13.png",
+      "sourceSha256": "a6a54a4b62b1203139b4d79dd5b1d2a5b2b96eff31f1567178dddec5bd74fe28",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/13.png",
+      "outputSha256": "ae3b9f4a1ef07b962aa16a8cc953a3ad8dc80b5238911b0ae02d89c024570ed6"
+    },
+    {
+      "mapId": 13,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/13.png",
+      "sourceSha256": "4639223503a75acc285aff0934b5322235d869cccc4d682c0c43fb92c80bc4a0",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/13.png",
+      "outputSha256": "ea5d62d390e73fad3f8d42eb2102e15cc0db586a420785a4a0adb16180ca2394"
+    },
+    {
+      "mapId": 13,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/13.png",
+      "sourceSha256": "49f06b85428586312192ce86ba7d747ec5cf44bfceec37b2e0e14ba3054bfe28",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/13.png",
+      "outputSha256": "4c3def4d0a2ff22ebfd85f4b28cc0282aca279a508102122d375417f62875b0e"
+    },
+    {
+      "mapId": 14,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/14.png",
+      "sourceSha256": "22be3016457d01f660fc5ed8183adfd536c4e0b293f992cde4547b5e2c26a2fc",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/14.png",
+      "outputSha256": "039fe74e9555cc5b338c461fa68b0e7e0fbaed9346fc9f06fa3e6d4d8cced207"
+    },
+    {
+      "mapId": 14,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/14.png",
+      "sourceSha256": "1f71f388b43198e7c807261be913e6e33d984691dc162ac2cfa3dfa2ecc4e215",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/14.png",
+      "outputSha256": "57f603ec969af67e3a215a0da7955ec54b0589125a7d179e6b130aef87981716"
+    },
+    {
+      "mapId": 14,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/14.png",
+      "sourceSha256": "2715a992c135aa36d6e2b9f4edfa134ae20fd184cf8880a6ee1d7b3c9e360634",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/14.png",
+      "outputSha256": "3cd17c3837e4963d79fc1fc2175d6436f37da38d63a72724652f78977aa38825"
+    },
+    {
+      "mapId": 15,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/15.png",
+      "sourceSha256": "cbf327ec9eea00b0894cb65f359345713a38f27bca9b228046e976a94154a87e",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/15.png",
+      "outputSha256": "29e91d650b9fec93f2f480f2062afc4ccd1b9fde321526c5a2de80096dc90505"
+    },
+    {
+      "mapId": 15,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/15.png",
+      "sourceSha256": "20c2e30ab62b4ff2e8a2e132d0ff319c4a9ae8c199671f33562c934e37d11e5f",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/15.png",
+      "outputSha256": "a5fb0e105c0d2bfe0d213e7792993cd2166c12944b2dc653d082a08b50148da2"
+    },
+    {
+      "mapId": 15,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/15.png",
+      "sourceSha256": "7b67e337febdd486740393f0721c06d8d62942530f3c0c6c82deba9ab15b9d16",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/15.png",
+      "outputSha256": "0c24dd251450002d1375836dfa7a3c7d7c91ef632646aec3a1139da75731c747"
+    },
+    {
+      "mapId": 16,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/16.png",
+      "sourceSha256": "3184e8ad64c0f3ff8eedde9b96c5f6a4560149f558920e3d3b80e677eea49313",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/16.png",
+      "outputSha256": "86c1131327130834a7b85922c925621983b668b8f2062df9dbf197830c412675"
+    },
+    {
+      "mapId": 16,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/16.png",
+      "sourceSha256": "1c203c116b56a91cb2e57dd1bc4967585e13ad4ee277d35510fd14824c09c382",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/16.png",
+      "outputSha256": "1d6ceab8f3948ae5e46d76de655e72e9e5ca1fb4953cc99af1ab81a7299f7f2b"
+    },
+    {
+      "mapId": 16,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/16.png",
+      "sourceSha256": "82a89330ae15400d9c04a1885a681dc430593f22b058855540343fea48e4354c",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/16.png",
+      "outputSha256": "1e71ae4a722b05877cd6f32688a4e22cc1294a2014e35b69a961f06107d30d17"
+    },
+    {
+      "mapId": 17,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/17.png",
+      "sourceSha256": "fab8f39bcb9a54bc4493a8e41d19f147d2a5bb150dab9101f583c4f10355fb40",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/17.png",
+      "outputSha256": "d08566e6ab2dc02c1369382b43d733c8ac7a315d5e88b1a9f1a98f3a71d45c85"
+    },
+    {
+      "mapId": 17,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/17.png",
+      "sourceSha256": "fb5af90143d68bdbd9016996bd0135cdf93a2ad907c35858168ed72a9531862e",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/17.png",
+      "outputSha256": "f49ad6979cf4e7cabbc6b9db6e8a7d430148e613849650df2a8ba1bc75fa2029"
+    },
+    {
+      "mapId": 17,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/17.png",
+      "sourceSha256": "bff6e4ff6beaff72f63f7706e48ecd5f6ee5360ba222a270f14e15f4490aebd1",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/17.png",
+      "outputSha256": "b4dc13b974284f262c41e104a658cf2fb6757a6bf90ceb22c38679837a6455ee"
+    },
+    {
+      "mapId": 18,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/18.png",
+      "sourceSha256": "e051417d95ed85d589f911ab3c8d1b4851c25fce04ae925320e6eca9f5c9fa72",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/18.png",
+      "outputSha256": "5c6ad8b54f3bbf6cfeca083a4b76bf5c9e1907c8dab8e3565a79475ee26a2094"
+    },
+    {
+      "mapId": 18,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/18.png",
+      "sourceSha256": "ce4deed65efb4ba57a2ac44219397ae6d5b1eca27d6d0f8529379c0ae9e38ff6",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/18.png",
+      "outputSha256": "1917b1d9b492337e6a483a4e0df6beba880e0da1a7bc8b116f71d903a307bdfd"
+    },
+    {
+      "mapId": 18,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/18.png",
+      "sourceSha256": "4b6afc034dd4dee0f44ce545dff869114650ad75d3d902e8a427d2af06726b98",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/18.png",
+      "outputSha256": "c42181bb0b45c30939a60b899e20c6fbbf18af3490861496e0c516039fbf696f"
+    },
+    {
+      "mapId": 19,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/19.png",
+      "sourceSha256": "6a7029abdc6514cbed6c367c7238d4eea1c95dbfbd0f03582c133ef8e32b4693",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/19.png",
+      "outputSha256": "7eda6cc9d1e9ca7cae1f98823677d7f222ce349ab7cf189b6001104238c84cd0"
+    },
+    {
+      "mapId": 19,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/19.png",
+      "sourceSha256": "d8d317ebba14463ad2e9ada48d4acb75d6a8bd9462b4f277dbaa83cad95493d6",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/19.png",
+      "outputSha256": "d4c26ca9dbdbf0c53797dcade2ad96e491904e5f377aa69cc27fff3e85783a5e"
+    },
+    {
+      "mapId": 19,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/19.png",
+      "sourceSha256": "da20e547f2a6c06ae04646887b10950fd0714c321595fb4c57d43c1564203998",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/19.png",
+      "outputSha256": "d240b9f7254525b6c26c4ee49d330ebfc225914f2b17edc18094cb7d9da265b8"
+    },
+    {
+      "mapId": 20,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/20.png",
+      "sourceSha256": "18178be9f0976e7bdfa63bd62f1aeb7022eef86961f125064c681f11a911b5d9",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/20.png",
+      "outputSha256": "843bf04e43952bfd9603049fc006671471f7a112faa936c52263bfa0556ccfaa"
+    },
+    {
+      "mapId": 20,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/20.png",
+      "sourceSha256": "ffc10a79e52b46c2ec59f8f37a45d32f9c63f085b95ad7692f9c5bece51dffb4",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/20.png",
+      "outputSha256": "1d198f9a6240c83c9d74ae5098974f95312796b436e2cf85ab562bcc8fadb417"
+    },
+    {
+      "mapId": 20,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/20.png",
+      "sourceSha256": "d7bb10cab1e9da5e148d807eb50452cc9b7d538142ca12672a4388d6ad28b4ed",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/20.png",
+      "outputSha256": "ed6befec19aa79a11818ede07b6eb473640e5b36b5f51e79a4980f5c3f88dca4"
+    },
+    {
+      "mapId": 21,
+      "layer": "scene1",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1642/21.png",
+      "sourceSha256": "cec8245622fc1e328080f7054e58a670f1cb93618383b58926661b63bbb7dceb",
+      "crop": {
+        "x": 158,
+        "y": 93,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene1/21.png",
+      "outputSha256": "67f97591d171335f7d7800b3449994293efeaaf185219c1184a422e009746e82"
+    },
+    {
+      "mapId": 21,
+      "layer": "scene2",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1690/21.png",
+      "sourceSha256": "a2180f19757f7767dffd9ddc717b19de8c74f688103e5971dc508ba9b508e6e9",
+      "crop": {
+        "x": 297,
+        "y": 80,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/scene2/21.png",
+      "outputSha256": "f890b934d4071ce194ae22225ae390957d41ee546ba2aae138667563d7a9a550"
+    },
+    {
+      "mapId": 21,
+      "layer": "foreground",
+      "sourcePath": "reverse/raw/sprites/DefineSprite_1835/21.png",
+      "sourceSha256": "c80af587e28598bf2e01646f07126330a1e0b03e433b899e536537778ef325c4",
+      "crop": {
+        "x": 442,
+        "y": 57,
+        "width": 1500,
+        "height": 1000
+      },
+      "outputPath": "godot/assets/generated/map_layers/foreground/21.png",
+      "outputSha256": "4a58df00dc54f55a83987bd704631827b8b4b66bf8ada6e44300c6f4f7e7d543"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "outputCount": 63,
+    "expectedOutputCount": 63,
+    "firstMapMeanAbsoluteError": 1.7762518518518517
+  }
+}

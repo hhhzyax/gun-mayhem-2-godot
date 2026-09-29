@@ -63,6 +63,9 @@ var kill_feed_entries: Array[Dictionary] = []
 var round_finish_age_frames := 0.0
 var results_shown := false
 
+@onready var map_scene1: Sprite2D = $MapScene1
+@onready var map_scene2: Sprite2D = $MapScene2
+@onready var map_foreground: Sprite2D = $MapForeground
 @onready var map_visual: Sprite2D = $MapVisual
 @onready var battle_camera: Camera2D = $BattleCamera
 @onready var hud: Label = $Interface/Hud
@@ -745,13 +748,22 @@ func _update_hud() -> void:
 				func(fighter: ReconstructedFighter) -> bool: return fighter.lives > 0
 			).size()
 		hud.text += "\n生存波次 %d/70　%s" % [survival_wave, survival_detail]
-	else:
-		hud.text += "\n地图 %d/21　Q/E切换地图　[/]切换P1武器" % map_number
+
 
 
 func _set_map(next_map: int) -> void:
 	map_number = wrapi(next_map - 1, 0, 21) + 1
 	GameState.map_number = map_number
+	for definition in [
+		[map_scene1, "scene1"],
+		[map_scene2, "scene2"],
+		[map_foreground, "foreground"]
+	]:
+		var layer := definition[0] as Sprite2D
+		var path := AssetRegistry.map_layer_path(map_number, String(definition[1]))
+		layer.texture = load(path) as Texture2D if not path.is_empty() else null
+		if layer.texture == null:
+			push_error("Unable to load map layer %d/%s" % [map_number, definition[1]])
 	var maps: Array = AssetRegistry.gameplay_config.get("assets", {}).get(
 		"maps",
 		[]
@@ -790,6 +802,9 @@ func _update_battle_camera() -> void:
 		roundf(battle_camera.position.x + (target.x - battle_camera.position.x) / 8.0),
 		roundf(battle_camera.position.y + (target.y - battle_camera.position.y) / 8.0)
 	)
+	var camera_delta := battle_camera.position - CAMERA_START
+	map_scene1.position = CAMERA_START + camera_delta * 0.9
+	map_scene2.position = CAMERA_START + camera_delta * 0.5
 
 
 func _create_offscreen_indicator(fighter: ReconstructedFighter) -> void:
@@ -875,30 +890,3 @@ func _random_spawn_point() -> Vector2:
 		float(area.get("x", 80.0)) + randf() * float(area.get("width", 740.0)),
 		-500.0
 	)
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo:
-		return
-	match event.keycode:
-		KEY_Q:
-			if GameState.session_kind == GameState.SessionKind.CUSTOM:
-				_set_map(map_number - 1)
-				_update_hud()
-		KEY_E:
-			if GameState.session_kind == GameState.SessionKind.CUSTOM:
-				_set_map(map_number + 1)
-				_update_hud()
-		KEY_BRACKETLEFT:
-			if GameState.session_kind == GameState.SessionKind.CUSTOM:
-				_cycle_weapon(fighters[0], -1)
-		KEY_BRACKETRIGHT:
-			if GameState.session_kind == GameState.SessionKind.CUSTOM:
-				_cycle_weapon(fighters[0], 1)
-
-
-func _cycle_weapon(fighter: ReconstructedFighter, direction: int) -> void:
-	var next_id := wrapi(fighter.weapon_id - 1 + direction, 0, 86) + 1
-	fighter.equip_weapon(next_id)
-	GameState.player_weapons[fighter.player_number - 1] = next_id
-	_update_hud()
