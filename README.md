@@ -10,7 +10,58 @@
 - PowerShell 7.6.5
 - Node.js 24
 
-这些大型工具和原始导出物不会纳入 Git。安装包及运行时都位于项目目录，不依赖系统级安装。
+原始 SWF 已随仓库提供；这些大型工具运行时、安装包和可重建的反编译导出物不会纳入 Git，需要按「本地环境与素材准备」在本机放置。安装包及运行时都位于项目目录，不依赖系统级安装。
+
+## 本地环境与素材准备
+
+克隆仓库后，除了已入库的源码与生成资源，还需要在本机补齐被 `.gitignore` 排除的第三方工具和反编译中间产物。
+
+### 原始素材
+
+- 游戏：Gun Mayhem 2: More Mayhem（混乱大枪战 2 中文版）；SWF v9、ActionScript 1/2、900×600、35 FPS
+- 文件：`2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3.swf`（约 10 MB），位于仓库根目录，文件名即文件的 SHA-256
+- 校验（输出应与文件名一致）：
+
+    certutil -hashfile .\2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3.swf SHA256
+
+### 第三方工具（不入库）
+
+| 工具 | 版本 | 位置 | 获取方式 |
+| --- | --- | --- | --- |
+| FFDec | 26.2.1 | `tools/ffdec/` | JPEXS FFDec 官方 Releases 的 `ffdec_26.2.1.zip`，解压后应包含 `ffdec-cli.exe` |
+| Eclipse Temurin JRE | 21.0.12.1+1 | `tools/java/` | Adoptium 的 `temurin-jre21-windows-x64.zip`，解压得到 `jdk-21.0.12.1+1-jre/` |
+| Godot | 4.7.2-stable | `tools/godot/` | Godot 官方 Releases 的 `Godot_v4.7.2-stable_win64.exe.zip`，需同时保留 `Godot_v4.7.2-stable_win64.exe` 与 `Godot_v4.7.2-stable_win64_console.exe` |
+| Node.js | 24.x | 系统安装 | nodejs.org |
+| PowerShell | 7.6.5+ | 系统安装 | GitHub PowerShell Releases |
+
+`tools/`、根目录下的 `*.zip` 以及 `Godot_4.7.2_SHA512-SUMS.txt` 都在 `.gitignore` 中，不会被提交。下载安装包后可用官方 SHA-512 校验和核对。
+
+### 反编译中间产物（不入库，可重建）
+
+`reverse/raw/` 约 900 MB，是 FFDec 从上述 SWF 导出的原始结果，TypeScript 管线直接读取它。全新克隆后需要先用 FFDec 重新导出一次：
+
+| 目录 | 内容 |
+| --- | --- |
+| `reverse/raw/scripts-as/` | 786 份可读 ActionScript（含 AS1/2 自动去混淆结果） |
+| `reverse/raw/scripts-pcode/` | 786 份 P-code，语义兜底与交叉验证 |
+| `reverse/raw/assets/` | 图像、SVG、字体、文本与声音 |
+| `reverse/raw/frames/` | 根时间轴 10 帧 |
+| `reverse/raw/sprites/` | 563 个影片剪辑的 5331 张 PNG 帧 |
+| `reverse/raw/xfl/` | 库符号与时间轴 XML，共 1109 个文件 |
+
+FFDec 每次导出的命令行输出已保存在 `reverse/logs/` 的 `dump-*.txt` 与 `export-*.txt` 中，导出项与参数约定见这些日志和 `docs/superpowers/specs/2026-09-11-swf-godot-reconstruction-design.md`。导出完成后，`reverse/raw/` 的文件清单、字节数与哈希应与 `reverse/reports/inventory.json` 一致；`reverse/reports/decompilation-summary.md` 记录了 SWF 标签、脚本与素材数量的核对口径。
+
+### 快速开始
+
+    # 1. 安装管线依赖并自检（部分测试会读取 reverse/raw 与已入库生成物）
+    npm --prefix .\pipeline install
+    npm --prefix .\pipeline test
+
+    # 2. 重新生成 Godot 使用的配置、UI 与地图资源（需要 reverse/raw）
+    npm --prefix .\pipeline run extract
+
+    # 3. 无头启动 Godot 验证工程
+    .\tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --quit-after 2
 
 ## 验证 TypeScript 管线
 

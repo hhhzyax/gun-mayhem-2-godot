@@ -1,5 +1,7 @@
 # User-supplied and downloaded binary inputs
 *.swf
+# 原始游戏 SWF 入库，文件名即 SHA-256，见 README「本地环境与素材准备」
+!2b81cea0cd08d34bdce51b2e63900118ec18f1e870cce86d479ff3a1046de3b3.swf
 *.zip
 Godot_*_SHA512-SUMS.txt
 
