@@ -78,6 +78,32 @@ func _run() -> void:
 	add_child(battle)
 	await get_tree().process_frame
 	assert(battle.fighters.size() == 2)
+	assert(battle.countdown_textures.size() == 72)
+	assert(battle._uses_end_countdown())
+	assert(not battle._advance_end_countdown(1.0 / 35.0))
+	assert(battle.countdown_sprite.visible)
+	assert(not battle._advance_end_countdown(70.0 / 35.0))
+	assert(battle._advance_end_countdown(1.0 / 35.0))
+	assert(not battle.countdown_sprite.visible)
+	battle._reset_end_countdown()
+	assert(battle.end_countdown_age_frames == 0.0)
+	GameState.game_mode = 3
+	assert(not battle._uses_end_countdown())
+	GameState.game_mode = 1
+	battle.fighters[1].lives = 0
+	battle._physics_process(1.0 / 35.0)
+	assert(not battle.round_finished)
+	assert(battle.end_countdown_age_frames > 0.0)
+	battle.fighters[1].lives = 5
+	battle._physics_process(1.0 / 35.0)
+	assert(battle.end_countdown_age_frames == 0.0)
+	battle.fighters[1].lives = 0
+	battle._physics_process(72.0 / 35.0)
+	assert(battle.round_finished)
+	battle.fighters[1].lives = 5
+	battle.round_finished = false
+	battle.announcement.text = ""
+	battle._reset_end_countdown()
 	assert(battle.hud_cards.size() == 2)
 	assert(not battle.hud.visible)
 	assert((battle.hud_cards[0].get("name") as Label).text == battle.fighters[0].display_name)

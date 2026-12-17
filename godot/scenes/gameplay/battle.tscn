@@ -57,6 +57,11 @@ theme_override_constants/shadow_offset_y = 3
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
+[node name="Countdown" type="Sprite2D" parent="Interface"]
+visible = false
+position = Vector2(425, 113)
+centered = false
+
 [node name="OffscreenIndicators" type="Node2D" parent="Interface"]
 
 [node name="KillFeed" type="VBoxContainer" parent="Interface"]

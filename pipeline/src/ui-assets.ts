@@ -174,6 +174,22 @@ async function main(): Promise<void> {
     id: "hud_card", sourceId: "hud_card", x: 0, y: 0, width: 240, height: 179,
     output: hudPath, sha256: sha256(hudOutput)
   });
+  for (let frame = 1; frame <= 72; frame += 1) {
+    const sourcePath = `reverse/raw/sprites/DefineSprite_1982/${frame}.png`;
+    const bytes = await readFile(resolve(projectRoot, sourcePath));
+    const decoded = decodeRgbaPng(bytes);
+    if (decoded.width !== 99 || decoded.height !== 329) {
+      throw new Error(`Unexpected countdown frame ${frame} size: ${decoded.width}x${decoded.height}`);
+    }
+    const output = `godot/assets/generated/gameplay/countdown/${String(frame).padStart(2, "0")}.png`;
+    const outputPath = resolve(projectRoot, output);
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, bytes);
+    generated.push({
+      id: `countdown_${frame}`, sourceId: "countdown", frame,
+      width: 99, height: 329, output, sha256: sha256(bytes)
+    });
+  }
   const armorySource = loadedSources.get("armory");
   if (armorySource === undefined) throw new Error("Missing armory UI source");
   for (let category = 0; category < 5; category += 1) {
@@ -213,9 +229,11 @@ async function main(): Promise<void> {
     sources: sourceReport,
     pages: generated,
     validation: {
-      passed: generated.length === pages.length + 7 && generated.every((page) =>
+      passed: generated.length === pages.length + 7 + 72 && generated.every((page) =>
         page.id === "hud_card"
           ? page.width === 240 && page.height === 179
+          : page.sourceId === "countdown"
+            ? page.width === 99 && page.height === 329
           : page.width === 900 && page.height === 600
       ),
       pageCount: generated.length

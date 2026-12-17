@@ -114,6 +114,654 @@
       "sha256": "9d760afe2da5d46196f2b92a4ca61034fa55d99cd3bb92965394058b0ee29a2b"
     },
     {
+      "id": "countdown_1",
+      "sourceId": "countdown",
+      "frame": 1,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/01.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_2",
+      "sourceId": "countdown",
+      "frame": 2,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/02.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
+      "id": "countdown_3",
+      "sourceId": "countdown",
+      "frame": 3,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/03.png",
+      "sha256": "225ed7ba6a975a86d673327824c3d9cef2c9f288c6ba885827cf3830b060dc15"
+    },
+    {
+      "id": "countdown_4",
+      "sourceId": "countdown",
+      "frame": 4,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/04.png",
+      "sha256": "2d344bdcc7202ebae927ec118a838514c7e139c837797b05efb7c2cceb03b407"
+    },
+    {
+      "id": "countdown_5",
+      "sourceId": "countdown",
+      "frame": 5,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/05.png",
+      "sha256": "498cfbfcd8fa1d276e28ed2cde6cc0d9ece30f1314a7a24e8c01a5d637378016"
+    },
+    {
+      "id": "countdown_6",
+      "sourceId": "countdown",
+      "frame": 6,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/06.png",
+      "sha256": "94ebb12a083782c3e56bb517afdb69ae5f47d3bd3d6040767be71a8cd07cac26"
+    },
+    {
+      "id": "countdown_7",
+      "sourceId": "countdown",
+      "frame": 7,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/07.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_8",
+      "sourceId": "countdown",
+      "frame": 8,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/08.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_9",
+      "sourceId": "countdown",
+      "frame": 9,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/09.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_10",
+      "sourceId": "countdown",
+      "frame": 10,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/10.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_11",
+      "sourceId": "countdown",
+      "frame": 11,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/11.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_12",
+      "sourceId": "countdown",
+      "frame": 12,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/12.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_13",
+      "sourceId": "countdown",
+      "frame": 13,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/13.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_14",
+      "sourceId": "countdown",
+      "frame": 14,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/14.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_15",
+      "sourceId": "countdown",
+      "frame": 15,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/15.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_16",
+      "sourceId": "countdown",
+      "frame": 16,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/16.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_17",
+      "sourceId": "countdown",
+      "frame": 17,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/17.png",
+      "sha256": "6f3b99b680e65ca50ad4b3919555f179c43e80693b4186d49645536c79afad13"
+    },
+    {
+      "id": "countdown_18",
+      "sourceId": "countdown",
+      "frame": 18,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/18.png",
+      "sha256": "78dd9502b92144ff210d7479b2521555dd62d9698ca68b4b9fdbbd7843a8f14c"
+    },
+    {
+      "id": "countdown_19",
+      "sourceId": "countdown",
+      "frame": 19,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/19.png",
+      "sha256": "8decf1af95e9563c22db19edb759d2159daba22a837433fc1815a5174d078ee8"
+    },
+    {
+      "id": "countdown_20",
+      "sourceId": "countdown",
+      "frame": 20,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/20.png",
+      "sha256": "145de087151f82eb5d4338d740495b3cef23659d3772f786f1479008cc87257c"
+    },
+    {
+      "id": "countdown_21",
+      "sourceId": "countdown",
+      "frame": 21,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/21.png",
+      "sha256": "034b27a2d967c416b34dabbfb8d67153d092900b4a7dd945c3bb0dafc7fcdcac"
+    },
+    {
+      "id": "countdown_22",
+      "sourceId": "countdown",
+      "frame": 22,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/22.png",
+      "sha256": "9e932db08034a7f481e8d72a0c413222717fe4a00835aed3f85a3903f9e83646"
+    },
+    {
+      "id": "countdown_23",
+      "sourceId": "countdown",
+      "frame": 23,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/23.png",
+      "sha256": "1fcbd3b3075681b96ff2392e8c3c8a7fa44aebe1633f2b45d0dc9a3e3ece5f04"
+    },
+    {
+      "id": "countdown_24",
+      "sourceId": "countdown",
+      "frame": 24,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/24.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
+      "id": "countdown_25",
+      "sourceId": "countdown",
+      "frame": 25,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/25.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
+      "id": "countdown_26",
+      "sourceId": "countdown",
+      "frame": 26,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/26.png",
+      "sha256": "4deb22036e8a79047f52e8e897e410fcbc721c3addcc6cfb9f6608ff1d9f9279"
+    },
+    {
+      "id": "countdown_27",
+      "sourceId": "countdown",
+      "frame": 27,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/27.png",
+      "sha256": "2065b042cdc18550ffbfbc5c00033e9ddb0cd40909f3a4adf56bc80669e19b90"
+    },
+    {
+      "id": "countdown_28",
+      "sourceId": "countdown",
+      "frame": 28,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/28.png",
+      "sha256": "e315599b95588238e8e1b03f1d355cb67163041d0565d22e04202217889d2348"
+    },
+    {
+      "id": "countdown_29",
+      "sourceId": "countdown",
+      "frame": 29,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/29.png",
+      "sha256": "6c38fc4aa2d4b8fa7e49d1b9d77a8dbd99324492e888fc88348c6c916be31229"
+    },
+    {
+      "id": "countdown_30",
+      "sourceId": "countdown",
+      "frame": 30,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/30.png",
+      "sha256": "b643f5161bc759c9775992b00261ff5b67d499bfa8df127e6bfc536383af470b"
+    },
+    {
+      "id": "countdown_31",
+      "sourceId": "countdown",
+      "frame": 31,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/31.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_32",
+      "sourceId": "countdown",
+      "frame": 32,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/32.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_33",
+      "sourceId": "countdown",
+      "frame": 33,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/33.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_34",
+      "sourceId": "countdown",
+      "frame": 34,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/34.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_35",
+      "sourceId": "countdown",
+      "frame": 35,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/35.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_36",
+      "sourceId": "countdown",
+      "frame": 36,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/36.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_37",
+      "sourceId": "countdown",
+      "frame": 37,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/37.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_38",
+      "sourceId": "countdown",
+      "frame": 38,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/38.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_39",
+      "sourceId": "countdown",
+      "frame": 39,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/39.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_40",
+      "sourceId": "countdown",
+      "frame": 40,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/40.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_41",
+      "sourceId": "countdown",
+      "frame": 41,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/41.png",
+      "sha256": "1b40e41e753a2994463d0e4442938983c9051b19eb6fa132c18f9a7767131a08"
+    },
+    {
+      "id": "countdown_42",
+      "sourceId": "countdown",
+      "frame": 42,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/42.png",
+      "sha256": "b26902ed9f48698c92b59f49d9c5a8af863d7bd4fad571ff5c9d58a6f10d429f"
+    },
+    {
+      "id": "countdown_43",
+      "sourceId": "countdown",
+      "frame": 43,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/43.png",
+      "sha256": "04dfc75e6c2eb4613b49cf46224f348a42960ba33fc45f1933944527e0f9290f"
+    },
+    {
+      "id": "countdown_44",
+      "sourceId": "countdown",
+      "frame": 44,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/44.png",
+      "sha256": "23f3393cbb0ccfe3dce4a227a85c519b6d38d7012b881af8012bf6da98eee0b2"
+    },
+    {
+      "id": "countdown_45",
+      "sourceId": "countdown",
+      "frame": 45,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/45.png",
+      "sha256": "1f9e1156bc7052c46f8839f8e61904e174163ad149acb0f2e67d8f17ce319fd7"
+    },
+    {
+      "id": "countdown_46",
+      "sourceId": "countdown",
+      "frame": 46,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/46.png",
+      "sha256": "4446d6701213ea4d2c64e981d4dc222dd4e9bdfc9acd0155ffa4f3deee540483"
+    },
+    {
+      "id": "countdown_47",
+      "sourceId": "countdown",
+      "frame": 47,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/47.png",
+      "sha256": "0556a423811a1e42d384f531e1ef85b81245a04a0b707eef910bf7b401e0e164"
+    },
+    {
+      "id": "countdown_48",
+      "sourceId": "countdown",
+      "frame": 48,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/48.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
+      "id": "countdown_49",
+      "sourceId": "countdown",
+      "frame": 49,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/49.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
+      "id": "countdown_50",
+      "sourceId": "countdown",
+      "frame": 50,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/50.png",
+      "sha256": "74c749ccadac7506bbc3bca9fe6de4d0e082ca9aa7489a4756352826a182c35a"
+    },
+    {
+      "id": "countdown_51",
+      "sourceId": "countdown",
+      "frame": 51,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/51.png",
+      "sha256": "499101932ef01647a8bb113942cfd495ce290bcb6dd551707c6e11d7f1fd80ee"
+    },
+    {
+      "id": "countdown_52",
+      "sourceId": "countdown",
+      "frame": 52,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/52.png",
+      "sha256": "aa73327768821293290a2d2736af53e773d026d546f6e91203cbd48d31163ff9"
+    },
+    {
+      "id": "countdown_53",
+      "sourceId": "countdown",
+      "frame": 53,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/53.png",
+      "sha256": "355344cfcf9542738a0674fec1273fb8c8cee34c507f6ce1ad4768c9e809b02f"
+    },
+    {
+      "id": "countdown_54",
+      "sourceId": "countdown",
+      "frame": 54,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/54.png",
+      "sha256": "2097c59f6a98a3728d1c4824d75e2118b404592987c171bc626cecfe58b8a345"
+    },
+    {
+      "id": "countdown_55",
+      "sourceId": "countdown",
+      "frame": 55,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/55.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_56",
+      "sourceId": "countdown",
+      "frame": 56,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/56.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_57",
+      "sourceId": "countdown",
+      "frame": 57,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/57.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_58",
+      "sourceId": "countdown",
+      "frame": 58,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/58.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_59",
+      "sourceId": "countdown",
+      "frame": 59,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/59.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_60",
+      "sourceId": "countdown",
+      "frame": 60,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/60.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_61",
+      "sourceId": "countdown",
+      "frame": 61,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/61.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_62",
+      "sourceId": "countdown",
+      "frame": 62,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/62.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_63",
+      "sourceId": "countdown",
+      "frame": 63,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/63.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_64",
+      "sourceId": "countdown",
+      "frame": 64,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/64.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_65",
+      "sourceId": "countdown",
+      "frame": 65,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/65.png",
+      "sha256": "fb326b077585a4c74eee3b775f64964d9e25c3701e9d7eea180f8d1488c62846"
+    },
+    {
+      "id": "countdown_66",
+      "sourceId": "countdown",
+      "frame": 66,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/66.png",
+      "sha256": "8d4f44cada2e99a2d037564033e96df111b567d86d892781cce3d6c5794d3a03"
+    },
+    {
+      "id": "countdown_67",
+      "sourceId": "countdown",
+      "frame": 67,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/67.png",
+      "sha256": "85af8d8c803a3ee8b1ad5a66e7d40c15472d0024b8beedae3e74b458aef52b24"
+    },
+    {
+      "id": "countdown_68",
+      "sourceId": "countdown",
+      "frame": 68,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/68.png",
+      "sha256": "db932eaffd0bc1fea6fd101f6e28e1f518160f492aab47cdf98bc2a587cc4a00"
+    },
+    {
+      "id": "countdown_69",
+      "sourceId": "countdown",
+      "frame": 69,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/69.png",
+      "sha256": "a752b2c5abf5226712079b0032581a3276ecf0ecfd807dccda4b8a44ed05240e"
+    },
+    {
+      "id": "countdown_70",
+      "sourceId": "countdown",
+      "frame": 70,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/70.png",
+      "sha256": "b6410dcd203f4080215d09ec8e2e73fa26be556b692512b9beadc794ae4ff7f0"
+    },
+    {
+      "id": "countdown_71",
+      "sourceId": "countdown",
+      "frame": 71,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/71.png",
+      "sha256": "3cc620dec34266235dcb74122e3a6cb8e93f98061bff9ddb8bb113b4e6fb1906"
+    },
+    {
+      "id": "countdown_72",
+      "sourceId": "countdown",
+      "frame": 72,
+      "width": 99,
+      "height": 329,
+      "output": "godot/assets/generated/gameplay/countdown/72.png",
+      "sha256": "6a5b846cec7101de235e1955632803a6786be665888b4e3058bb1df4c7c87073"
+    },
+    {
       "id": "armory_1",
       "sourceId": "armory",
       "x": 2658,
@@ -186,6 +834,6 @@
   ],
   "validation": {
     "passed": true,
-    "pageCount": 12
+    "pageCount": 84
   }
 }

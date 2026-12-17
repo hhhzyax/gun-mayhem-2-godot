@@ -37,6 +37,7 @@ const FIGHTER_COLORS: Array[Color] = [
 const CAMERA_START := Vector2(450.0, 300.0)
 const CAMERA_X_BOUNDS := Vector2(-100.0, 1000.0)
 const CAMERA_Y_BOUNDS := Vector2(50.0, 500.0)
+const END_COUNTDOWN_FRAMES := 72.0
 
 var fighters: Array[ReconstructedFighter] = []
 var round_finished := false
@@ -63,6 +64,8 @@ var kill_feed_entries: Array[Dictionary] = []
 var hud_cards: Array[Dictionary] = []
 var round_finish_age_frames := 0.0
 var results_shown := false
+var end_countdown_age_frames := 0.0
+var countdown_textures: Array[Texture2D] = []
 
 @onready var map_scene1: Sprite2D = $MapScene1
 @onready var map_scene2: Sprite2D = $MapScene2
@@ -72,6 +75,7 @@ var results_shown := false
 @onready var hud_cards_layer: Control = $Interface/HudCards
 @onready var hud: Label = $Interface/Hud
 @onready var announcement: Label = $Interface/Announcement
+@onready var countdown_sprite: Sprite2D = $Interface/Countdown
 @onready var offscreen_indicator_layer: Node2D = $Interface/OffscreenIndicators
 @onready var kill_feed: VBoxContainer = $Interface/KillFeed
 @onready var results_overlay: CanvasLayer = $ResultsOverlay
@@ -86,6 +90,7 @@ func _ready() -> void:
 	battle_camera.position = CAMERA_START
 	results_overlay.visible = false
 	pause_overlay.visible = false
+	_load_countdown_textures()
 	pause_resume_button.pressed.connect(_resume_battle)
 	pause_exit_button.pressed.connect(_exit_battle)
 	map_number = GameState.map_number
@@ -148,16 +153,68 @@ func _physics_process(_delta: float) -> void:
 	for fighter in fighters:
 		if fighter.lives > 0 and not surviving_teams.has(fighter.team_number):
 			surviving_teams.append(fighter.team_number)
-	if fighters.size() > 1 and surviving_teams.size() == 1:
+	var living_fighters := fighters.filter(
+		func(fighter: ReconstructedFighter) -> bool:
+			return fighter.lives > 0
+	)
+	var countdown_mode := _uses_end_countdown()
+	if fighters.size() > 1 and (
+		(living_fighters.size() == 1 if countdown_mode else surviving_teams.size() == 1)
+	):
+		var winner := living_fighters[0] as ReconstructedFighter
+		if countdown_mode and not _advance_end_countdown(_delta):
+			return
+		_finish_winner(winner)
+	elif living_fighters.size() > 1:
+		_reset_end_countdown()
+	elif fighters.size() > 1 and living_fighters.is_empty():
+		_reset_end_countdown()
 		round_finished = true
-		var winner := fighters.filter(
-			func(fighter: ReconstructedFighter) -> bool:
-				return fighter.lives > 0
-		)[0] as ReconstructedFighter
-		announcement.text = "%s 胜利！按 Esc 返回" % winner.display_name
-		if GameState.session_kind == GameState.SessionKind.CAMPAIGN and winner.team_number == fighters[0].team_number:
-			SaveService.record_campaign_win(GameState.mission_number)
-			AudioService.play_key("fanfare.wav", 0.0)
+		announcement.text = "平局！按 Esc 返回"
+
+
+func _uses_end_countdown() -> bool:
+	return (
+		GameState.session_kind == GameState.SessionKind.CUSTOM
+		and GameState.game_mode != 3
+		and not _is_survival_mode()
+	)
+
+
+func _load_countdown_textures() -> void:
+	for frame in range(1, 73):
+		var path := "res://assets/generated/gameplay/countdown/%02d.png" % frame
+		var texture := load(path) as Texture2D
+		if texture == null:
+			push_error("Missing original end countdown frame: %s" % path)
+			continue
+		countdown_textures.append(texture)
+
+
+func _advance_end_countdown(delta: float) -> bool:
+	end_countdown_age_frames += delta * 35.0
+	if end_countdown_age_frames >= END_COUNTDOWN_FRAMES:
+		countdown_sprite.visible = false
+		return true
+	if countdown_textures.size() == int(END_COUNTDOWN_FRAMES):
+		var frame_index := clampi(int(end_countdown_age_frames), 0, countdown_textures.size() - 1)
+		countdown_sprite.texture = countdown_textures[frame_index]
+		countdown_sprite.visible = true
+	return false
+
+
+func _reset_end_countdown() -> void:
+	end_countdown_age_frames = 0.0
+	countdown_sprite.visible = false
+
+
+func _finish_winner(winner: ReconstructedFighter) -> void:
+	round_finished = true
+	countdown_sprite.visible = false
+	announcement.text = "%s 胜利！按 Esc 返回" % winner.display_name
+	if GameState.session_kind == GameState.SessionKind.CAMPAIGN and winner.team_number == fighters[0].team_number:
+		SaveService.record_campaign_win(GameState.mission_number)
+		AudioService.play_key("fanfare.wav", 0.0)
 
 
 func _create_platform(center: Vector2, size: Vector2) -> void:
@@ -447,6 +504,7 @@ func _on_fighter_ringed_out(
 	victim: ReconstructedFighter,
 	killer: ReconstructedFighter
 ) -> void:
+	_reset_end_countdown()
 	victim.spawn_point = _random_spawn_point()
 	if killer != null:
 		killer.award_score(kill_score(victim, killer))
